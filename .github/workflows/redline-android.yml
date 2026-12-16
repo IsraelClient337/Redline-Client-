@@ -28,3 +28,5 @@ jobs:
           name: REDLINE-Client-debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+# Trigger build for the current Android scaffold.
