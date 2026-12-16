@@ -50,8 +50,7 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        nextSipAt = System.currentTimeMillis() + SIP_INTERVAL_MS;
-        sipEndsAt = 0L;
+        if (nextSipAt == 0L) nextSipAt = System.currentTimeMillis() + SIP_INTERVAL_MS;
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
