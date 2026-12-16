@@ -242,3 +242,5 @@ jobs:
           files: |
             out/REDLINE-Java-Runtime-debug.apk
             out/notices/*
+
+# REDLINE runtime build trigger: keep the branded Android Java runtime pipeline active.
