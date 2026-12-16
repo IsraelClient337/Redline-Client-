@@ -24,7 +24,7 @@ public final class RedlineScreen extends Screen {
             g.fill(left + 14, y, left + 17, y + 23, 0xFFF20D3A);
             g.drawString(this.font, rows[i], left + 26, y + 8, 0xFFF5E8EC, false);
         }
-        g.drawString(this.font, "Right Shift - close", left + 16, top + 190, 0xFFB98B99, false);
+        g.drawString(this.font, "Enter / assigned key - close", left + 16, top + 190, 0xFFB98B99, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
