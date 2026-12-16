@@ -1,0 +1,79 @@
+name: Build REDLINE Java Runtime
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-redline-java-runtime.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Amethyst Android runtime source
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          submodules: recursive
+          path: runtime
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download ARM and x86 Java 8 runtime bundle
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: runtime/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Prepare language resources
+        working-directory: runtime
+        run: |
+          chmod +x scripts/languagelist_updater.sh
+          bash scripts/languagelist_updater.sh
+
+      - name: Apply REDLINE app display name
+        working-directory: runtime
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app_pojavlauncher/build.gradle")
+          s = p.read_text()
+          s = s.replace('"Amethyst (Debug)"', '"REDLINE Client"')
+          s = s.replace('"Amethyst"', '"REDLINE Client"')
+          p.write_text(s)
+          PY
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+
+      - name: Build real Minecraft Java launcher APK
+        working-directory: runtime
+        run: gradle :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Preserve upstream license and notices
+        run: |
+          mkdir -p out/notices
+          cp runtime/LICENSE out/notices/AMETHYST-LGPL-3.0.txt
+          cp runtime/README.md out/notices/UPSTREAM-CREDITS-AND-DEPENDENCIES.md
+          cp runtime/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/REDLINE-Java-Runtime-debug.apk
+
+      - name: Upload runtime APK and required notices
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDLINE-Java-Runtime-preview
+          path: out/
+          if-no-files-found: error
