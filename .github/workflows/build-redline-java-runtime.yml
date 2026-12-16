@@ -1,5 +1,5 @@
 name: Build REDLINE Java Runtime
-on:
+"on":
   workflow_dispatch:
   push:
     paths:
