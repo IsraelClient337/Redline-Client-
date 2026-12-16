@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
@@ -83,7 +82,9 @@ public final class RedlineClickGui extends Screen {
             sipEndsAt = now + SIP_ANIMATION_MS;
             nextSipAt = now + SIP_INTERVAL_MS;
             MinecraftClient client = MinecraftClient.getInstance();
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_GENERIC_DRINK, 0.85F));
+            if (client.player != null) {
+                client.player.playSound(SoundEvents.ENTITY_GENERIC_DRINK.value(), 0.85F, 1.0F);
+            }
         }
 
         context.fill(0, 0, width, height, 0xAA050508);
