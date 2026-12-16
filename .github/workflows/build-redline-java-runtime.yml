@@ -209,6 +209,10 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Integrate REDLINE home screen with the real Java runtime
+        run: |
+          python3 source/android-launcher/scripts/integrate_runtime.py runtime
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
