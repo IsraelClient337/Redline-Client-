@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.entity.EquipmentSlot;
 
 public final class RedlineHud {
     private static final int RED = 0xFFE02B36;
@@ -43,8 +44,8 @@ public final class RedlineHud {
         }
         if (RedlineConfig.armor) {
             int pieces = 0;
-            for (var stack : player.getInventory().armor) {
-                if (!stack.isEmpty()) pieces++;
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                if (!player.getEquippedStack(slot).isEmpty()) pieces++;
             }
             drawLine(context, client, "ARMOR  " + pieces + "/4", x + 7, textY, MUTED);
         }
