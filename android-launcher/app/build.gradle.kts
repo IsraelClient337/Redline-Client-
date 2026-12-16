@@ -21,6 +21,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Keep every Java compilation task aligned with Kotlin's JVM 17 target.
+    tasks.withType<JavaCompile>().configureEach {
+        sourceCompatibility = JavaVersion.VERSION_17.toString()
+        targetCompatibility = JavaVersion.VERSION_17.toString()
+    }
+
     kotlinOptions {
         jvmTarget = "17"
     }
