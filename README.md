@@ -1,9 +1,24 @@
 # REDLINE Client
 
-Client-side visual mod for Minecraft Java 1.21.11 (NeoForge). This project provides a lightweight red/black ClickGUI shell. It does not include combat cheats or aim assistance.
+Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
 
-## Build
+## Requirements
+- Java 21
+- Fabric Loader
+- Fabric API
 
-Run `./gradlew build` with Java 21, or push to GitHub: the Actions workflow builds the mod and uploads the JAR as an artifact.
+## Implemented in this foundation
+- Fabric client entrypoint.
+- Enter key opens/closes the REDLINE interface.
+- Black/red ClickGUI.
+- Working category selection and close button.
+- Screen does not pause single-player gameplay.
+- GitHub Actions compiles and uploads the JAR artifact.
 
-In Minecraft, install the built JAR in the `mods` folder. Open the menu with Right Shift.
+## Not implemented yet
+Combat or movement automation, HUD widgets, projectile prediction, custom sky,
+particle effects, anime artwork, persistent module configuration, and advanced
+performance features. These must be implemented and tested before being called
+available.
+
+Build with Java 21 and Gradle. Output: build/libs/.

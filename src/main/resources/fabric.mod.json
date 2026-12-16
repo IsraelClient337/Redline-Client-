@@ -3,16 +3,12 @@
   "id": "redlineclient",
   "version": "${version}",
   "name": "REDLINE Client",
-  "description": "Lightweight visual client interface for Minecraft 1.21.11.",
+  "description": "A lightweight visual and interface client for Minecraft Java.",
   "environment": "client",
-  "entrypoints": {
-    "client": [
-      "dev.redline.client.RedlineClient"
-    ]
-  },
+  "entrypoints": { "client": ["dev.redline.client.RedlineClient"] },
   "depends": {
-    "fabricloader": ">=0.18.4",
-    "minecraft": "1.21.11",
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
   }
