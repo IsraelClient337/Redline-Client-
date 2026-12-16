@@ -31,3 +31,8 @@ ReallyWorld, FunTime, and other authenticated Minecraft servers require a valid 
 Run the GitHub Actions workflow **Build REDLINE Android Launcher** or execute `gradle assembleDebug` in this directory with Android SDK installed.
 
 A successful APK compilation alone does not prove Minecraft runtime or server connectivity. Those require physical-device testing on ARM64 Android.
+
+
+## APK build status
+
+The current APK is a launcher UI prototype only. It does not yet embed or launch a Minecraft Java runtime. Do not describe this APK as a playable Minecraft client until the Amethyst/Pojav runtime, account flow, and device testing are integrated.
