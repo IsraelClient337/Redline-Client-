@@ -160,11 +160,12 @@ jobs:
                       .show();
               }
           '''
-          close = "\n    private void loadControls()"
           if "private void createRedlineOverlay()" not in a:
-              if close not in a:
-                  raise SystemExit("MainActivity insertion point not found")
-              a = a.replace(close, "\n" + method + close, 1)
+              import re
+              match = re.search(r"(?m)^\\s*private void loadControls\\s*\\(", a)
+              if not match:
+                  raise SystemExit("MainActivity loadControls method not found")
+              a = a[:match.start()] + method + "\\n" + a[match.start():]
           activity.write_text(a)
           PY
 
