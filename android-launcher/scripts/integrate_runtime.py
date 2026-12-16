@@ -99,7 +99,7 @@ public final class RedlineHomeActivity extends Activity {
         root.addView(play, new LinearLayout.LayoutParams(-1, dp(54)));
 
         TextView footer = new TextView(this);
-        footer.setText("Авторизация, установка версии и запуск Minecraft доступны в игровом центре.");
+        footer.setText("В игровом центре: Microsoft — лицензия; Local — офлайн-профиль для игры без сети после добавления лицензионного аккаунта.");
         footer.setTextColor(0xFFBDAAB4);
         footer.setTextSize(11);
         LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(-1, -2);
@@ -129,4 +129,20 @@ if "android:name=\".RedlineHomeActivity\"" not in m:
         raise SystemExit("Manifest activity insertion anchor not found")
     m = m.replace(anchor, decl + anchor, 1)
 manifest.write_text(m)
-print("REDLINE home screen integrated; upstream Minecraft runtime and setup flow preserved; old ClickGUI overlay removed.")
+
+# Make the two supported account modes explicit without replacing upstream auth.
+auth_layout = root / "app_pojavlauncher/src/main/res/layout/fragment_select_auth_method.xml"
+auth_xml = auth_layout.read_text()
+auth_xml = auth_xml.replace('android:text="Microsoft Account"', 'android:text="Microsoft — ЛИЦЕНЗИЯ"')
+auth_xml = auth_xml.replace('android:text="Local account"', 'android:text="Local — ОФЛАЙН-ПРОФИЛЬ"')
+if 'Microsoft — ЛИЦЕНЗИЯ' not in auth_xml or 'Local — ОФЛАЙН-ПРОФИЛЬ' not in auth_xml:
+    raise SystemExit("Could not label both supported account modes")
+auth_layout.write_text(auth_xml)
+
+# Keep the upstream safety gate: local profiles are available after a licensed
+# online account has been added; this does not bypass Minecraft ownership checks.
+local_login = src / "fragments/LocalLoginFragment.java"
+local_text = local_login.read_text()
+if "if (!hasOnlineProfile())" not in local_text:
+    raise SystemExit("Expected licensed-account prerequisite was not found")
+print("REDLINE home screen integrated; Microsoft license and Local offline profile choices labelled; upstream auth checks preserved; old ClickGUI overlay removed.")
