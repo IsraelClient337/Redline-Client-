@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = RedlineClient.MOD_ID, value = Dist.CLIENT)
 public final class RedlineClientClient {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(RedlineClient.MOD_ID, "main"));
-    private static final KeyMapping OPEN_MENU = new KeyMapping("key.redlineclient.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
+    private static final KeyMapping OPEN_MENU = new KeyMapping("key.redlineclient.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORY);
     private RedlineClientClient() {}
 
     @SubscribeEvent
