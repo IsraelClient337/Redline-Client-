@@ -11,8 +11,9 @@ source = Path(sys.argv[2]).resolve()
 
 app_gradle = runtime / "app_pojavlauncher/build.gradle"
 s = app_gradle.read_text()
-s = s.replace('"Amethyst (Debug)"', '"REDLINE Client"')
-s = s.replace('"Amethyst"', '"REDLINE Client"')
+# Android launcher label shown after installation/unpacking.
+s = s.replace('"Amethyst (Debug)"', '"Redline"')
+s = s.replace('"Amethyst"', '"Redline"')
 app_gradle.write_text(s)
 
 colors = runtime / "app_pojavlauncher/src/main/res/values/colors.xml"
