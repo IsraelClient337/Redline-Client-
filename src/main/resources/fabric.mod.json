@@ -5,7 +5,14 @@
   "name": "REDLINE Client",
   "description": "A lightweight visual and interface client for Minecraft Java.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.redline.client.RedlineClient"] },
+  "entrypoints": {
+    "client": [
+      "dev.redline.client.RedlineClient"
+    ]
+  },
+  "mixins": [
+    "redlineclient.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
