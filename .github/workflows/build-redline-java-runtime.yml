@@ -6,7 +6,7 @@ on:
       - '.github/workflows/build-redline-java-runtime.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -124,3 +124,13 @@ jobs:
           name: REDLINE-Java-Runtime-preview
           path: out/
           if-no-files-found: error
+
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: redline-preview
+          name: REDLINE Client preview
+          prerelease: true
+          files: |
+            out/REDLINE-Java-Runtime-debug.apk
+            out/notices/*
