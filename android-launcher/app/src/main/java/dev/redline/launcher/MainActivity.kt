@@ -48,8 +48,7 @@ private fun RedlineApp() {
     val scope = rememberCoroutineScope()
     var edit by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("REDLINE PERFORMANCE PACK INCLUDED") }
-    var offlineName by remember { mutableStateOf(prefs.getString("offline_username", "Player") ?: "Player") }
-    val names = listOf("PLAY", "VERSIONS", "MODS", "SETTINGS")
+        val names = listOf("PLAY", "VERSIONS", "MODS", "SETTINGS")
     val positions = remember {
         mutableStateMapOf<String, Offset>().apply {
             names.forEachIndexed { i, name ->
@@ -102,10 +101,7 @@ private fun RedlineApp() {
                         Button(
                             onClick = {
                                 status = when (name) {
-                                    "PLAY" -> if (offlineName.trim().matches(Regex("[A-Za-z0-9_]{3,16}"))) {
-                                        prefs.edit().putString("offline_username", offlineName.trim()).apply()
-                                        "OFFLINE PROFILE READY: ${offlineName.trim()}"
-                                    } else "USERNAME MUST BE 3-16 CHARACTERS (A-Z, 0-9, _)"
+                                    "PLAY" -> "MINECRAFT ENGINE NOT CONNECTED — GAME CANNOT START YET"
                                     "VERSIONS" -> "VERSION MANAGER IS NOT IMPLEMENTED YET"
                                     "MODS" -> "OPTIMIZATION MODS ARE BUNDLED IN THIS APK"
                                     else -> "SETTINGS"
@@ -126,19 +122,11 @@ private fun RedlineApp() {
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("OFFLINE ACCOUNT (NO MICROSOFT LOGIN)", color = Color.White, fontSize = 12.sp)
-                OutlinedTextField(
-                    value = offlineName,
-                    onValueChange = { offlineName = it.take(16) },
-                    singleLine = true,
-                    label = { Text("Minecraft username") },
-                    supportingText = { Text("3-16 characters: letters, numbers, underscore") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Red,
-                        focusedLabelColor = Red,
-                        cursorColor = Red
-                    )
+                Text("MICROSOFT ACCOUNT", color = Color.White, fontSize = 12.sp)
+                Text(
+                    "Sign-in is not connected yet. A real Microsoft/Minecraft account will be required for authenticated multiplayer servers.",
+                    color = Color.Gray,
+                    fontSize = 11.sp
                 )
                 Button(
                     onClick = { folderPicker.launch(null) },
