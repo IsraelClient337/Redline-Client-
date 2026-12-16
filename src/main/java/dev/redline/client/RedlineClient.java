@@ -1,11 +1,12 @@
 package dev.redline.client;
 
-import net.neoforged.fml.common.Mod;
+import net.fabricmc.api.ClientModInitializer;
 
-@Mod(RedlineClient.MOD_ID)
-public final class RedlineClient {
+public final class RedlineClient implements ClientModInitializer {
     public static final String MOD_ID = "redlineclient";
-    public RedlineClient() {
-        // Client UI registration is handled by the client-only entry point.
+
+    @Override
+    public void onInitializeClient() {
+        RedlineClientClient.initialize();
     }
 }
