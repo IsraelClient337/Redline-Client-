@@ -15,6 +15,8 @@ import org.lwjgl.glfw.GLFW;
 public final class RedlineClientClient {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RedlineClient.MOD_ID, "main"));
     private static final KeyMapping OPEN_MENU = new KeyMapping("key.redlineclient.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORY);
+    private static boolean introShown;
+
     private RedlineClientClient() {}
 
     @SubscribeEvent
@@ -22,8 +24,15 @@ public final class RedlineClientClient {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+
+        // Show the REDLINE intro once, when the player first enters a world.
+        if (!introShown && mc.player != null && mc.level != null && mc.screen == null) {
+            introShown = true;
+            mc.setScreen(new RedlineIntroScreen());
+        }
+
         while (OPEN_MENU.consumeClick()) {
-            Minecraft mc = Minecraft.getInstance();
             if (mc.screen == null) mc.setScreen(new RedlineScreen());
             else if (mc.screen instanceof RedlineScreen) mc.setScreen(null);
         }
