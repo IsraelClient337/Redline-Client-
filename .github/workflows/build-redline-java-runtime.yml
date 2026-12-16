@@ -168,6 +168,46 @@ jobs:
           activity.write_text(a)
           PY
 
+      - name: Apply REDLINE avatar and lock launcher to Minecraft 1.21.11
+        run: |
+          set -euo pipefail
+          mkdir -p source
+          # Checkout this REDLINE repository to obtain the user-provided avatar asset.
+          git clone --depth 1 https://github.com/silonazar05-arch/Redline-Client-.git source
+          base64 -d source/assets/redline-avatar.webp.b64 > runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            target="runtime/app_pojavlauncher/src/main/res/mipmap-${density}"
+            mkdir -p "$target"
+            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher.webp"
+            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_round.webp"
+            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_foreground.webp"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("runtime/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/profiles/VersionListAdapter.java")
+          s = p.read_text()
+          start = s.index('        List<JMinecraftVersionList.Version> releaseList =')
+          end = s.index('\n    }\n\n    @Override', start)
+          replacement = '''        List<JMinecraftVersionList.Version> releaseList = new FilteredSubList<>(versionList, item -> item.type.equals("release") && item.id.equals("1.21.11"));
+
+        // REDLINE exposes only the requested Minecraft release in the selector.
+        String[] installed = new File(Tools.DIR_GAME_NEW + "/versions").list();
+        if (installed == null) installed = new String[0];
+        mInstalledVersions = Arrays.stream(installed).filter("1.21.11"::equals).toArray(String[]::new);
+
+        if (!areInstalledVersionsAvailable()) {
+            mGroups = new String[]{"Minecraft 1.21.11"};
+            mData = new List[]{releaseList};
+        } else {
+            mGroups = new String[]{ctx.getString(R.string.mcl_setting_veroption_installed), "Minecraft 1.21.11"};
+            mData = new List[]{Arrays.asList(mInstalledVersions), releaseList};
+        }
+        mSnapshotListPosition = -1;'''
+          s = s[:start] + replacement + s[end:]
+          p.write_text(s)
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
