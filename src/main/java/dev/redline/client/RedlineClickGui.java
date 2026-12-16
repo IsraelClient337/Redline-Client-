@@ -14,7 +14,7 @@ import java.util.function.BooleanSupplier;
 public final class RedlineClickGui extends Screen {
     private static final int RED = 0xFFE02B36;
     private static final int PANEL = 0xF0101015;
-    private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance", "Hands"};
+    private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance"};
     private static final long SIP_INTERVAL_MS = 30_000L;
     private static final long SIP_ANIMATION_MS = 1_100L;
     private int selected = 0;
@@ -61,12 +61,7 @@ public final class RedlineClickGui extends Screen {
             }).dimensions(x + 10, y + 54 + i * 32, side - 16, 25).build());
         }
         int cx = x + side + 16, cw = w - side - 28, cy = y + 78;
-        if (selected == 5) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("Open Hand Position Editor"), b ->
-                    MinecraftClient.getInstance().setScreen(new HandPositionScreen(this)))
-                    .dimensions(cx, cy, cw, 28).build());
-        }
-        for (Setting s : selected == 5 ? List.<Setting>of() : settings()) {
+        for (Setting s : settings()) {
             addDrawableChild(ButtonWidget.builder(label(s), b -> {
                 s.toggle();
                 RedlineConfig.save();
