@@ -1,138 +1,202 @@
 package com.redline.client
 
 import android.app.Activity
-import android.os.Bundle
+import android.app.AlertDialog
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Switch
 
 class MainActivity : Activity() {
-    private lateinit var root: FrameLayout
+    private val bg = Color.rgb(12, 9, 13)
+    private val panel = Color.rgb(27, 18, 24)
+    private val red = Color.rgb(190, 25, 55)
+    private val prefs by lazy { getSharedPreferences("redline_settings", Context.MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showDownloading()
+        showHome()
     }
 
-    private fun showDownloading() {
-        root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(18, 7, 12)) }
-        root.addView(View(this).apply { setBackgroundColor(Color.argb(175, 0, 0, 0)) },
-            FrameLayout.LayoutParams(-1, -1))
-        val label = TextView(this).apply {
-            text = "DOWNLOADING"
-            setTextColor(Color.WHITE)
-            textSize = 25f
-            letterSpacing = 0.18f
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            gravity = Gravity.CENTER
+    private fun shell(title: String): LinearLayout {
+        val outer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+            setPadding(dp(18), dp(22), dp(18), dp(16))
         }
-        root.addView(label, FrameLayout.LayoutParams(-1, -1))
-        setContentView(root)
-        // Placeholder only: the Minecraft downloader/runtime is not connected yet.
-        label.postDelayed({ showMainMenu() }, 1800)
+        outer.addView(TextView(this).apply {
+            text = title
+            textSize = 26f
+            letterSpacing = .12f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(14))
+        }, LinearLayout.LayoutParams(-1, dp(62)))
+        return outer
     }
 
-    private fun showMainMenu() {
-        root.removeAllViews()
-        root.setBackgroundColor(Color.rgb(20, 7, 12))
-
-        val title = TextView(this).apply {
-            text = "REDLINE CLIENT"
-            textSize = 29f
-            letterSpacing = 0.12f
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-        }
-        root.addView(title, FrameLayout.LayoutParams(-1, 100, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
-
-        // Main navigation is anchored to the bottom-left corner.
-        val buttons = LinearLayout(this).apply {
+    private fun showHome() {
+        val page = shell("REDLINE")
+        page.addView(TextView(this).apply {
+            text = "MINECRAFT JAVA CLIENT"
+            textSize = 11f
+            letterSpacing = .22f
+            setTextColor(Color.LTGRAY)
+        })
+        page.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        val nav = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM or Gravity.START
-            setPadding(22, 12, 22, 22)
         }
-
-        listOf("PLAY", "SETTINGS", "ABOUT").forEach { name ->
-            val button = Button(this).apply {
-                text = name
-                textSize = 14f
-                setTextColor(Color.WHITE)
-                setBackgroundColor(Color.rgb(145, 18, 42))
-                isAllCaps = true
-            }
-            buttons.addView(button, LinearLayout.LayoutParams(190, 52).apply {
-                setMargins(0, 5, 0, 5)
-            })
-            if (name == "PLAY") {
-                button.setOnClickListener {
-                    message("Minecraft Java runtime is not connected yet.")
-                }
-            } else {
-                button.setOnClickListener {
-                    message(if (name == "SETTINGS") "Settings are not implemented yet." else "REDLINE CLIENT")
-                }
-            }
+        addNavButton(nav, "PLAY") {
+            AlertDialog.Builder(this)
+                .setTitle("REDLINE")
+                .setMessage("Игровой runtime ещё не подключён. Запуск станет доступен после интеграции и проверки движка.")
+                .setPositiveButton("OK", null)
+                .show()
         }
+        addNavButton(nav, "SETTINGS") { showSettings() }
+        addNavButton(nav, "ABOUT") { showAbout() }
+        addNavButton(nav, "CLICKGUI") { showClickGui() }
+        page.addView(nav, LinearLayout.LayoutParams(-1, -2))
+        setContentView(page)
+    }
 
-        val clickGuiButton = Button(this).apply {
-            text = "CLICKGUI"
-            textSize = 13f
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(190, 20, 48))
-            setOnClickListener { showClickGui() }
-        }
-        buttons.addView(clickGuiButton, LinearLayout.LayoutParams(190, 52).apply {
-            setMargins(0, 5, 0, 5)
-        })
+    private fun showSettings() {
+        val page = shell("SETTINGS")
+        addInfo(page, "REDLINE CLIENT", "Android launcher interface")
+        addInfo(page, "GAME VERSION", "Minecraft Java 1.21.11 (target)")
+        addInfo(page, "RENDERER", "Runtime integration pending")
+        addInfo(page, "PROXY", "Not included in this build, as agreed")
+        addBack(page)
+        setContentView(page)
+    }
 
-        root.addView(buttons, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.START
-        ))
-        setContentView(root)
+    private fun showAbout() {
+        val page = shell("ABOUT")
+        addInfo(page, "REDLINE CLIENT", "Independent launcher project.")
+        addInfo(page, "ENGINE", "Pojav-compatible runtime components are planned as the game engine layer only; no Pojav or Amethyst launcher UI is used.")
+        addInfo(page, "STATUS", "Development build. Minecraft runtime is not yet integrated.")
+        addBack(page)
+        setContentView(page)
     }
 
     private fun showClickGui() {
-        root.removeAllViews()
-        root.setBackgroundColor(Color.rgb(20, 7, 12))
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
-            setBackgroundColor(Color.rgb(28, 8, 15))
-        }
-        panel.addView(TextView(this).apply {
-            text = "REDLINE / CLICKGUI"
-            textSize = 21f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
+        val page = shell("CLICKGUI")
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        list.addView(sectionTitle("VISUAL"))
+        addToggle(list, "HUD", "hud", true)
+        addToggle(list, "FPS DISPLAY", "fps", true)
+        addToggle(list, "CROSSHAIR", "crosshair", true)
+        addToggle(list, "CUSTOM SKY", "sky", true)
+        list.addView(sectionTitle("QUALITY OF LIFE"))
+        addToggle(list, "TOGGLE SPRINT", "toggle_sprint", false)
+        addToggle(list, "KEYSTROKES", "keystrokes", false)
+        list.addView(TextView(this).apply {
+            text = "Настройки сохраняются на устройстве. Игровые модули начнут действовать после подключения runtime."
+            setTextColor(Color.LTGRAY)
+            textSize = 12f
+            setPadding(dp(10), dp(14), dp(10), dp(14))
         })
-        listOf("HUD", "FPS DISPLAY", "CROSSHAIR", "VISUALS").forEach {
-            panel.addView(TextView(this).apply {
-                text = "○   $it"
-                textSize = 17f
-                setTextColor(Color.LTGRAY)
-                setPadding(8, 20, 8, 20)
-            })
-        }
-        panel.addView(Button(this).apply {
-            text = "BACK"
-            setOnClickListener { showMainMenu() }
-        })
-        root.addView(panel, FrameLayout.LayoutParams(-1, -1))
-        setContentView(root)
+        scroll.addView(list)
+        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        addBack(page)
+        setContentView(page)
     }
 
-    private fun message(value: String) {
-        android.app.AlertDialog.Builder(this)
-            .setMessage(value)
-            .setPositiveButton("OK", null)
-            .show()
+    private fun addToggle(parent: LinearLayout, label: String, key: String, default: Boolean) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            background = rounded(panel, 12)
+        }
+        row.addView(TextView(this).apply {
+            text = label
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(Switch(this).apply {
+            isChecked = prefs.getBoolean(key, default)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean(key, checked).apply() }
+        })
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(56)).apply {
+            setMargins(0, dp(5), 0, dp(5))
+        })
     }
+
+    private fun addNavButton(parent: LinearLayout, label: String, action: () -> Unit) {
+        parent.addView(Button(this).apply {
+            text = label
+            textSize = 13f
+            letterSpacing = .08f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            background = rounded(if (label == "PLAY") red else panel, 10)
+            setOnClickListener { action() }
+        }, LinearLayout.LayoutParams(dp(190), dp(50)).apply {
+            setMargins(0, dp(5), 0, dp(5))
+        })
+    }
+
+    private fun addBack(parent: LinearLayout) {
+        parent.addView(Button(this).apply {
+            text = "BACK"
+            setTextColor(Color.WHITE)
+            background = rounded(red, 10)
+            setOnClickListener { showHome() }
+        }, LinearLayout.LayoutParams(dp(150), dp(48)).apply {
+            setMargins(0, dp(12), 0, 0)
+        })
+    }
+
+    private fun addInfo(parent: LinearLayout, heading: String, value: String) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(panel, 12)
+        }
+        card.addView(TextView(this).apply {
+            text = heading
+            textSize = 11f
+            letterSpacing = .12f
+            setTextColor(red)
+        })
+        card.addView(TextView(this).apply {
+            text = value
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(5), 0, 0)
+        })
+        parent.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(6), 0, dp(6))
+        })
+    }
+
+    private fun sectionTitle(value: String) = TextView(this).apply {
+        text = value
+        textSize = 11f
+        letterSpacing = .16f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(red)
+        setPadding(dp(8), dp(16), dp(8), dp(6))
+    }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
