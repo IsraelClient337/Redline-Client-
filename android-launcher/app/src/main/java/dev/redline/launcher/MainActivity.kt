@@ -7,8 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -16,27 +16,31 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
-import kotlin.math.roundToInt
+import kotlin.math.PI
+import kotlin.math.sin
 
 private val Red = Color(0xFFF20D3A)
-private val Panel = Color(0xEE160B10)
-private val Ink = Color(0xFF090609)
+private val Ink = Color(0xFF08070C)
+private val Panel = Color(0xD914101A)
+private val SoftWhite = Color(0xFFF5EDF1)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(8, 7, 12)
+        window.navigationBarColor = android.graphics.Color.rgb(8, 7, 12)
         setContent { RedlineApp() }
     }
 }
@@ -44,115 +48,234 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun RedlineApp() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("redline_layout", 0) }
     val scope = rememberCoroutineScope()
-    var edit by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("REDLINE PERFORMANCE PACK INCLUDED") }
-        val names = listOf("PLAY", "VERSIONS", "MODS", "SETTINGS")
-    val positions = remember {
-        mutableStateMapOf<String, Offset>().apply {
-            names.forEachIndexed { i, name ->
-                put(name, Offset(prefs.getFloat("${name}_x", 0f), prefs.getFloat("${name}_y", i * 62f)))
-            }
-        }
-    }
+    var status by remember { mutableStateOf("MINECRAFT JAVA • REDLINE CLIENT") }
+    var showSettings by remember { mutableStateOf(false) }
+    var showVersions by remember { mutableStateOf(false) }
+    var showMods by remember { mutableStateOf(false) }
 
     val folderPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                status = "COPYING OPTIMIZATION MODS..."
+                status = "УСТАНОВКА МОДОВ..."
                 val result = withContext(Dispatchers.IO) {
                     runCatching { copyBundledMods(context, uri) }
                 }
                 status = result.fold(
-                    onSuccess = { "INSTALLED ${it} MODS INTO SELECTED GAME FOLDER" },
-                    onFailure = { "INSTALL FAILED: ${it.message ?: "CHECK SELECTED FOLDER"}" }
+                    onSuccess = { "УСТАНОВЛЕНО МОДОВ: $it" },
+                    onFailure = { "ОШИБКА УСТАНОВКИ: ${it.message ?: "ПРОВЕРЬ ПАПКУ"}" }
                 )
             }
         }
     }
 
     MaterialTheme(colorScheme = darkColorScheme(
-        primary = Red, background = Ink, surface = Panel,
-        onPrimary = Color.White, onBackground = Color.White, onSurface = Color.White
+        primary = Red,
+        background = Ink,
+        surface = Panel,
+        onPrimary = Color.White,
+        onBackground = SoftWhite,
+        onSurface = SoftWhite
     )) {
-        Box(Modifier.fillMaxSize().background(Ink).padding(18.dp)) {
-            Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+            RedlineSky(Modifier.fillMaxSize())
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 20.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("RED", color = Red, fontSize = 29.sp)
-                    Text("LINE", color = Color.White, fontSize = 29.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text("CLIENT", color = Color.LightGray, fontSize = 12.sp)
+                    Text("RED", color = Red, fontSize = 27.sp, letterSpacing = 3.sp)
+                    Text("LINE", color = SoftWhite, fontSize = 27.sp, letterSpacing = 3.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("CLIENT", color = Color(0xFFBDAAB4), fontSize = 10.sp, letterSpacing = 2.sp)
                 }
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().weight(1f).background(Panel, RoundedCornerShape(18.dp)).padding(16.dp)) {
-                    Column(Modifier.align(Alignment.TopStart)) {
-                        Text("REDLINE", color = Red, fontSize = 25.sp)
-                        Text("MINECRAFT JAVA", color = Color.LightGray, fontSize = 12.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(status, color = Color(0xFFCC9AA8), fontSize = 10.sp)
-                    }
-                    Text("PERFORMANCE PACK\n12+ MOD FILES INCLUDED", color = Color(0xFFCC9AA8),
-                        modifier = Modifier.align(Alignment.CenterEnd), fontSize = 12.sp)
-                    names.forEach { name ->
-                        val pos = positions[name] ?: Offset.Zero
-                        Button(
-                            onClick = {
-                                status = when (name) {
-                                    "PLAY" -> "MINECRAFT ENGINE NOT CONNECTED — GAME CANNOT START YET"
-                                    "VERSIONS" -> "VERSION MANAGER IS NOT IMPLEMENTED YET"
-                                    "MODS" -> "OPTIMIZATION MODS ARE BUNDLED IN THIS APK"
-                                    else -> "SETTINGS"
-                                }
-                            },
-                            modifier = Modifier
-                                .offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
-                                .then(if (edit) Modifier.pointerInput(name) {
-                                    detectDragGestures { change, drag ->
-                                        change.consume()
-                                        val next = (positions[name] ?: Offset.Zero) + drag
-                                        positions[name] = Offset(next.x.coerceIn(-8f, 240f), next.y.coerceIn(-8f, 430f))
-                                    }
-                                } else Modifier),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF35101D)),
-                            shape = RoundedCornerShape(8.dp)
-                        ) { Text(name, color = Color.White) }
-                    }
+
+                Spacer(Modifier.weight(1f))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Panel, RoundedCornerShape(14.dp))
+                        .padding(14.dp)
+                ) {
+                    Text("REDLINE JAVA", color = Red, fontSize = 20.sp, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text("ТВОЙ МИР. ТВОИ ПРАВИЛА.", color = SoftWhite, fontSize = 11.sp, letterSpacing = 1.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(status, color = Color(0xFFD5AAB9), fontSize = 10.sp)
                 }
-                Spacer(Modifier.height(12.dp))
-                Text("MICROSOFT ACCOUNT", color = Color.White, fontSize = 12.sp)
-                Text(
-                    "Sign-in is not connected yet. A real Microsoft/Minecraft account will be required for authenticated multiplayer servers.",
-                    color = Color.Gray,
-                    fontSize = 11.sp
-                )
-                Button(
-                    onClick = { folderPicker.launch(null) },
+
+                Spacer(Modifier.height(14.dp))
+
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Red)
-                ) { Text("INSTALL MODS TO MINECRAFT FOLDER") }
-                Text("Select your .minecraft folder when Android asks.", color = Color.Gray, fontSize = 10.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("EDIT BUTTON LAYOUT", color = Color.White, fontSize = 12.sp)
-                    Spacer(Modifier.weight(1f))
-                    Switch(checked = edit, onCheckedChange = { edit = it })
-                }
-                Button(
-                    onClick = {
-                        positions.forEach { (name, p) ->
-                            prefs.edit().putFloat("${name}_x", p.x).putFloat("${name}_y", p.y).apply()
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Column(
+                        modifier = Modifier.widthIn(max = 210.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        RedlineMenuButton("ИГРАТЬ", true) {
+                            status = "ИГРОВОЙ ДВИЖОК ЕЩЁ НЕ ПОДКЛЮЧЁН"
                         }
-                        status = "BUTTON POSITIONS SAVED"
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF35101D))
-                ) { Text("SAVE LAYOUT") }
-                Spacer(Modifier.height(4.dp))
-                Text("Build 0.2.0 • bundled NeoForge 1.21.11 performance mods", color = Color.Gray, fontSize = 10.sp)
+                        RedlineMenuButton("ВЕРСИИ") {
+                            showVersions = true
+                        }
+                        RedlineMenuButton("МОДЫ") {
+                            showMods = true
+                        }
+                        RedlineMenuButton("НАСТРОЙКИ") {
+                            showSettings = true
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "JAVA EDITION\nANDROID CLIENT",
+                        color = Color(0xFFBDAAB4),
+                        fontSize = 9.sp,
+                        lineHeight = 14.sp,
+                        letterSpacing = 1.sp
+                    )
+                }
             }
         }
+
+        if (showSettings) {
+            AlertDialog(
+                onDismissRequest = { showSettings = false },
+                containerColor = Color(0xFF171019),
+                title = { Text("НАСТРОЙКИ REDLINE", color = Red) },
+                text = { Text("Оформление REDLINE включено. Настройки графики Minecraft появятся после подключения игрового движка.", color = SoftWhite) },
+                confirmButton = {
+                    TextButton(onClick = { showSettings = false }) { Text("ЗАКРЫТЬ", color = Red) }
+                }
+            )
+        }
+
+        if (showVersions) {
+            AlertDialog(
+                onDismissRequest = { showVersions = false },
+                containerColor = Color(0xFF171019),
+                title = { Text("ВЕРСИИ", color = Red) },
+                text = { Text("Целевая версия проекта: Minecraft Java 1.21.11. Установка и запуск версии пока не подключены.", color = SoftWhite) },
+                confirmButton = {
+                    TextButton(onClick = { showVersions = false }) { Text("ПОНЯТНО", color = Red) }
+                }
+            )
+        }
+
+        if (showMods) {
+            AlertDialog(
+                onDismissRequest = { showMods = false },
+                containerColor = Color(0xFF171019),
+                title = { Text("REDLINE MODS", color = Red) },
+                text = { Text("Можно скопировать подготовленные файлы оптимизации в папку mods выбранной сборки Minecraft.", color = SoftWhite) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showMods = false
+                        folderPicker.launch(null)
+                    }) { Text("ВЫБРАТЬ ПАПКУ", color = Red) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showMods = false }) { Text("ОТМЕНА", color = Color.LightGray) }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RedlineMenuButton(label: String, primary: Boolean = false, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp),
+        shape = RoundedCornerShape(7.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (primary) Red else Color(0xE51B111A),
+            contentColor = Color.White
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp)
+    ) {
+        Text(label, fontSize = 12.sp, letterSpacing = 1.5.sp)
+    }
+}
+
+@Composable
+private fun RedlineSky(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color(0xFF08070D), Color(0xFF21101D), Color(0xFF4A1427), Color(0xFF100B14)),
+                startY = 0f,
+                endY = h
+            )
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x88F20D3A), Color(0x22F20D3A), Color.Transparent),
+                center = Offset(w * 0.76f, h * 0.57f),
+                radius = w * 0.42f
+            ),
+            radius = w * 0.42f,
+            center = Offset(w * 0.76f, h * 0.57f)
+        )
+        drawCircle(
+            color = Color(0xFFD9A1AD),
+            radius = w * 0.105f,
+            center = Offset(w * 0.76f, h * 0.57f)
+        )
+        val stars = listOf(
+            0.08f to 0.12f, 0.19f to 0.21f, 0.34f to 0.10f, 0.48f to 0.19f,
+            0.62f to 0.09f, 0.88f to 0.15f, 0.94f to 0.31f, 0.12f to 0.39f,
+            0.39f to 0.34f, 0.55f to 0.29f, 0.69f to 0.39f, 0.91f to 0.44f
+        )
+        stars.forEachIndexed { i, p ->
+            val radius = if (i % 3 == 0) 2.1f else 1.2f
+            drawCircle(Color(0xFFD9C7D0), radius, Offset(w * p.first, h * p.second))
+        }
+        val ridge = Path().apply {
+            moveTo(0f, h * 0.77f)
+            lineTo(w * 0.16f, h * 0.68f)
+            lineTo(w * 0.29f, h * 0.75f)
+            lineTo(w * 0.45f, h * 0.64f)
+            lineTo(w * 0.59f, h * 0.74f)
+            lineTo(w * 0.76f, h * 0.66f)
+            lineTo(w, h * 0.75f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(ridge, Color(0xFF100B14))
+        val front = Path().apply {
+            moveTo(0f, h * 0.86f)
+            lineTo(w * 0.22f, h * 0.79f)
+            lineTo(w * 0.38f, h * 0.87f)
+            lineTo(w * 0.63f, h * 0.78f)
+            lineTo(w * 0.82f, h * 0.86f)
+            lineTo(w, h * 0.81f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(front, Color(0xFF08070C))
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color(0xCC08070C)),
+                startY = h * 0.78f,
+                endY = h
+            ),
+            topLeft = Offset(0f, h * 0.78f),
+            size = androidx.compose.ui.geometry.Size(w, h * 0.22f)
+        )
     }
 }
 
