@@ -1,48 +1,44 @@
 package dev.redline.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.lwjgl.glfw.GLFW;
 
-@EventBusSubscriber(modid = RedlineClient.MOD_ID, value = Dist.CLIENT)
 public final class RedlineClientClient {
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RedlineClient.MOD_ID, "main"));
-    private static final KeyMapping OPEN_MENU = new KeyMapping("key.redlineclient.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORY);
+    private static KeyMapping openMenu;
     private static boolean introShown;
     private static boolean chatWasOpen;
 
     private RedlineClientClient() {}
 
-    @SubscribeEvent
-    public static void registerKeys(RegisterKeyMappingsEvent event) { event.register(OPEN_MENU); }
+    public static void initialize() {
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath(RedlineClient.MOD_ID, "main"));
+        openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.redlineclient.open_menu", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        boolean chatOpenNow = mc.screen instanceof ChatScreen;
-        // Remember the previous tick too: Enter may close ChatScreen before this
-        // tick event runs. Consume that Enter without opening the REDLINE menu.
-        boolean suppressMenuThisTick = chatOpenNow || chatWasOpen;
-        chatWasOpen = chatOpenNow;
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> introShown = false);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            boolean chatOpen = client.screen instanceof ChatScreen;
+            boolean suppress = chatOpen || chatWasOpen;
+            chatWasOpen = chatOpen;
 
-        // Show the REDLINE intro once, when the player first enters a world.
-        if (!introShown && mc.player != null && mc.level != null && mc.screen == null) {
-            introShown = true;
-            mc.setScreen(new RedlineIntroScreen());
-        }
+            if (!introShown && client.player != null && client.level != null && client.screen == null) {
+                introShown = true;
+                client.setScreen(new RedlineIntroScreen());
+            }
 
-        while (OPEN_MENU.consumeClick()) {
-            if (suppressMenuThisTick) continue;
-            if (mc.screen == null) mc.setScreen(new RedlineScreen());
-            else if (mc.screen instanceof RedlineScreen) mc.setScreen(null);
-        }
+            while (openMenu.consumeClick()) {
+                if (!suppress && client.screen == null) client.setScreen(new RedlineScreen());
+                else if (!suppress && client.screen instanceof RedlineScreen) client.setScreen(null);
+            }
+        });
     }
 }
