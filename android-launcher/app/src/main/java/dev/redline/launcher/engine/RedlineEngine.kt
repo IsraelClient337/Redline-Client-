@@ -2,9 +2,6 @@ package dev.redline.launcher.engine
 
 import android.app.ActivityManager
 import android.content.Context
-import android.opengl.GLES20
-import android.os.Build
-import android.os.Debug
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -18,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference
 object RedlineEngine {
     enum class State { STOPPED, INITIALIZING, READY, RUNNING, STOPPING, FAILED }
 
-    enum class Renderer { OPENGL_ES_2, OPENGL_ES_3, VULKAN_CANDIDATE }
+    enum class Renderer { UNVERIFIED, OPENGL_ES_2, OPENGL_ES_3, VULKAN_CANDIDATE }
 
     data class DeviceProfile(
         val renderer: Renderer,
@@ -51,12 +48,9 @@ object RedlineEngine {
             val memory = ActivityManager.MemoryInfo()
             activityManager.getMemoryInfo(memory)
 
-            val glVersion = readGlVersion()
-            val glMajor = glVersion.substringBefore('.').toIntOrNull() ?: 2
-            val renderer = when {
-                glMajor >= 3 -> Renderer.OPENGL_ES_3
-                else -> Renderer.OPENGL_ES_2
-            }
+            // GPU/API is verified only after the game runtime creates its GL/Vulkan context.
+            val glVersion = "не проверено (ожидается контекст runtime)"
+            val renderer = Renderer.UNVERIFIED
             val totalMb = memory.totalMem / (1024L * 1024L)
             val lowRam = activityManager.isLowRamDevice || totalMb < 4096L
 
@@ -100,9 +94,4 @@ object RedlineEngine {
         snapshot.set(current.copy(state = State.STOPPED, detail = "REDLINE Engine остановлен"))
     }
 
-    private fun readGlVersion(): String {
-        // A GL context is not guaranteed to exist during launcher startup.
-        // Report a conservative capability until the runtime creates one.
-        return if (Build.VERSION.SDK_INT >= 24) "3.0 (runtime verification pending)" else "2.0"
-    }
 }
