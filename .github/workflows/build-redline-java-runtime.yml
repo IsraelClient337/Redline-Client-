@@ -99,6 +99,73 @@ jobs:
               </item>
           </selector>
           """)
+          # Add an in-game REDLINE floating launcher and a basic ClickGUI shell.
+          activity = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/MainActivity.java")
+          a = activity.read_text()
+          anchor = "        bindValues();\n        mControlLayout.setMenuListener(this);"
+          if anchor not in a:
+              raise SystemExit("MainActivity initLayout anchor not found")
+          a = a.replace(anchor, "        bindValues();\n        createRedlineOverlay();\n        mControlLayout.setMenuListener(this);", 1)
+          method = r'''
+              private void createRedlineOverlay() {
+                  final android.widget.TextView launcher = new android.widget.TextView(this);
+                  launcher.setText("R");
+                  launcher.setTextColor(Color.WHITE);
+                  launcher.setTextSize(25);
+                  launcher.setGravity(android.view.Gravity.CENTER);
+                  launcher.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                  android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+                  circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                  circle.setColor(Color.rgb(190, 0, 42));
+                  circle.setStroke((int)(2 * getResources().getDisplayMetrics().density), Color.rgb(255, 35, 75));
+                  launcher.setBackground(circle);
+                  int size = (int)(52 * getResources().getDisplayMetrics().density);
+                  FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size, android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
+                  params.rightMargin = (int)(12 * getResources().getDisplayMetrics().density);
+                  contentFrame.addView(launcher, params);
+                  launcher.setOnTouchListener(new View.OnTouchListener() {
+                      float downX, downY, startX, startY;
+                      boolean dragged;
+                      @Override public boolean onTouch(View view, MotionEvent event) {
+                          switch (event.getAction()) {
+                              case MotionEvent.ACTION_DOWN:
+                                  downX = event.getRawX(); downY = event.getRawY();
+                                  startX = view.getX(); startY = view.getY(); dragged = false;
+                                  return true;
+                              case MotionEvent.ACTION_MOVE:
+                                  float dx = event.getRawX() - downX, dy = event.getRawY() - downY;
+                                  if (Math.abs(dx) + Math.abs(dy) > 8) dragged = true;
+                                  if (dragged) {
+                                      view.setX(Math.max(0, Math.min(contentFrame.getWidth() - view.getWidth(), startX + dx)));
+                                      view.setY(Math.max(0, Math.min(contentFrame.getHeight() - view.getHeight(), startY + dy)));
+                                  }
+                                  return true;
+                              case MotionEvent.ACTION_UP:
+                                  if (!dragged) showRedlineClickGui();
+                                  return true;
+                          }
+                          return true;
+                      }
+                  });
+              }
+
+              private void showRedlineClickGui() {
+                  String[] categories = {"Combat", "Visuals", "Movement", "HUD", "Misc"};
+                  new AlertDialog.Builder(this)
+                      .setTitle("REDLINE • ClickGUI")
+                      .setItems(categories, (dialog, which) -> {
+                          Toast.makeText(this, categories[which] + " — modules will appear when implemented", Toast.LENGTH_SHORT).show();
+                      })
+                      .setNegativeButton("Close", null)
+                      .show();
+              }
+          '''
+          close = "\n    private void loadControls()"
+          if "private void createRedlineOverlay()" not in a:
+              if close not in a:
+                  raise SystemExit("MainActivity insertion point not found")
+              a = a.replace(close, "\n" + method + close, 1)
+          activity.write_text(a)
           PY
 
       - name: Set up Gradle
