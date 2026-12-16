@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Download pinned NeoForge optimization mods into APK assets
+        run: python android-launcher/scripts/fetch_mods.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
