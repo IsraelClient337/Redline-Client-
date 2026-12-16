@@ -1,51 +1,69 @@
 package dev.redline.client;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
+
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
 
 public final class RedlineConfig {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("redline-client.properties");
-    public static boolean fps = true, coordinates = true, armor = true, projectileTrails = true;
-    public static boolean particles = true, compactHud = false, menuMotion = true, lowEffects = false;
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("redline-client.json");
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    public static boolean fps = true;
+    public static boolean coordinates = true;
+    public static boolean armor = true;
+    public static boolean projectileTrails = true;
+    public static boolean particles = true;
+    public static boolean compactHud = false;
+    public static boolean menuMotion = true;
+    public static boolean lowEffects = false;
 
     private RedlineConfig() {}
 
     public static void load() {
-        if (!Files.exists(FILE)) return;
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(FILE)) {
-            p.load(in);
-            fps = Boolean.parseBoolean(p.getProperty("fps", "true"));
-            coordinates = Boolean.parseBoolean(p.getProperty("coordinates", "true"));
-            armor = Boolean.parseBoolean(p.getProperty("armor", "true"));
-            projectileTrails = Boolean.parseBoolean(p.getProperty("projectileTrails", "true"));
-            particles = Boolean.parseBoolean(p.getProperty("particles", "true"));
-            compactHud = Boolean.parseBoolean(p.getProperty("compactHud", "false"));
-            menuMotion = Boolean.parseBoolean(p.getProperty("menuMotion", "true"));
-            lowEffects = Boolean.parseBoolean(p.getProperty("lowEffects", "false"));
-        } catch (IOException ignored) {}
+        if (!Files.isRegularFile(FILE)) return;
+        try {
+            JsonObject json = JsonParser.parseString(Files.readString(FILE, StandardCharsets.UTF_8)).getAsJsonObject();
+            fps = readBoolean(json, "fps", true);
+            coordinates = readBoolean(json, "coordinates", true);
+            armor = readBoolean(json, "armor", true);
+            projectileTrails = readBoolean(json, "projectileTrails", true);
+            particles = readBoolean(json, "particles", true);
+            compactHud = readBoolean(json, "compactHud", false);
+            menuMotion = readBoolean(json, "menuMotion", true);
+            lowEffects = readBoolean(json, "lowEffects", false);
+        } catch (Exception ignored) {
+            // Keep safe defaults if the file is missing, malformed, or partially written.
+        }
+    }
+
+    private static boolean readBoolean(JsonObject json, String key, boolean fallback) {
+        return json.has(key) && json.get(key).isJsonPrimitive()
+                && json.get(key).getAsJsonPrimitive().isBoolean()
+                ? json.get(key).getAsBoolean() : fallback;
     }
 
     public static void save() {
-        Properties p = new Properties();
-        p.setProperty("fps", Boolean.toString(fps));
-        p.setProperty("coordinates", Boolean.toString(coordinates));
-        p.setProperty("armor", Boolean.toString(armor));
-        p.setProperty("projectileTrails", Boolean.toString(projectileTrails));
-        p.setProperty("particles", Boolean.toString(particles));
-        p.setProperty("compactHud", Boolean.toString(compactHud));
-        p.setProperty("menuMotion", Boolean.toString(menuMotion));
-        p.setProperty("lowEffects", Boolean.toString(lowEffects));
+        JsonObject json = new JsonObject();
+        json.addProperty("fps", fps);
+        json.addProperty("coordinates", coordinates);
+        json.addProperty("armor", armor);
+        json.addProperty("projectileTrails", projectileTrails);
+        json.addProperty("particles", particles);
+        json.addProperty("compactHud", compactHud);
+        json.addProperty("menuMotion", menuMotion);
+        json.addProperty("lowEffects", lowEffects);
         try {
             Files.createDirectories(FILE.getParent());
-            try (OutputStream out = Files.newOutputStream(FILE)) {
-                p.store(out, "REDLINE Client settings");
-            }
-        } catch (IOException ignored) {}
+            Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
+        } catch (IOException ignored) {
+            // A config write failure must not crash the game.
+        }
     }
 }
