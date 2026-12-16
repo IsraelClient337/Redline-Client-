@@ -4,21 +4,21 @@ Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
 
 ## Requirements
 - Java 21
-- Fabric Loader
+- Fabric Loader 0.18+
 - Fabric API
 
-## Implemented in this foundation
-- Fabric client entrypoint.
-- Enter key opens/closes the REDLINE interface.
-- Black/red ClickGUI.
-- Working category selection and close button.
-- Screen does not pause single-player gameplay.
-- GitHub Actions compiles and uploads the JAR artifact.
+## Implemented
+- Enter opens/closes the REDLINE ClickGUI.
+- Black/red responsive interface and working category navigation.
+- Toggleable visual preferences for HUD, projectile trails, particles, menu motion and low-effects mode.
+- Settings persist in config/redline-client.properties.
+- The screen does not pause single-player gameplay.
 
-## Not implemented yet
-Combat or movement automation, HUD widgets, projectile prediction, custom sky,
-particle effects, anime artwork, persistent module configuration, and advanced
-performance features. These must be implemented and tested before being called
-available.
+## Important
+The current toggles store preferences; they do not yet draw the FPS/coordinates/armor HUD,
+projectile paths, particles, anime artwork, or custom sky. Those renderers and runtime
+optimizations still need implementation and in-game testing. The existing Minecraft sky
+is not replaced. This project intentionally contains no combat automation, movement
+automation, anti-cheat bypass, or gameplay-advantage functions.
 
 Build with Java 21 and Gradle. Output: build/libs/.
