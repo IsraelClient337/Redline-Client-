@@ -1,8 +1,11 @@
 package dev.redline.client;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -13,7 +16,11 @@ public final class RedlineClickGui extends Screen {
     private static final int RED = 0xFFE02B36;
     private static final int PANEL = 0xF0101015;
     private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance"};
+    private static final long SIP_INTERVAL_MS = 30_000L;
+    private static final long SIP_ANIMATION_MS = 1_100L;
     private int selected = 0;
+    private long nextSipAt;
+    private long sipEndsAt;
 
     public RedlineClickGui() { super(Text.literal("REDLINE Client")); }
 
@@ -43,6 +50,8 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         clearChildren();
+        nextSipAt = System.currentTimeMillis() + SIP_INTERVAL_MS;
+        sipEndsAt = 0L;
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
@@ -70,6 +79,14 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        long now = System.currentTimeMillis();
+        if (now >= nextSipAt) {
+            sipEndsAt = now + SIP_ANIMATION_MS;
+            nextSipAt = now + SIP_INTERVAL_MS;
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_GENERIC_DRINK, 0.85F));
+        }
+
         context.fill(0, 0, width, height, 0xAA050508);
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
@@ -81,7 +98,26 @@ public final class RedlineClickGui extends Screen {
         context.drawTextWithShadow(textRenderer, "VISUAL CLIENT  /  1.21.11", x + 105, y + 16, RED);
         context.drawTextWithShadow(textRenderer, CATEGORIES[selected], x + side + 16, y + 56, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "Visual settings are stored locally.", x + side + 16, y + h - 57, 0xFFAAAAAA);
+        renderMonsterBottle(context, x + w - 48, y + 12, now);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    private void renderMonsterBottle(DrawContext context, int x, int y, long now) {
+        boolean sipping = now < sipEndsAt;
+        int lift = sipping ? (int) (Math.sin((now - (sipEndsAt - SIP_ANIMATION_MS)) / 1100.0 * Math.PI) * 9) : 0;
+        int bx = x + (sipping ? 5 : 0);
+        int by = y + 11 - lift;
+        // Small white energy-drink bottle icon; drawn with lightweight GUI primitives.
+        context.fill(bx + 7, by, bx + 17, by + 5, 0xFFF4F4F4);
+        context.fill(bx + 5, by + 5, bx + 19, by + 9, 0xFFE8E8E8);
+        context.fill(bx + 3, by + 9, bx + 21, by + 34, 0xFFF7F7F7);
+        context.fill(bx + 5, by + 13, bx + 19, by + 29, 0xFF24242A);
+        context.fill(bx + 7, by + 16, bx + 17, by + 18, RED);
+        context.drawTextWithShadow(textRenderer, "M", bx + 9, by + 19, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, "MONSTER", x - 25, y + 48, 0xFFEEEEEE);
+        if (sipping) {
+            context.drawTextWithShadow(textRenderer, "SIP!", x + 1, y + 59, RED);
+        }
     }
 
     @Override
