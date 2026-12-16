@@ -72,7 +72,7 @@ jobs:
           st = styles.read_text()
           st = st.replace(
               '<item name="preferenceTheme">',
-              '<item name="colorAccent">#F20D3A</item>\\n        <item name="android:colorAccent">#F20D3A</item>\\n        <item name="colorControlActivated">#F20D3A</item>\\n        <item name="colorControlHighlight">#66F20D3A</item>\\n        <item name="preferenceTheme">'
+              '<item name="colorAccent">#F20D3A</item>\n        <item name="android:colorAccent">#F20D3A</item>\n        <item name="colorControlActivated">#F20D3A</item>\n        <item name="colorControlHighlight">#66F20D3A</item>\n        <item name="preferenceTheme">'
           )
           st = st.replace(
               '<item name="android:background">?android:attr/selectableItemBackground</item>',
@@ -162,10 +162,10 @@ jobs:
           '''
           if "private void createRedlineOverlay()" not in a:
               import re
-              match = re.search(r"(?m)^\\s*private void loadControls\\s*\\(", a)
+              match = re.search(r"(?m)^\s*private void loadControls\s*\(", a)
               if not match:
                   raise SystemExit("MainActivity loadControls method not found")
-              a = a[:match.start()] + method + "\\n" + a[match.start():]
+              a = a[:match.start()] + method + "\n" + a[match.start():]
           activity.write_text(a)
           PY
 
