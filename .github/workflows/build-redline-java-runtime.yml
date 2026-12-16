@@ -1,19 +1,26 @@
-name: Build REDLINE Java Runtime
+name: REDLINE Java Runtime
 "on":
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-redline-java-runtime.yml'
-      - 'android-launcher/scripts/**'
+      - ".github/workflows/build-redline-java-runtime.yml"
+      - "android-launcher/scripts/**"
+      - "assets/redline-avatar.webp.b64"
 
 permissions:
   contents: write
 
 jobs:
   build:
+    name: Build REDLINE Minecraft Java APK
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout Amethyst Android runtime source
+      - name: Checkout REDLINE source
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Checkout Android Java runtime
         uses: actions/checkout@v4
         with:
           repository: AngelAuraMC/Amethyst-Android
@@ -25,9 +32,9 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
 
-      - name: Download ARM and x86 Java 8 runtime bundle
+      - name: Download Android Java bootstrap runtime
         uses: dawidd6/action-download-artifact@v9
         with:
           workflow: build.yml
@@ -43,141 +50,32 @@ jobs:
           chmod +x scripts/languagelist_updater.sh
           bash scripts/languagelist_updater.sh
 
-      - name: Apply REDLINE app display name
-        working-directory: runtime
+      - name: Apply REDLINE branding and launcher integration
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("app_pojavlauncher/build.gradle")
-          s = p.read_text()
-          s = s.replace('"Amethyst (Debug)"', '"REDLINE Client"')
-          s = s.replace('"Amethyst"', '"REDLINE Client"')
-          p.write_text(s)
-
-          # REDLINE theme: retain Amethyst's real launcher screens and game flow,
-          # while applying the requested red controls and dark menu palette.
-          colors = Path("app_pojavlauncher/src/main/res/values/colors.xml")
-          c = colors.read_text()
-          replacements = {
-              "#9649b8": "#F20D3A",
-              "#181818": "#08070C",
-              "#464646": "#32101B",
-              "#242424": "#08070C",
-              "#232323": "#100B14",
-          }
-          for source, target in replacements.items():
-              c = c.replace(source, target)
-          colors.write_text(c)
-
-          styles = Path("app_pojavlauncher/src/main/res/values/styles.xml")
-          st = styles.read_text()
-          st = st.replace(
-              '<item name="preferenceTheme">',
-              '<item name="colorAccent">#F20D3A</item>\n        <item name="android:colorAccent">#F20D3A</item>\n        <item name="colorControlActivated">#F20D3A</item>\n        <item name="colorControlHighlight">#66F20D3A</item>\n        <item name="preferenceTheme">'
-          )
-          st = st.replace(
-              '<item name="android:background">?android:attr/selectableItemBackground</item>',
-              '<item name="android:background">@drawable/redline_menu_button</item>'
-          )
-          styles.write_text(st)
-
-          button = Path("app_pojavlauncher/src/main/res/drawable/redline_menu_button.xml")
-          button.write_text("""<?xml version="1.0" encoding="utf-8"?>
-          <selector xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:state_pressed="true">
-                  <shape android:shape="rectangle">
-                      <corners android:radius="6dp"/>
-                      <solid android:color="#A80025"/>
-                      <stroke android:width="1dp" android:color="#F20D3A"/>
-                  </shape>
-              </item>
-              <item>
-                  <shape android:shape="rectangle">
-                      <corners android:radius="6dp"/>
-                      <solid android:color="#C81035"/>
-                      <stroke android:width="1dp" android:color="#F20D3A"/>
-                  </shape>
-              </item>
-          </selector>
-          """)
-          PY
-
-      - name: Apply REDLINE avatar and lock launcher to Minecraft 1.21.11
-        run: |
-          set -euo pipefail
-          mkdir -p source
-          # Checkout this REDLINE repository to obtain the user-provided avatar asset.
-          git clone --depth 1 https://github.com/silonazar05-arch/Redline-Client-.git source
-          base64 -d source/assets/redline-avatar.webp.b64 > runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            target="runtime/app_pojavlauncher/src/main/res/mipmap-${density}"
-            mkdir -p "$target"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher.webp"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_round.webp"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_foreground.webp"
-          done
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("runtime/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/profiles/VersionListAdapter.java")
-          s = p.read_text()
-          start = s.index('        List<JMinecraftVersionList.Version> releaseList =')
-          end = s.index('\n    }\n\n    @Override', start)
-          replacement = '''        List<JMinecraftVersionList.Version> releaseList = new FilteredSubList<>(versionList, item -> item.type.equals("release") && item.id.equals("1.21.11"));
-
-        // REDLINE exposes only the requested Minecraft release in the selector.
-        String[] installed = new File(Tools.DIR_GAME_NEW + "/versions").list();
-        if (installed == null) installed = new String[0];
-        mInstalledVersions = Arrays.stream(installed).filter("1.21.11"::equals).toArray(String[]::new);
-
-        if (!areInstalledVersionsAvailable()) {
-            mGroups = new String[]{"Minecraft 1.21.11"};
-            mData = new List[]{releaseList};
-        } else {
-            mGroups = new String[]{ctx.getString(R.string.mcl_setting_veroption_installed), "Minecraft 1.21.11"};
-            mData = new List[]{Arrays.asList(mInstalledVersions), releaseList};
-        }
-        mSnapshotListPosition = -1;'''
-          s = s[:start] + replacement + s[end:]
-          p.write_text(s)
-          PY
-
-      - name: Integrate REDLINE home screen with the real Java runtime
-        run: |
-          python3 source/android-launcher/scripts/integrate_runtime.py runtime
+          python3 source/android-launcher/scripts/prepare_runtime.py runtime source
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
-          gradle-version: '9.6.1'
+          gradle-version: "9.6.1"
 
-      - name: Build real Minecraft Java launcher APK
+      - name: Build Android APK
         working-directory: runtime
-        run: gradle :app_pojavlauncher:assembleDebug --no-daemon
-
-      - name: Preserve upstream license and notices
         run: |
+          gradle :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Stage APK and upstream notices
+        run: |
+          set -euo pipefail
           mkdir -p out/notices
           cp runtime/LICENSE out/notices/AMETHYST-LGPL-3.0.txt
           cp runtime/README.md out/notices/UPSTREAM-CREDITS-AND-DEPENDENCIES.md
           cp runtime/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/REDLINE-Java-Runtime-debug.apk
 
-      - name: Upload runtime APK and required notices
+      - name: Upload REDLINE APK
         uses: actions/upload-artifact@v4
         with:
           name: REDLINE-Java-Runtime-preview
           path: out/
           if-no-files-found: error
-
-      - name: Publish direct APK download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: redline-preview
-          name: REDLINE Client preview
-          prerelease: true
-          files: |
-            out/REDLINE-Java-Runtime-debug.apk
-            out/notices/*
-
-# REDLINE runtime build trigger: keep the branded Android Java runtime pipeline active.
