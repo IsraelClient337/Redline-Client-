@@ -1,18 +1,22 @@
-name: Build REDLINE Java Runtime
+name: Build REDLINE Client from Amethyst Android
 on:
   workflow_dispatch:
   push:
+    branches: [redline-android-rebuild]
     paths:
       - '.github/workflows/build-redline-java-runtime.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  build-redline-apk:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout Amethyst Android runtime source
+      - name: Checkout REDLINE configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout real Amethyst Android launcher
         uses: actions/checkout@v4
         with:
           repository: AngelAuraMC/Amethyst-Android
@@ -26,7 +30,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Download ARM and x86 Java 8 runtime bundle
+      - name: Download the upstream Android Java runtime
         uses: dawidd6/action-download-artifact@v9
         with:
           workflow: build.yml
@@ -36,13 +40,13 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
-      - name: Prepare language resources
+      - name: Prepare Amethyst resources
         working-directory: runtime
         run: |
           chmod +x scripts/languagelist_updater.sh
           bash scripts/languagelist_updater.sh
 
-      - name: Apply REDLINE app display name
+      - name: Apply initial REDLINE app branding
         working-directory: runtime
         run: |
           python3 - <<'PY'
@@ -52,161 +56,6 @@ jobs:
           s = s.replace('"Amethyst (Debug)"', '"REDLINE Client"')
           s = s.replace('"Amethyst"', '"REDLINE Client"')
           p.write_text(s)
-
-          # REDLINE theme: retain Amethyst's real launcher screens and game flow,
-          # while applying the requested red controls and dark menu palette.
-          colors = Path("app_pojavlauncher/src/main/res/values/colors.xml")
-          c = colors.read_text()
-          replacements = {
-              "#9649b8": "#F20D3A",
-              "#181818": "#08070C",
-              "#464646": "#32101B",
-              "#242424": "#08070C",
-              "#232323": "#100B14",
-          }
-          for source, target in replacements.items():
-              c = c.replace(source, target)
-          colors.write_text(c)
-
-          styles = Path("app_pojavlauncher/src/main/res/values/styles.xml")
-          st = styles.read_text()
-          st = st.replace(
-              '<item name="preferenceTheme">',
-              '<item name="colorAccent">#F20D3A</item>\n        <item name="android:colorAccent">#F20D3A</item>\n        <item name="colorControlActivated">#F20D3A</item>\n        <item name="colorControlHighlight">#66F20D3A</item>\n        <item name="preferenceTheme">'
-          )
-          st = st.replace(
-              '<item name="android:background">?android:attr/selectableItemBackground</item>',
-              '<item name="android:background">@drawable/redline_menu_button</item>'
-          )
-          styles.write_text(st)
-
-          button = Path("app_pojavlauncher/src/main/res/drawable/redline_menu_button.xml")
-          button.write_text("""<?xml version="1.0" encoding="utf-8"?>
-          <selector xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:state_pressed="true">
-                  <shape android:shape="rectangle">
-                      <corners android:radius="6dp"/>
-                      <solid android:color="#A80025"/>
-                      <stroke android:width="1dp" android:color="#F20D3A"/>
-                  </shape>
-              </item>
-              <item>
-                  <shape android:shape="rectangle">
-                      <corners android:radius="6dp"/>
-                      <solid android:color="#C81035"/>
-                      <stroke android:width="1dp" android:color="#F20D3A"/>
-                  </shape>
-              </item>
-          </selector>
-          """)
-          # Add an in-game REDLINE floating launcher and a basic ClickGUI shell.
-          activity = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/MainActivity.java")
-          a = activity.read_text()
-          anchor = "        bindValues();\n        mControlLayout.setMenuListener(this);"
-          if anchor not in a:
-              raise SystemExit("MainActivity initLayout anchor not found")
-          a = a.replace(anchor, "        bindValues();\n        createRedlineOverlay();\n        mControlLayout.setMenuListener(this);", 1)
-          method = r'''
-              private void createRedlineOverlay() {
-                  final android.widget.TextView launcher = new android.widget.TextView(this);
-                  launcher.setText("R");
-                  launcher.setTextColor(Color.WHITE);
-                  launcher.setTextSize(25);
-                  launcher.setGravity(android.view.Gravity.CENTER);
-                  launcher.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-                  android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
-                  circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                  circle.setColor(Color.rgb(190, 0, 42));
-                  circle.setStroke((int)(2 * getResources().getDisplayMetrics().density), Color.rgb(255, 35, 75));
-                  launcher.setBackground(circle);
-                  int size = (int)(52 * getResources().getDisplayMetrics().density);
-                  FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size, android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
-                  params.rightMargin = (int)(12 * getResources().getDisplayMetrics().density);
-                  contentFrame.addView(launcher, params);
-                  launcher.setOnTouchListener(new View.OnTouchListener() {
-                      float downX, downY, startX, startY;
-                      boolean dragged;
-                      @Override public boolean onTouch(View view, MotionEvent event) {
-                          switch (event.getAction()) {
-                              case MotionEvent.ACTION_DOWN:
-                                  downX = event.getRawX(); downY = event.getRawY();
-                                  startX = view.getX(); startY = view.getY(); dragged = false;
-                                  return true;
-                              case MotionEvent.ACTION_MOVE:
-                                  float dx = event.getRawX() - downX, dy = event.getRawY() - downY;
-                                  if (Math.abs(dx) + Math.abs(dy) > 8) dragged = true;
-                                  if (dragged) {
-                                      view.setX(Math.max(0, Math.min(contentFrame.getWidth() - view.getWidth(), startX + dx)));
-                                      view.setY(Math.max(0, Math.min(contentFrame.getHeight() - view.getHeight(), startY + dy)));
-                                  }
-                                  return true;
-                              case MotionEvent.ACTION_UP:
-                                  if (!dragged) showRedlineClickGui();
-                                  return true;
-                          }
-                          return true;
-                      }
-                  });
-              }
-
-              private void showRedlineClickGui() {
-                  String[] categories = {"Combat", "Visuals", "Movement", "HUD", "Misc"};
-                  new AlertDialog.Builder(this)
-                      .setTitle("REDLINE • ClickGUI")
-                      .setItems(categories, (dialog, which) -> {
-                          Toast.makeText(this, categories[which] + " — modules will appear when implemented", Toast.LENGTH_SHORT).show();
-                      })
-                      .setNegativeButton("Close", null)
-                      .show();
-              }
-          '''
-          if "private void createRedlineOverlay()" not in a:
-              import re
-              match = re.search(r"(?m)^\s*private void loadControls\s*\(", a)
-              if not match:
-                  raise SystemExit("MainActivity loadControls method not found")
-              a = a[:match.start()] + method + "\n" + a[match.start():]
-          activity.write_text(a)
-          PY
-
-      - name: Apply REDLINE avatar and lock launcher to Minecraft 1.21.11
-        run: |
-          set -euo pipefail
-          mkdir -p source
-          # Checkout this REDLINE repository to obtain the user-provided avatar asset.
-          git clone --depth 1 https://github.com/silonazar05-arch/Redline-Client-.git source
-          base64 -d source/assets/redline-avatar.webp.b64 > runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            target="runtime/app_pojavlauncher/src/main/res/mipmap-${density}"
-            mkdir -p "$target"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher.webp"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_round.webp"
-            cp runtime/app_pojavlauncher/src/main/res/drawable-nodpi/redline_avatar.webp "$target/ic_launcher_foreground.webp"
-          done
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("runtime/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/profiles/VersionListAdapter.java")
-          s = p.read_text()
-          start = s.index('        List<JMinecraftVersionList.Version> releaseList =')
-          end = s.index('\n    }\n\n    @Override', start)
-          replacement = '''        List<JMinecraftVersionList.Version> releaseList = new FilteredSubList<>(versionList, item -> item.type.equals("release") && item.id.equals("1.21.11"));
-
-        // REDLINE exposes only the requested Minecraft release in the selector.
-        String[] installed = new File(Tools.DIR_GAME_NEW + "/versions").list();
-        if (installed == null) installed = new String[0];
-        mInstalledVersions = Arrays.stream(installed).filter("1.21.11"::equals).toArray(String[]::new);
-
-        if (!areInstalledVersionsAvailable()) {
-            mGroups = new String[]{"Minecraft 1.21.11"};
-            mData = new List[]{releaseList};
-        } else {
-            mGroups = new String[]{ctx.getString(R.string.mcl_setting_veroption_installed), "Minecraft 1.21.11"};
-            mData = new List[]{Arrays.asList(mInstalledVersions), releaseList};
-        }
-        mSnapshotListPosition = -1;'''
-          s = s[:start] + replacement + s[end:]
-          p.write_text(s)
           PY
 
       - name: Set up Gradle
@@ -215,34 +64,22 @@ jobs:
           validate-wrappers: false
           gradle-version: '9.6.1'
 
-      - name: Build real Minecraft Java launcher APK
+      - name: Build the real Android Java launcher
         working-directory: runtime
         run: gradle :app_pojavlauncher:assembleDebug --no-daemon
 
-      - name: Preserve upstream license and notices
-        run: |
-          mkdir -p out/notices
-          cp runtime/LICENSE out/notices/AMETHYST-LGPL-3.0.txt
-          cp runtime/README.md out/notices/UPSTREAM-CREDITS-AND-DEPENDENCIES.md
-          cp runtime/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/REDLINE-Java-Runtime-debug.apk
-
-      - name: Upload runtime APK and required notices
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: REDLINE-Java-Runtime-preview
-          path: out/
+          name: REDLINE-Amethyst-Android-debug
+          path: runtime/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Publish direct APK download
-        uses: softprops/action-gh-release@v2
+      - name: Preserve upstream license and notices
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: redline-preview
-          name: REDLINE Client preview
-          prerelease: true
-          files: |
-            out/REDLINE-Java-Runtime-debug.apk
-            out/notices/*
-
-# REDLINE runtime build trigger: keep the branded Android Java runtime pipeline active.
-
-# Retry REDLINE Java runtime build after the previous failed attempt.
+          name: REDLINE-required-open-source-notices
+          path: |
+            runtime/LICENSE
+            runtime/README.md
+          if-no-files-found: error
