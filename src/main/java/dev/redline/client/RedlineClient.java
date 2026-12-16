@@ -12,6 +12,7 @@ public final class RedlineClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RedlineConfig.load();
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.redlineclient.open_menu",
                 InputUtil.Type.KEYSYM,
