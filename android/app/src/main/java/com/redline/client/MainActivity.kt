@@ -13,7 +13,6 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
     private lateinit var root: FrameLayout
-    private var clickGuiOpen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,59 +38,101 @@ class MainActivity : Activity() {
     }
 
     private fun showMainMenu() {
-        clickGuiOpen = false
         root.removeAllViews()
         root.setBackgroundColor(Color.rgb(20, 7, 12))
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(28, 32, 28, 32)
-        }
-        content.addView(TextView(this).apply {
-            text = "REDLINE CLIENT"; textSize = 29f; letterSpacing = 0.12f
+
+        val title = TextView(this).apply {
+            text = "REDLINE CLIENT"
+            textSize = 29f
+            letterSpacing = 0.12f
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(Color.WHITE); gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, 80))
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }
+        root.addView(title, FrameLayout.LayoutParams(-1, 100, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+
+        // Main navigation is anchored to the bottom-left corner.
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.BOTTOM or Gravity.START
+            setPadding(22, 12, 22, 22)
+        }
+
         listOf("PLAY", "SETTINGS", "ABOUT").forEach { name ->
             val button = Button(this).apply {
-                text = name; textSize = 15f; setTextColor(Color.WHITE)
+                text = name
+                textSize = 14f
+                setTextColor(Color.WHITE)
                 setBackgroundColor(Color.rgb(145, 18, 42))
+                isAllCaps = true
             }
-            content.addView(button, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 9, 0, 9) })
-            if (name == "PLAY") button.setOnClickListener { message("Minecraft Java runtime is not connected yet.") }
+            buttons.addView(button, LinearLayout.LayoutParams(190, 52).apply {
+                setMargins(0, 5, 0, 5)
+            })
+            if (name == "PLAY") {
+                button.setOnClickListener {
+                    message("Minecraft Java runtime is not connected yet.")
+                }
+            } else {
+                button.setOnClickListener {
+                    message(if (name == "SETTINGS") "Settings are not implemented yet." else "REDLINE CLIENT")
+                }
+            }
         }
-        content.addView(Button(this).apply {
-            text = "◉"; textSize = 22f; setTextColor(Color.WHITE)
+
+        val clickGuiButton = Button(this).apply {
+            text = "CLICKGUI"
+            textSize = 13f
+            setTextColor(Color.WHITE)
             setBackgroundColor(Color.rgb(190, 20, 48))
             setOnClickListener { showClickGui() }
-        }, LinearLayout.LayoutParams(64, 64).apply { gravity = Gravity.CENTER })
-        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        }
+        buttons.addView(clickGuiButton, LinearLayout.LayoutParams(190, 52).apply {
+            setMargins(0, 5, 0, 5)
+        })
+
+        root.addView(buttons, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.START
+        ))
         setContentView(root)
     }
 
     private fun showClickGui() {
-        clickGuiOpen = true
         root.removeAllViews()
+        root.setBackgroundColor(Color.rgb(20, 7, 12))
         val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24)
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
             setBackgroundColor(Color.rgb(28, 8, 15))
         }
         panel.addView(TextView(this).apply {
-            text = "REDLINE / CLICKGUI"; textSize = 21f
-            setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+            text = "REDLINE / CLICKGUI"
+            textSize = 21f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
         })
         listOf("HUD", "FPS DISPLAY", "CROSSHAIR", "VISUALS").forEach {
             panel.addView(TextView(this).apply {
-                text = "○   $it"; textSize = 17f; setTextColor(Color.LTGRAY)
+                text = "○   $it"
+                textSize = 17f
+                setTextColor(Color.LTGRAY)
                 setPadding(8, 20, 8, 20)
             })
         }
-        panel.addView(Button(this).apply { text = "CLOSE"; setOnClickListener { showMainMenu() } })
+        panel.addView(Button(this).apply {
+            text = "BACK"
+            setOnClickListener { showMainMenu() }
+        })
         root.addView(panel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
     }
 
     private fun message(value: String) {
-        android.app.AlertDialog.Builder(this).setMessage(value).setPositiveButton("OK", null).show()
+        android.app.AlertDialog.Builder(this)
+            .setMessage(value)
+            .setPositiveButton("OK", null)
+            .show()
     }
 }
