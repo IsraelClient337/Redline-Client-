@@ -93,6 +93,7 @@ public final class RedlineClickGui extends Screen {
             addDrawableChild(ButtonWidget.builder(label(s), b -> {
                 s.toggle();
                 MinecraftClient mc = MinecraftClient.getInstance();
+                if (s.name().equals("KillAura") && mc.player != null) mc.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aKillAura: АКТИВНА" : "§cKillAura: ВЫКЛЮЧЕНА"), true);
                 if (mc.player != null) mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.55F, 1.0F);
                 toggleProgress.put(s.name(), s.state().getAsBoolean() ? 0.0F : 1.0F);
                 RedlineConfig.save();
