@@ -39,7 +39,10 @@ public final class RedlineClickGui extends Screen {
                 list.add(new Setting("Armor status", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
                 list.add(new Setting("Compact HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
-            case 1 -> list.add(new Setting("Projectile trail visuals", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+            case 1 -> {
+                list.add(new Setting("China Hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                list.add(new Setting("Projectile trail visuals", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+            }
             case 2 -> list.add(new Setting("Particle effects preference", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
             case 3 -> list.add(new Setting("Menu animations", () -> RedlineConfig.menuMotion, () -> RedlineConfig.menuMotion = !RedlineConfig.menuMotion));
             case 4 -> {
@@ -77,6 +80,8 @@ public final class RedlineClickGui extends Screen {
         for (Setting s : visibleSettings) {
             addDrawableChild(ButtonWidget.builder(label(s), b -> {
                 s.toggle();
+                MinecraftClient mc = MinecraftClient.getInstance();
+                if (mc.player != null) mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.55F, 1.0F);
                 toggleProgress.put(s.name(), s.state().getAsBoolean() ? 0.0F : 1.0F);
                 RedlineConfig.save();
                 b.setMessage(label(s));
@@ -102,6 +107,13 @@ public final class RedlineClickGui extends Screen {
         }
 
         context.fill(0, 0, width, height, 0xAA050508);
+        if (RedlineConfig.menuMotion) {
+            for (int i = 0; i < 14; i++) {
+                int px = Math.floorMod(i * 97 + (int) (now / (45 + i % 4)), Math.max(1, width));
+                int py = Math.floorMod(i * 61 + (int) (now / (70 + i % 5)), Math.max(1, height));
+                context.fill(px, py, px + 2, py + 2, (i % 3 == 0) ? 0x88E02B36 : 0x667A5260);
+            }
+        }
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
