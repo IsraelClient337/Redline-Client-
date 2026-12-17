@@ -19,6 +19,7 @@ public final class RedlineConfig {
     public static boolean coordinates = true;
     public static boolean armor = true;
     public static boolean projectileTrails = true;
+    public static boolean chinaHat = false;
     public static boolean particles = true;
     public static boolean compactHud = false;
     public static boolean menuMotion = true;
@@ -40,6 +41,7 @@ public final class RedlineConfig {
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
             projectileTrails = readBoolean(json, "projectileTrails", true);
+            chinaHat = readBoolean(json, "chinaHat", false);
             particles = readBoolean(json, "particles", true);
             compactHud = readBoolean(json, "compactHud", false);
             menuMotion = readBoolean(json, "menuMotion", true);
@@ -69,6 +71,7 @@ public final class RedlineConfig {
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
         json.addProperty("projectileTrails", projectileTrails);
+        json.addProperty("chinaHat", chinaHat);
         json.addProperty("particles", particles);
         json.addProperty("compactHud", compactHud);
         json.addProperty("menuMotion", menuMotion);
