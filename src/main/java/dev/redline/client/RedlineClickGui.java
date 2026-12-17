@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
+    // REDLINE custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFFE52B42;
     private static final int RED_SOFT = 0xFF8F2032;
     private static final int BG = 0xF00A0B11;
