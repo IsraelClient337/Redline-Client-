@@ -28,6 +28,7 @@ public final class RedlineClickGui extends Screen {
     private List<Setting> visibleSettings = List.of();
     private int maxScroll = 0;
     private int panelX, panelY, panelW, panelH, listX, listW;
+    private static final int SCROLLBAR_WIDTH = 10;
 
     public RedlineClickGui() { super(Text.literal("REDLINE Client")); }
 
@@ -79,7 +80,7 @@ public final class RedlineClickGui extends Screen {
         panelY = (height - panelH) / 2;
         int sidebarW = Math.min(148, panelW / 3);
         listX = panelX + sidebarW + 18;
-        listW = panelW - sidebarW - 42;
+        listW = panelW - sidebarW - 56;
 
         addDrawableChild(ButtonWidget.builder(Text.literal("×"), b -> close())
                 .dimensions(panelX + panelW - 34, panelY + 12, 22, 22).build());
@@ -109,9 +110,8 @@ public final class RedlineClickGui extends Screen {
                 MinecraftClient mc = MinecraftClient.getInstance();
                 if (s.name().equals("KillAura") && mc.player != null)
                     mc.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aKillAura AimBot: ON" : "§cKillAura AimBot: OFF"), true);
-                if (mc.player != null) mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45F, 1.0F);
                 RedlineConfig.save();
-                b.setMessage(label(s));
+                clearAndInit();
             }).dimensions(listX, y, listW, 27).build());
             row++;
         }
@@ -125,7 +125,11 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (mouseX >= listX && mouseX <= listX + listW && maxScroll > 0) {
+        int trackX = panelX + panelW - 22;
+        int trackY = panelY + LIST_TOP;
+        int trackBottom = panelY + LIST_BOTTOM;
+        if (mouseX >= listX && mouseX <= trackX + SCROLLBAR_WIDTH
+                && mouseY >= trackY && mouseY <= trackBottom && maxScroll > 0) {
             scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset + (verticalAmount < 0 ? 1 : -1)));
             clearAndInit();
             return true;
@@ -146,15 +150,16 @@ public final class RedlineClickGui extends Screen {
         context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), listX, panelY + 64, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "Toggle modules • Changes save automatically", listX, panelY + 82, MUTED);
 
-        int trackX = panelX + panelW - 14;
+        int trackX = panelX + panelW - 22;
         int trackY = panelY + LIST_TOP;
         int trackH = LIST_BOTTOM - LIST_TOP;
-        context.fill(trackX, trackY, trackX + 4, trackY + trackH, 0xFF393943);
+        context.fill(trackX, trackY, trackX + SCROLLBAR_WIDTH, trackY + trackH, 0xFF393943);
         int total = Math.max(1, visibleSettings.size());
         int visibleRows = Math.max(1, trackH / ROW_HEIGHT);
         int thumbH = Math.max(24, trackH * Math.min(total, visibleRows) / total);
         int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scrollOffset / maxScroll;
-        context.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, RED);
+        context.fill(trackX, thumbY, trackX + SCROLLBAR_WIDTH, thumbY + thumbH, RED);
+        context.fill(trackX + 2, thumbY + 3, trackX + SCROLLBAR_WIDTH - 2, thumbY + thumbH - 3, 0xFFFF6972);
         context.drawTextWithShadow(textRenderer, "REDLINE CLIENT", panelX + 16, panelY + panelH - 24, MUTED);
         super.render(context, mouseX, mouseY, delta);
     }
