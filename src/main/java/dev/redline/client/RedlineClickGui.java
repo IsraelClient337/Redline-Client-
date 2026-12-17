@@ -78,7 +78,7 @@ public final class RedlineClickGui extends Screen {
         listTop = panelY + 112;
         listBottom = panelY + panelH - 58;
         current = settings();
-        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        int visible = Math.min(3, Math.max(1, (listBottom - listTop + 8) / 64));
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
@@ -95,6 +95,8 @@ public final class RedlineClickGui extends Screen {
         ctx.drawTextWithShadow(textRenderer, "REDLINE", panelX + 31, panelY + 16, TEXT);
         ctx.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 112, panelY + 19, RED);
         ctx.drawTextWithShadow(textRenderer, "RIGHT SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF29202A);
+        ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
         ctx.drawTextWithShadow(textRenderer, "MODULES", panelX + 16, panelY + 52, MUTED);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
@@ -183,7 +185,7 @@ public final class RedlineClickGui extends Screen {
         }
         int trackX = panelX + panelW - 22;
         if (maxScroll > 0 && mouseX >= trackX - 5 && mouseX <= trackX + 10 && mouseY >= listTop && mouseY <= listBottom) {
-            int visibleRows = Math.max(1, (listBottom - listTop + 8) / 64);
+            int visibleRows = Math.min(3, Math.max(1, (listBottom - listTop + 8) / 64));
             int trackH = listBottom - listTop;
             scroll = Math.max(0, Math.min(maxScroll, (int) ((mouseY - listTop) / Math.max(1, trackH) * (maxScroll + 1))));
             RedlineUiSound.play(false);
