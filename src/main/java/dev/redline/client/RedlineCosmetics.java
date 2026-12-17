@@ -20,7 +20,7 @@ public final class RedlineCosmetics {
         if (!RedlineConfig.chinaHat || client.player == null || context.consumers() == null) return;
 
         var player = client.player;
-        Vec3d camera = client.gameRenderer.getCamera().getPos();
+        Vec3d camera = client.gameRenderer.getCamera().getCameraPos();
         MatrixStack matrices = context.matrices();
         if (matrices == null) return;
 
