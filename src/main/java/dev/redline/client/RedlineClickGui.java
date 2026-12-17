@@ -15,7 +15,7 @@ import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
     private static final int RED = 0xFFE02B36;
-    private static final int PANEL = 0xB0101015;
+    private static final int PANEL = 0x70101015;
     private static final Identifier BACKGROUND = Identifier.of("redlineclient", "textures/gui/background.jpg");
     private static final String[] CATEGORIES = {"HUD", "Render", "Movement", "Player", "Performance", "Combat"};
     private int selected = 0;
@@ -60,8 +60,8 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        int w = Math.min(compact ? 420 : 540, width - 20), h = Math.min(compact ? 260 : 330, height - 20);
-        int x = (width - w) / 2, y = (height - h) / 2;
+        int w = Math.min(compact ? 380 : 420, width - 24), h = Math.min(compact ? 260 : 330, height - 20);
+        int x = 12, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
         addDrawableChild(ButtonWidget.builder(Text.literal(compact ? "Size: small" : "Size: normal"), b -> {
             compact = !compact;
@@ -98,9 +98,9 @@ public final class RedlineClickGui extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
                 0, 0, 0.0F, 0.0F, width, height, 384, 216);
-        context.fill(0, 0, width, height, 0x30000000);
-        int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
-        int x = (width - w) / 2, y = (height - h) / 2;
+        context.fill(0, 0, width, height, 0x10000000);
+        int w = Math.min(420, width - 24), h = Math.min(330, height - 20);
+        int x = 12, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
         context.fill(x, y, x + w, y + h, PANEL);
         context.fill(x, y, x + w, y + 3, RED);
