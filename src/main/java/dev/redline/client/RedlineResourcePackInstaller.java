@@ -93,7 +93,7 @@ public final class RedlineResourcePackInstaller {
     private static boolean isValidPack(Path path) {
         if (!Files.isRegularFile(path)) return false;
         try (ZipFile zip = new ZipFile(path.toFile())) {
-            return zip.getEntry("pack.mcmeta") != null && zip.getEntry("assets/") != null;
+            return zip.getEntry("pack.mcmeta") != null && zip.getEntry("assets/minecraft/textures/environment/moon_phases.png") != null;
         } catch (Exception ignored) {
             return false;
         }
