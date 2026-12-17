@@ -21,6 +21,7 @@ public final class RedlineClient implements ClientModInitializer {
                 KeyBinding.Category.MISC
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            RedlineOptimization.applyOnStartup(client);
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new RedlineClickGui());
                 else if (client.currentScreen instanceof RedlineClickGui) client.setScreen(null);
