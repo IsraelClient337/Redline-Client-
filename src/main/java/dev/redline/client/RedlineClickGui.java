@@ -146,16 +146,15 @@ public final class RedlineClickGui extends Screen {
         context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), listX, panelY + 64, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "Toggle modules • Changes save automatically", listX, panelY + 82, MUTED);
 
-        if (maxScroll > 0) {
-            int trackX = panelX + panelW - 14;
-            int trackY = panelY + LIST_TOP;
-            int trackH = LIST_BOTTOM - LIST_TOP;
-            context.fill(trackX, trackY, trackX + 4, trackY + trackH, 0xFF393943);
-            int total = visibleSettings.size();
-            int thumbH = Math.max(24, trackH * Math.max(1, (trackH / ROW_HEIGHT)) / total);
-            int thumbY = trackY + (trackH - thumbH) * scrollOffset / maxScroll;
-            context.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, RED);
-        }
+        int trackX = panelX + panelW - 14;
+        int trackY = panelY + LIST_TOP;
+        int trackH = LIST_BOTTOM - LIST_TOP;
+        context.fill(trackX, trackY, trackX + 4, trackY + trackH, 0xFF393943);
+        int total = Math.max(1, visibleSettings.size());
+        int visibleRows = Math.max(1, trackH / ROW_HEIGHT);
+        int thumbH = Math.max(24, trackH * Math.min(total, visibleRows) / total);
+        int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scrollOffset / maxScroll;
+        context.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, RED);
         context.drawTextWithShadow(textRenderer, "REDLINE CLIENT", panelX + 16, panelY + panelH - 24, MUTED);
         super.render(context, mouseX, mouseY, delta);
     }
