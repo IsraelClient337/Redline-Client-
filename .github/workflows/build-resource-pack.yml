@@ -1,0 +1,22 @@
+name: Build REDLINE Resource Pack
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'resource-packs/REDLINE_Resource_Pack/**'
+      - '.github/workflows/build-resource-pack.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python resource-packs/REDLINE_Resource_Pack/build_pack.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REDLINE_Resource_Pack
+          path: dist/REDLINE_Resource_Pack.zip
+          if-no-files-found: error
