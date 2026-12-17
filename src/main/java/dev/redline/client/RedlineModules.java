@@ -3,11 +3,10 @@ package dev.redline.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.Hand;
 
 public final class RedlineModules {
-    private static final double KILL_AURA_RANGE = 4.2D;
-    private static final float MAX_ROTATION_STEP = 180.0F;
+    private static final double AIM_RANGE = 4.2D;
+    private static final float MAX_AIM_STEP = 24.0F;
 
     private RedlineModules() {}
 
@@ -31,16 +30,11 @@ public final class RedlineModules {
             }
         }
 
+        // The module named "KillAura" is intentionally aim-only: it never performs attacks.
         if (RedlineConfig.killAura) {
             try {
                 PlayerEntity target = findTarget(client, self);
-                if (target != null && client.interactionManager != null) {
-                    faceTarget(self, target);
-                    if (self.getAttackCooldownProgress(0.0F) >= 1.0F) {
-                        client.interactionManager.attackEntity(self, target);
-                        self.swingHand(Hand.MAIN_HAND);
-                    }
-                }
+                if (target != null) aimAt(self, target);
             } catch (RuntimeException exception) {
                 RedlineConfig.killAura = false;
                 RedlineConfig.save();
@@ -61,7 +55,7 @@ public final class RedlineModules {
 
     private static PlayerEntity findTarget(MinecraftClient client, PlayerEntity self) {
         PlayerEntity target = null;
-        double bestDistance = KILL_AURA_RANGE;
+        double bestDistance = AIM_RANGE;
         for (PlayerEntity candidate : client.world.getPlayers()) {
             if (candidate == self || !candidate.isAlive() || candidate.isSpectator()) continue;
             double distance = self.distanceTo(candidate);
@@ -73,16 +67,16 @@ public final class RedlineModules {
         return target;
     }
 
-    private static void faceTarget(PlayerEntity self, PlayerEntity target) {
+    private static void aimAt(PlayerEntity self, PlayerEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
         double dy = target.getEyeY() - self.getEyeY();
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float desiredYaw = (float) (MathHelper.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
         float desiredPitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0D / Math.PI)));
-        self.setYaw(self.getYaw() + MathHelper.clamp(MathHelper.wrapDegrees(desiredYaw - self.getYaw()),
-                -MAX_ROTATION_STEP, MAX_ROTATION_STEP));
-        self.setPitch(self.getPitch() + MathHelper.clamp(MathHelper.wrapDegrees(desiredPitch - self.getPitch()),
-                -MAX_ROTATION_STEP, MAX_ROTATION_STEP));
+        float yawDelta = MathHelper.clamp(MathHelper.wrapDegrees(desiredYaw - self.getYaw()), -MAX_AIM_STEP, MAX_AIM_STEP);
+        float pitchDelta = MathHelper.clamp(MathHelper.wrapDegrees(desiredPitch - self.getPitch()), -MAX_AIM_STEP, MAX_AIM_STEP);
+        self.setYaw(self.getYaw() + yawDelta);
+        self.setPitch(MathHelper.clamp(self.getPitch() + pitchDelta, -90.0F, 90.0F));
     }
 }
