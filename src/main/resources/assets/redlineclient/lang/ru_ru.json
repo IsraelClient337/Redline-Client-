@@ -4,5 +4,6 @@
   "key.redlineclient.toggle_killaura": "Включить/выключить KillAura",
   "key.redlineclient.toggle_player_esp": "Включить/выключить Player ESP",
   "key.redlineclient.toggle_auto_sprint": "Включить/выключить AutoSprint",
-  "key.redlineclient.toggle_no_fall": "Включить/выключить NoFall"
+  "key.redlineclient.toggle_no_fall": "Включить/выключить NoFall",
+  "redlineclient.category.sounds": "Звуки"
 }
