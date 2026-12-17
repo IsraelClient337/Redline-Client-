@@ -17,6 +17,22 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // REDLINE PERFORMANCE: bundled Fabric optimization mods for Minecraft 1.21.11.
+    modImplementation "maven.modrinth:AANobbMI:YDluZZCl" // Sodium 0.8.15
+    include "maven.modrinth:AANobbMI:YDluZZCl"
+
+    modImplementation "maven.modrinth:gvQqBUqZ:gl30uZvp" // Lithium 0.21.2
+    include "maven.modrinth:gvQqBUqZ:gl30uZvp"
+
+    modImplementation "maven.modrinth:uXXizFIs:Ii0gP3D8" // FerriteCore 8.2.0
+    include "maven.modrinth:uXXizFIs:Ii0gP3D8"
+
+    modImplementation "maven.modrinth:5ZwdcRci:XCnavm6o" // ImmediatelyFast 1.14.1
+    include "maven.modrinth:5ZwdcRci:XCnavm6o"
+
+    modImplementation "maven.modrinth:NNAgCjsB:bTu42fvx" // Entity Culling 1.12.2
+    include "maven.modrinth:NNAgCjsB:bTu42fvx"
 }
 processResources {
     inputs.property "version", project.version
