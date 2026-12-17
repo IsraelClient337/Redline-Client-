@@ -6,7 +6,21 @@ public final class RedlineMenuVisuals {
     private RedlineMenuVisuals() {}
 
     public static void render(DrawContext context, int width, int height) {
+        long time = System.currentTimeMillis();
         context.fill(0, 0, width, height, 0xFF09070D);
+        // Deep red dusk bands and drifting sakura-like petals.
+        for (int i = 0; i < 22; i++) {
+            int y = height / 3 + i * Math.max(1, height / 48);
+            int alpha = Math.max(8, 34 - i);
+            context.fill(0, y, width, y + 1, (alpha << 24) | 0x003D101C);
+        }
+        for (int i = 0; i < 28; i++) {
+            int px = Math.floorMod(i * 131 + (int) (time / (34 + i % 7)), Math.max(1, width));
+            int py = Math.floorMod(i * 79 + (int) (time / (55 + i % 9)), Math.max(1, height));
+            int petal = (i % 4 == 0) ? 0xCCF08AAB : 0x99D94E70;
+            context.fill(px, py, px + 3, py + 2, petal);
+            if ((i & 3) == 0) context.fill(px + 1, py - 2, px + 3, py + 1, petal);
+        }
         for (int i = 0; i < 18; i++) {
             int y = i * height / 18;
             context.fill(0, y, width, y + Math.max(1, height / 90), 0x183A1720);
