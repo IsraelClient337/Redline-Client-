@@ -35,6 +35,8 @@ public final class RedlineHitSounds {
         if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
     }
 
+    public static void playPreview() { playRandom(); }
+
     private static void playRandom() {
         long now = System.nanoTime();
         if (now - lastPlayedAt < 75_000_000L) return;
@@ -58,7 +60,7 @@ public final class RedlineHitSounds {
             double overtone = Math.sin(2.0 * Math.PI * frequency * (1.48 + variation * 0.025) * t) * 0.35;
             double transientPart = Math.sin(2.0 * Math.PI * (frequency * 2.1) * t) * Math.exp(-t * 95.0) * 0.18;
             short value = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE,
-                    (fundamental + overtone + transientPart) * envelope * 6500.0));
+                    (fundamental + overtone + transientPart) * envelope * 6500.0 * Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume))));
             pcm[i * 2] = (byte) (value & 0xff);
             pcm[i * 2 + 1] = (byte) ((value >>> 8) & 0xff);
         }
