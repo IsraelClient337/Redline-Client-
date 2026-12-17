@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.util.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -109,8 +108,7 @@ public final class RedlineClickGui extends Screen {
             }
         }
 
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
-                0, 0, 0.0F, 0.0F, width, height, 384, 216);
+        // Background drawing is omitted until the mapped texture pipeline is verified.
         context.fill(0, 0, width, height, 0x55000000);
         if (RedlineConfig.menuMotion) {
             for (int i = 0; i < 14; i++) {
