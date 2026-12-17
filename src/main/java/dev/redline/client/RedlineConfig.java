@@ -27,6 +27,8 @@ public final class RedlineConfig {
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
+    public static int watermarkX = -1;
+    public static int watermarkY = -1;
 
     private RedlineConfig() {}
 
@@ -48,6 +50,8 @@ public final class RedlineConfig {
             savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
             if (json.has("savedEntityDistance") && json.get("savedEntityDistance").isJsonPrimitive())
                 savedEntityDistance = json.get("savedEntityDistance").getAsDouble();
+            if (json.has("watermarkX")) watermarkX = json.get("watermarkX").getAsInt();
+            if (json.has("watermarkY")) watermarkY = json.get("watermarkY").getAsInt();
         } catch (Exception ignored) {
             // Keep safe defaults if the file is missing, malformed, or partially written.
         }
@@ -73,6 +77,8 @@ public final class RedlineConfig {
         json.addProperty("savedParticlesMode", savedParticlesMode);
         json.addProperty("savedEntityShadows", savedEntityShadows);
         json.addProperty("savedEntityDistance", savedEntityDistance);
+        json.addProperty("watermarkX", watermarkX);
+        json.addProperty("watermarkY", watermarkY);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
