@@ -76,7 +76,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Hit Sound Volume", "Tap the bar to set volume from 0% to 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
                     RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
                 }));
-                list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> RedlineHitSounds.playPreview()));
+                list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> {}));
             }
         }
         return list;

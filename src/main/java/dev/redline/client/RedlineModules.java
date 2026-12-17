@@ -1,12 +1,16 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.player.PlayerEntity;\nimport net.minecraft.entity.mob.MobEntity;\nimport net.minecraft.util.Hand;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
-    private static final float MAX_AIM_STEP = 24.0F;\n    private static int lastMobAttackTick = -1000;
+    private static final float MAX_AIM_STEP = 24.0F;
+    private static int lastMobAttackTick = -1000;
 
     private RedlineModules() {}
 
@@ -30,11 +34,19 @@ public final class RedlineModules {
             }
         }
 
-        // The module named "KillAura" is intentionally aim-only: it never performs attacks.
+        // KillAura targets MobEntity only; player entities are never attacked.
         if (RedlineConfig.killAura) {
             try {
-                PlayerEntity target = findTarget(client, self);
-                if (target != null) aimAt(self, target);
+                MobEntity target = findMobTarget(client, self);
+                if (target != null) {
+                    aimAt(self, target);
+                    if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
+                            && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
+                        client.interactionManager.attackEntity(self, target);
+                        self.swingHand(Hand.MAIN_HAND);
+                        lastMobAttackTick = self.age;
+                    }
+                }
             } catch (RuntimeException exception) {
                 RedlineConfig.killAura = false;
                 RedlineConfig.save();
@@ -53,11 +65,11 @@ public final class RedlineModules {
         }
     }
 
-    private static PlayerEntity findTarget(MinecraftClient client, PlayerEntity self) {
-        PlayerEntity target = null;
+    private static MobEntity findMobTarget(MinecraftClient client, PlayerEntity self) {
+        MobEntity target = null;
         double bestDistance = AIM_RANGE;
-        for (PlayerEntity candidate : client.world.getPlayers()) {
-            if (candidate == self || !candidate.isAlive() || candidate.isSpectator()) continue;
+        for (MobEntity candidate : client.world.getEntitiesByClass(MobEntity.class,
+                self.getBoundingBox().expand(AIM_RANGE), mob -> mob.isAlive() && !mob.isRemoved())) {
             double distance = self.distanceTo(candidate);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -67,7 +79,7 @@ public final class RedlineModules {
         return target;
     }
 
-    private static void aimAt(PlayerEntity self, net.minecraft.entity.LivingEntity target) {
+    private static void aimAt(PlayerEntity self, LivingEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
         double dy = target.getEyeY() - self.getEyeY();
