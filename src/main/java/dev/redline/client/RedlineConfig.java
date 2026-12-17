@@ -27,6 +27,8 @@ public final class RedlineConfig {
     public static boolean redlineOptimization = false;
     public static boolean killAura = false;
     public static boolean playerEsp = false;
+    public static boolean autoSprint = false;
+    public static boolean noFall = false;
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
@@ -51,6 +53,8 @@ public final class RedlineConfig {
             redlineOptimization = readBoolean(json, "redlineOptimization", false);
             killAura = readBoolean(json, "killAura", false);
             playerEsp = readBoolean(json, "playerEsp", false);
+            autoSprint = readBoolean(json, "autoSprint", false);
+            noFall = readBoolean(json, "noFall", false);
             if (json.has("savedParticlesMode") && json.get("savedParticlesMode").isJsonPrimitive())
                 savedParticlesMode = json.get("savedParticlesMode").getAsString();
             savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
@@ -83,6 +87,8 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("killAura", killAura);
         json.addProperty("playerEsp", playerEsp);
+        json.addProperty("autoSprint", autoSprint);
+        json.addProperty("noFall", noFall);
         json.addProperty("savedParticlesMode", savedParticlesMode);
         json.addProperty("savedEntityShadows", savedEntityShadows);
         json.addProperty("savedEntityDistance", savedEntityDistance);
