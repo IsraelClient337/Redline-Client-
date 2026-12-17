@@ -23,6 +23,10 @@ public final class RedlineConfig {
     public static boolean compactHud = false;
     public static boolean menuMotion = true;
     public static boolean lowEffects = false;
+    public static boolean redlineOptimization = false;
+    public static String savedParticlesMode = "ALL";
+    public static boolean savedEntityShadows = true;
+    public static double savedEntityDistance = 1.0;
 
     private RedlineConfig() {}
 
@@ -38,6 +42,12 @@ public final class RedlineConfig {
             compactHud = readBoolean(json, "compactHud", false);
             menuMotion = readBoolean(json, "menuMotion", true);
             lowEffects = readBoolean(json, "lowEffects", false);
+            redlineOptimization = readBoolean(json, "redlineOptimization", false);
+            if (json.has("savedParticlesMode") && json.get("savedParticlesMode").isJsonPrimitive())
+                savedParticlesMode = json.get("savedParticlesMode").getAsString();
+            savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
+            if (json.has("savedEntityDistance") && json.get("savedEntityDistance").isJsonPrimitive())
+                savedEntityDistance = json.get("savedEntityDistance").getAsDouble();
         } catch (Exception ignored) {
             // Keep safe defaults if the file is missing, malformed, or partially written.
         }
@@ -59,6 +69,10 @@ public final class RedlineConfig {
         json.addProperty("compactHud", compactHud);
         json.addProperty("menuMotion", menuMotion);
         json.addProperty("lowEffects", lowEffects);
+        json.addProperty("redlineOptimization", redlineOptimization);
+        json.addProperty("savedParticlesMode", savedParticlesMode);
+        json.addProperty("savedEntityShadows", savedEntityShadows);
+        json.addProperty("savedEntityDistance", savedEntityDistance);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
