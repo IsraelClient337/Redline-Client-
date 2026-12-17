@@ -5,6 +5,10 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
+configurations {
+    redlinePerformanceMods
+}
+
 repositories {
     mavenCentral()
     maven {
@@ -19,20 +23,25 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     // REDLINE PERFORMANCE: bundled Fabric optimization mods for Minecraft 1.21.11.
-    modImplementation "maven.modrinth:AANobbMI:YDluZZCl" // Sodium 0.8.15
-    include "maven.modrinth:AANobbMI:YDluZZCl"
+    modImplementation "maven.modrinth:AANobbMI:YDluZZCl" // Sodium
+    redlinePerformanceMods "maven.modrinth:AANobbMI:YDluZZCl"
 
-    modImplementation "maven.modrinth:gvQqBUqZ:gl30uZvp" // Lithium 0.21.2
-    include "maven.modrinth:gvQqBUqZ:gl30uZvp"
 
-    modImplementation "maven.modrinth:uXXizFIs:Ii0gP3D8" // FerriteCore 8.2.0
-    include "maven.modrinth:uXXizFIs:Ii0gP3D8"
+    modImplementation "maven.modrinth:gvQqBUqZ:gl30uZvp" // Lithium
+    redlinePerformanceMods "maven.modrinth:gvQqBUqZ:gl30uZvp"
 
-    modImplementation "maven.modrinth:5ZwdcRci:XCnavm6o" // ImmediatelyFast 1.14.1
-    include "maven.modrinth:5ZwdcRci:XCnavm6o"
 
-    modImplementation "maven.modrinth:NNAgCjsB:bTu42fvx" // Entity Culling 1.12.2
-    include "maven.modrinth:NNAgCjsB:bTu42fvx"
+    modImplementation "maven.modrinth:uXXizFIs:Ii0gP3D8" // FerriteCore
+    redlinePerformanceMods "maven.modrinth:uXXizFIs:Ii0gP3D8"
+
+
+    modImplementation "maven.modrinth:5ZwdcRci:XCnavm6o" // ImmediatelyFast
+    redlinePerformanceMods "maven.modrinth:5ZwdcRci:XCnavm6o"
+
+
+    modImplementation "maven.modrinth:NNAgCjsB:bTu42fvx" // Entity Culling
+    redlinePerformanceMods "maven.modrinth:NNAgCjsB:bTu42fvx"
+
 }
 processResources {
     inputs.property "version", project.version
@@ -46,4 +55,10 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Copy optional performance mods as ordinary standalone JARs.
+tasks.register('copyRedlinePerformanceMods', Copy) {
+    from configurations.redlinePerformanceMods
+    into layout.buildDirectory.dir('redline-bundle/performance-mods')
 }
