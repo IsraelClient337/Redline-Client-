@@ -1,7 +1,7 @@
 name: Build REDLINE Client
 on:
   push:
-    branches: [ main, redline/rebuild-clean ]
+    branches: [ main, redline/rebuild-clean, redline/stability-guard ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
