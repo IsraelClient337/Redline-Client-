@@ -1,7 +1,7 @@
 name: Build REDLINE Client
 on:
   push:
-    branches: [ main ]
+    branches: [ main, redline/rebuild-clean ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -22,7 +22,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: REDLINE-Client-JAR
-          path: build/libs/*-0.1.0.jar
+          path: build/libs/*.jar
           if-no-files-found: error
-
-# Trigger a fresh verification build.
