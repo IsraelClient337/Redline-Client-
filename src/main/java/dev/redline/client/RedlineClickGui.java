@@ -54,6 +54,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("Hit Sounds", "Play one of eight varied sounds when nearby entities take damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
                 list.add(s("REDLINE Resource Pack", "Download and enable the custom REDLINE textures", () -> RedlineConfig.resourcePackEnabled, () -> {
                     boolean next = !RedlineConfig.resourcePackEnabled;
                     RedlineConfig.resourcePackEnabled = next;
