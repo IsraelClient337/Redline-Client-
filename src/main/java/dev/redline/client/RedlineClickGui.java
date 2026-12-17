@@ -4,6 +4,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.RenderPipelines;
+import net.minecraft.util.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
@@ -15,7 +17,8 @@ import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
     private static final int RED = 0xFFE02B36;
-    private static final int PANEL = 0xF0101015;
+    private static final int PANEL = 0xB0101015;
+    private static final Identifier BACKGROUND = Identifier.of("redlineclient", "textures/gui/background.jpg");
     private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance"};
     private static final long SIP_INTERVAL_MS = 30_000L;
     private static final long SIP_ANIMATION_MS = 5_000L;
@@ -106,7 +109,9 @@ public final class RedlineClickGui extends Screen {
             }
         }
 
-        context.fill(0, 0, width, height, 0xAA050508);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
+                0, 0, 0.0F, 0.0F, width, height, 384, 216);
+        context.fill(0, 0, width, height, 0x55000000);
         if (RedlineConfig.menuMotion) {
             for (int i = 0; i < 14; i++) {
                 int px = Math.floorMod(i * 97 + (int) (now / (45 + i % 4)), Math.max(1, width));
@@ -120,16 +125,6 @@ public final class RedlineClickGui extends Screen {
         context.fill(x, y, x + w, y + h, PANEL);
         context.fill(x, y, x + w, y + 3, RED);
         context.fill(x + side, y + 45, x + side + 1, y + h - 10, 0xFF393940);
-        // Small anime-inspired portrait accent in the navigation panel.
-        int ax = x + side / 2, ay = y + h - 72;
-        context.fill(ax - 24, ay - 26, ax + 24, ay + 20, 0xFF211321);
-        context.fill(ax - 18, ay - 20, ax + 18, ay + 12, 0xFFFFD9D0);
-        context.fill(ax - 23, ay - 31, ax + 23, ay - 14, 0xFF211321);
-        context.fill(ax - 27, ay - 18, ax - 16, ay + 32, 0xFF211321);
-        context.fill(ax + 16, ay - 18, ax + 27, ay + 32, 0xFF211321);
-        context.fill(ax - 13, ay - 5, ax - 5, ay - 3, 0xFFE02B36);
-        context.fill(ax + 5, ay - 5, ax + 13, ay - 3, 0xFFE02B36);
-        context.fill(ax - 38, ay + 32, ax + 38, ay + 35, RED);
         context.drawTextWithShadow(textRenderer, "REDLINE", x + 14, y + 14, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "VISUAL CLIENT  /  1.21.11", x + 105, y + 16, RED);
         context.drawTextWithShadow(textRenderer, CATEGORIES[selected], x + side + 16, y + 56, 0xFFFFFFFF);
