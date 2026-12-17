@@ -1,3 +1,6 @@
 {
-  "key.redlineclient.open_menu": "Открыть меню REDLINE (ClickGUI)"
+  "key.category.redlineclient.modules": "REDLINE Client",
+  "key.redlineclient.open_menu": "Открыть меню REDLINE",
+  "key.redlineclient.toggle_killaura": "Включить/выключить KillAura",
+  "key.redlineclient.toggle_player_esp": "Включить/выключить Player ESP"
 }
