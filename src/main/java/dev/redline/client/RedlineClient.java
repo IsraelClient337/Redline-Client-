@@ -12,8 +12,16 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public final class RedlineClient implements ClientModInitializer {
+    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE");
+    private static final Set<String> REPORTED_FAILURES = new HashSet<>();
+
     private KeyBinding openMenuKey;
     private KeyBinding killAuraKey;
     private KeyBinding playerEspKey;
@@ -23,7 +31,12 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
-        RedlineCosmetics.register();
+
+        // Never restore automated combat from disk: stale settings can attack players on join.
+        RedlineConfig.killAura = false;
+        RedlineConfig.save();
+
+        safe("cosmetics registration", RedlineCosmetics::register);
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -39,16 +52,18 @@ public final class RedlineClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
-                RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight);
+                safe("title menu button layout", () ->
+                        RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight));
                 ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
-                        RedlineMenuVisuals.render(context, scaledWidth, scaledHeight));
+                        safe("title menu background", () ->
+                                RedlineMenuVisuals.render(context, scaledWidth, scaledHeight)));
             }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            RedlineOptimization.applyOnStartup(client);
-            RedlineHud.tick(client);
-            RedlineModules.tick(client);
+            safe("startup options", () -> RedlineOptimization.applyOnStartup(client));
+            safe("HUD tick", () -> RedlineHud.tick(client));
+            safe("module tick", () -> RedlineModules.tick(client));
 
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new RedlineClickGui());
@@ -56,7 +71,8 @@ public final class RedlineClient implements ClientModInitializer {
             }
             while (killAuraKey.wasPressed()) {
                 RedlineConfig.killAura = !RedlineConfig.killAura;
-                if (client.player != null) client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aKillAura: АКТИВНА" : "§cKillAura: ВЫКЛЮЧЕНА"), true);
+                if (client.player != null) client.player.sendMessage(Text.literal(
+                        RedlineConfig.killAura ? "§aKillAura: АКТИВНА" : "§cKillAura: ВЫКЛЮЧЕНА"), true);
                 RedlineConfig.save();
             }
             while (playerEspKey.wasPressed()) {
@@ -74,6 +90,16 @@ public final class RedlineClient implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) ->
-                RedlineHud.render(drawContext));
+                safe("HUD rendering", () -> RedlineHud.render(drawContext)));
+    }
+
+    private static void safe(String feature, Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException exception) {
+            if (REPORTED_FAILURES.add(feature)) {
+                LOGGER.error("REDLINE callback failed: {}", feature, exception);
+            }
+        }
     }
 }
