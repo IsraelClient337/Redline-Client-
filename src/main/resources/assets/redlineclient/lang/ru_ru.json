@@ -5,5 +5,10 @@
   "key.redlineclient.toggle_player_esp": "Включить/выключить Player ESP",
   "key.redlineclient.toggle_auto_sprint": "Включить/выключить AutoSprint",
   "key.redlineclient.toggle_no_fall": "Включить/выключить NoFall",
-  "redlineclient.category.sounds": "Звуки"
+  "redlineclient.category.sounds": "Звуки",
+  "redlineclient.hud.ping": "Пинг HUD",
+  "redlineclient.hud.direction": "Направление HUD",
+  "redlineclient.hud.speed": "Скорость HUD",
+  "redlineclient.hud.biome": "Биом HUD",
+  "redlineclient.hud.time": "Время мира HUD"
 }
