@@ -33,7 +33,7 @@ public final class RedlineCosmetics {
         VertexConsumer vertices = context.consumers().getBuffer(RenderLayers.debugTriangleFan());
 
         // Red cone with a dark outer rim. This is a cosmetic hat on the local player only.
-        vertices.vertex(entry, 0.0F, 0.31F, 0.0F).color(242, 42, 58, 235);
+        vertices.vertex(entry, 0.0F, 0.31F * Math.max(1, Math.min(8, RedlineConfig.pixelSize)), 0.0F).color(242, 42, 58, 235);
         for (int i = 0; i <= 32; i++) {
             double angle = Math.PI * 2.0 * i / 32.0;
             float x = (float) Math.cos(angle) * 0.42F;

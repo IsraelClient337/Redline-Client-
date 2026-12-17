@@ -41,13 +41,13 @@ public final class RedlineHitSounds {
         long now = System.nanoTime();
         if (now - lastPlayedAt < 75_000_000L) return;
         lastPlayedAt = now;
-        int variation = ThreadLocalRandom.current().nextInt(8);
+        int variation = Math.floorMod(RedlineConfig.hitSoundStyle, 8);
         Thread thread = new Thread(() -> synthesize(variation), "REDLINE-Hit-Sound");
         thread.setDaemon(true);
         thread.start();
     }
 
-    // Eight short, original hitmarker variations; no external audio files or runtime downloads.
+    // Eight selectable, original hitmarker variations; no external audio files or runtime downloads.
     private static void synthesize(int variation) {
         double[] base = {1040, 1320, 880, 1560, 1180, 760, 1440, 980};
         double frequency = base[variation];

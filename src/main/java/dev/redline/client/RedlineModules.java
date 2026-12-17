@@ -1,12 +1,12 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;\nimport net.minecraft.entity.mob.MobEntity;\nimport net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
-    private static final float MAX_AIM_STEP = 24.0F;
+    private static final float MAX_AIM_STEP = 24.0F;\n    private static int lastMobAttackTick = -1000;
 
     private RedlineModules() {}
 
@@ -67,7 +67,7 @@ public final class RedlineModules {
         return target;
     }
 
-    private static void aimAt(PlayerEntity self, PlayerEntity target) {
+    private static void aimAt(PlayerEntity self, net.minecraft.entity.LivingEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
         double dy = target.getEyeY() - self.getEyeY();

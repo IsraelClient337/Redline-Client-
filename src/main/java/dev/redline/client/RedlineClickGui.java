@@ -54,7 +54,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
-                list.add(s("Hit Sounds", "Play one of eight varied sounds when nearby entities take damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+                list.add(s("Hit Sounds", "Play the selected sound when nearby entities take damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+                list.add(s("Pixel Size", "Tap to change visual pixel size: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
                 list.add(s("REDLINE Resource Pack", "Download and enable the custom REDLINE textures", () -> RedlineConfig.resourcePackEnabled, () -> {
                     boolean next = !RedlineConfig.resourcePackEnabled;
                     RedlineConfig.resourcePackEnabled = next;
@@ -71,7 +72,8 @@ public final class RedlineClickGui extends Screen {
             case 5 -> list.add(s("KillAura", "Aim-assist mode: rotates view, never attacks", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
                 list.add(s("Hit Sounds", "Play a sound when a nearby entity takes damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
-                list.add(s("Hit Sound Volume", "Tap this card to cycle volume: 25% / 50% / 75% / 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
+                list.add(s("Hit Sound Style", "Tap to select one of 8 different hit sounds", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 8));
+                list.add(s("Hit Sound Volume", "Tap the bar to set volume from 0% to 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
                     RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
                 }));
                 list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> RedlineHitSounds.playPreview()));
@@ -160,6 +162,12 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(contentX, y, contentX + 2, y + 56, enabled ? RED : 0xFF414451);
             ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + 13, y + 11, TEXT);
             ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
+            if (setting.name().equals("Hit Sound Style")) {
+                ctx.drawTextWithShadow(textRenderer, "SOUND " + (RedlineConfig.hitSoundStyle + 1) + " / 8", contentX + contentW - 124, y + 23, RED);
+            }
+            if (setting.name().equals("Pixel Size")) {
+                ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, RED);
+            }
             if (setting.name().equals("Hit Sound Volume")) {
                 int vx = contentX + contentW - 115;
                 int vy = y + 42;
