@@ -56,9 +56,9 @@ public final class RedlineHitSounds {
             double envelope = Math.pow(1.0 - (double) i / samples, variation % 2 == 0 ? 2.6 : 1.7);
             double fundamental = Math.sin(2.0 * Math.PI * frequency * t);
             double overtone = Math.sin(2.0 * Math.PI * frequency * (1.48 + variation * 0.025) * t) * 0.35;
-            double transient = Math.sin(2.0 * Math.PI * (frequency * 2.1) * t) * Math.exp(-t * 95.0) * 0.18;
+            double transientPart = Math.sin(2.0 * Math.PI * (frequency * 2.1) * t) * Math.exp(-t * 95.0) * 0.18;
             short value = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE,
-                    (fundamental + overtone + transient) * envelope * 6500.0));
+                    (fundamental + overtone + transientPart) * envelope * 6500.0));
             pcm[i * 2] = (byte) (value & 0xff);
             pcm[i * 2 + 1] = (byte) ((value >>> 8) & 0xff);
         }
