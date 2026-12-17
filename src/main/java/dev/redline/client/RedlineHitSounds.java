@@ -1,7 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
@@ -26,12 +26,9 @@ public final class RedlineHitSounds {
             LAST_HEALTH.clear();
             return;
         }
-        for (Entity entity : client.world.getEntities()) {
-            if (entity == client.player || !entity.isAlive()
-                    || client.player.squaredDistanceTo(entity) > 64.0) continue;
-            float health = entity instanceof net.minecraft.entity.LivingEntity living
-                    ? living.getHealth() : Float.NaN;
-            if (Float.isNaN(health)) continue;
+        for (LivingEntity entity : client.world.getEntitiesByClass(LivingEntity.class,
+                client.player.getBoundingBox().expand(8.0), living -> living != client.player && living.isAlive())) {
+            float health = entity.getHealth();
             Float previous = LAST_HEALTH.put(entity.getId(), health);
             if (previous != null && health < previous - 0.01F) playRandom();
         }
