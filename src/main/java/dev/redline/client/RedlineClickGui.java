@@ -23,6 +23,7 @@ public final class RedlineClickGui extends Screen {
     private static final long SIP_INTERVAL_MS = 30_000L;
     private static final long SIP_ANIMATION_MS = 5_000L;
     private int selected = 0;
+    private boolean compact = false;
     private long nextSipAt;
     private long sipEndsAt;
     private final Map<String, Float> toggleProgress = new HashMap<>();
@@ -70,9 +71,13 @@ public final class RedlineClickGui extends Screen {
     protected void init() {
         clearChildren();
         if (nextSipAt == 0L) nextSipAt = System.currentTimeMillis() + SIP_INTERVAL_MS;
-        int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
+        int w = Math.min(compact ? 420 : 540, width - 20), h = Math.min(compact ? 260 : 330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
+        addDrawableChild(ButtonWidget.builder(Text.literal(compact ? "Size: small" : "Size: normal"), b -> {
+            compact = !compact;
+            clearAndInit();
+        }).dimensions(x + w - 112, y + 10, 100, 22).build());
         for (int i = 0; i < CATEGORIES.length; i++) {
             final int n = i;
             addDrawableChild(ButtonWidget.builder(Text.literal(CATEGORIES[i]), b -> {
@@ -116,7 +121,7 @@ public final class RedlineClickGui extends Screen {
         // The background is a fixed image; no moving particles or camera effects.
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
                 0, 0, 0.0F, 0.0F, width, height, 384, 216);
-        context.fill(0, 0, width, height, 0x55000000);
+        context.fill(0, 0, width, height, 0x30000000);
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
