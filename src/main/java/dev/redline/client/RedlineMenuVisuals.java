@@ -23,6 +23,26 @@ public final class RedlineMenuVisuals {
                 "A cleaner way to play.", 20, Math.max(62, height / 2 - 58), 0xFFAAAAB5);
     }
 
+
+    public static void renderModernButtons(DrawContext context, List<? extends ClickableWidget> buttons, int mouseX, int mouseY) {
+        var renderer = net.minecraft.client.MinecraftClient.getInstance().textRenderer;
+        for (ClickableWidget button : buttons) {
+            int x = button.getX();
+            int y = button.getY();
+            int w = button.getWidth();
+            int h = button.getHeight();
+            boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+            int fill = hovered ? 0xFF30202B : 0xF0181B25;
+            context.fill(x, y, x + w, y + h, fill);
+            context.fill(x, y, x + 3, y + h, hovered ? 0xFFFF5365 : RED);
+            context.fill(x + 3, y + h - 2, x + w, y + h, 0xFF343744);
+            String label = button.getMessage().getString();
+            int tx = x + Math.max(8, (w - renderer.getWidth(label)) / 2);
+            int ty = y + (h - 8) / 2;
+            context.drawTextWithShadow(renderer, label, tx, ty, button.active ? 0xFFF5F3F6 : 0xFF777B86);
+        }
+    }
+
     public static void positionButtons(List<? extends ClickableWidget> buttons, int width, int height) {
         int gap = 5;
         int totalHeight = 0;
