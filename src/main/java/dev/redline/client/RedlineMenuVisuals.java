@@ -27,7 +27,7 @@ public final class RedlineMenuVisuals {
         int totalHeight = 0;
         for (ClickableWidget button : buttons) totalHeight += button.getHeight() + gap;
         int y = Math.max(8, height - totalHeight - 10);
-        for (ButtonWidget button : buttons) {
+        for (ClickableWidget button : buttons) {
             button.setPosition(12, y);
             y += button.getHeight() + gap;
         }
