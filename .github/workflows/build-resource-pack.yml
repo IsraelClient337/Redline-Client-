@@ -2,9 +2,12 @@ name: Build REDLINE Resource Pack
 on:
   workflow_dispatch:
   push:
+    branches: [ redline/rebuild-clean ]
     paths:
       - 'resource-packs/REDLINE_Resource_Pack/**'
       - '.github/workflows/build-resource-pack.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,8 +18,14 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow
       - run: python resource-packs/REDLINE_Resource_Pack/build_pack.py
-      - uses: actions/upload-artifact@v4
+      - name: Publish downloadable resource pack
+        uses: softprops/action-gh-release@v2
         with:
-          name: REDLINE_Resource_Pack
-          path: dist/REDLINE_Resource_Pack.zip
-          if-no-files-found: error
+          tag_name: redline-resource-pack
+          name: REDLINE Resource Pack
+          body: Automatically generated resource pack for Minecraft Java 1.21.11.
+          files: dist/REDLINE_Resource_Pack.zip
+          overwrite_files: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
