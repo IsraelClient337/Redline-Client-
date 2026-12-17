@@ -18,6 +18,11 @@ public final class RedlineConfig {
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
+    public static boolean pingHud = false;
+    public static boolean directionHud = false;
+    public static boolean speedHud = false;
+    public static boolean biomeHud = false;
+    public static boolean worldTimeHud = false;
     public static boolean projectileTrails = true;
     public static boolean chinaHat = false;
     public static boolean particles = true;
@@ -49,6 +54,11 @@ public final class RedlineConfig {
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
+            pingHud = readBoolean(json, "pingHud", false);
+            directionHud = readBoolean(json, "directionHud", false);
+            speedHud = readBoolean(json, "speedHud", false);
+            biomeHud = readBoolean(json, "biomeHud", false);
+            worldTimeHud = readBoolean(json, "worldTimeHud", false);
             projectileTrails = readBoolean(json, "projectileTrails", true);
             chinaHat = readBoolean(json, "chinaHat", false);
             particles = readBoolean(json, "particles", true);
@@ -89,6 +99,11 @@ public final class RedlineConfig {
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
+        json.addProperty("pingHud", pingHud);
+        json.addProperty("directionHud", directionHud);
+        json.addProperty("speedHud", speedHud);
+        json.addProperty("biomeHud", biomeHud);
+        json.addProperty("worldTimeHud", worldTimeHud);
         json.addProperty("projectileTrails", projectileTrails);
         json.addProperty("chinaHat", chinaHat);
         json.addProperty("particles", particles);
