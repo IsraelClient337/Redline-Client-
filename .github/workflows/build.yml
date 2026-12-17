@@ -24,3 +24,5 @@ jobs:
           name: REDLINE-Client-JAR
           path: build/libs/*-0.1.0.jar
           if-no-files-found: error
+
+# Trigger a fresh verification build.
