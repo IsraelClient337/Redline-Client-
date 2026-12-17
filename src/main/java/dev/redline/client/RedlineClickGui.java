@@ -47,6 +47,11 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("FPS Counter", "Displays the current frame rate", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
                 list.add(s("Coordinates", "Shows your world position", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
                 list.add(s("Armor Status", "Displays equipped armor pieces", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("Ping HUD", "Show your server latency", () -> RedlineConfig.pingHud, () -> RedlineConfig.pingHud = !RedlineConfig.pingHud));
+                list.add(s("Direction HUD", "Show the direction you are facing", () -> RedlineConfig.directionHud, () -> RedlineConfig.directionHud = !RedlineConfig.directionHud));
+                list.add(s("Speed HUD", "Show horizontal movement speed", () -> RedlineConfig.speedHud, () -> RedlineConfig.speedHud = !RedlineConfig.speedHud));
+                list.add(s("Biome HUD", "Show the current biome identifier", () -> RedlineConfig.biomeHud, () -> RedlineConfig.biomeHud = !RedlineConfig.biomeHud));
+                list.add(s("World Time HUD", "Show the current world time tick", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
                 list.add(s("Compact HUD", "Use a tighter information layout", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 1 -> {
