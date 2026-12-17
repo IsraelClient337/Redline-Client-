@@ -4,170 +4,158 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.RenderPipelines;
-import net.minecraft.util.Identifier;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
-    private static final int RED = 0xFFE02B36;
-    private static final int PANEL = 0xB0101015;
-    private static final Identifier BACKGROUND = Identifier.of("redlineclient", "textures/gui/background.jpg");
-    private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance"};
-    private static final long SIP_INTERVAL_MS = 30_000L;
-    private static final long SIP_ANIMATION_MS = 5_000L;
-    private int selected = 0;
-    private long nextSipAt;
-    private long sipEndsAt;
-    private final Map<String, Float> toggleProgress = new HashMap<>();
-    private List<Setting> visibleSettings = List.of();
-    private int toggleX, toggleY;
+    private static final int PURPLE = 0xFF8B5CF6;
+    private static final int PANEL = 0xF0101018;
+    private static final int CARD = 0xE51A1A25;
+    private static final String[] CATEGORIES = {"Combat", "Visuals", "HUD", "World", "Settings"};
+    private int selected;
+    private int panelX, panelY, panelW, panelH, sidebarW;
 
-    public RedlineClickGui() { super(Text.literal("REDLINE Client")); }
+    private record Module(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
-    private record Setting(String name, BooleanSupplier state, Runnable toggle) {}
-
-    private List<Setting> settings() {
-        List<Setting> list = new ArrayList<>();
-        switch (selected) {
-            case 0 -> {
-                list.add(new Setting("FPS counter", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
-                list.add(new Setting("Coordinates", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
-                list.add(new Setting("Armor status", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
-                list.add(new Setting("Compact HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
-            }
-            case 1 -> {
-                list.add(new Setting("China Hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
-                list.add(new Setting("Projectile trail visuals", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
-            }
-            case 2 -> list.add(new Setting("Particle effects preference", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
-            case 3 -> list.add(new Setting("Menu animations", () -> RedlineConfig.menuMotion, () -> RedlineConfig.menuMotion = !RedlineConfig.menuMotion));
-            case 4 -> {
-                list.add(new Setting("REDLINE Optimization", () -> RedlineConfig.redlineOptimization,
-                        () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
-                list.add(new Setting("Low-effects preference", () -> RedlineConfig.lowEffects,
-                        () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
-            }
-        }
-        return list;
+    public RedlineClickGui() {
+        super(Text.literal("REDLINE ClickGUI"));
     }
 
-    private static Text label(Setting s) {
-        return Text.literal((s.state().getAsBoolean() ? "§a[ON] " : "§7[OFF] ") + s.name());
+    private List<Module> modules() {
+        List<Module> result = new ArrayList<>();
+        switch (selected) {
+            case 0 -> {
+                result.add(new Module("Combat HUD", "Displays combat-related status only", () -> RedlineConfig.compactHud,
+                        () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+            }
+            case 1 -> {
+                result.add(new Module("China Hat", "Cosmetic player render", () -> RedlineConfig.chinaHat,
+                        () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                result.add(new Module("Projectile Trails", "Visual projectile trail effect", () -> RedlineConfig.projectileTrails,
+                        () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+            }
+            case 2 -> {
+                result.add(new Module("FPS Counter", "Show current frames per second", () -> RedlineConfig.fps,
+                        () -> RedlineConfig.fps = !RedlineConfig.fps));
+                result.add(new Module("Coordinates", "Show player coordinates", () -> RedlineConfig.coordinates,
+                        () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
+                result.add(new Module("Armor Status", "Show equipped armor status", () -> RedlineConfig.armor,
+                        () -> RedlineConfig.armor = !RedlineConfig.armor));
+                result.add(new Module("Compact HUD", "Use a compact HUD layout", () -> RedlineConfig.compactHud,
+                        () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+            }
+            case 3 -> {
+                result.add(new Module("Particles", "Enable supported visual particles", () -> RedlineConfig.particles,
+                        () -> RedlineConfig.particles = !RedlineConfig.particles));
+                result.add(new Module("Low Effects", "Prefer reduced visual effects", () -> RedlineConfig.lowEffects,
+                        () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+            }
+            case 4 -> {
+                result.add(new Module("REDLINE Optimization", "Apply the client performance profile",
+                        () -> RedlineConfig.redlineOptimization,
+                        () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
+            }
+        }
+        return result;
     }
 
     @Override
     protected void init() {
         clearChildren();
-        if (nextSipAt == 0L) nextSipAt = System.currentTimeMillis() + SIP_INTERVAL_MS;
-        int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
-        int x = (width - w) / 2, y = (height - h) / 2;
-        int side = Math.min(130, w / 3);
+        panelW = Math.max(250, Math.min(620, width - 24));
+        panelH = Math.max(190, Math.min(390, height - 24));
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+        sidebarW = Math.max(82, Math.min(142, panelW / 4));
+
+        int navX = panelX + 10;
+        int navY = panelY + 62;
+        int navW = sidebarW - 18;
+        int navH = Math.max(22, Math.min(29, (panelH - 125) / CATEGORIES.length));
         for (int i = 0; i < CATEGORIES.length; i++) {
-            final int n = i;
+            final int category = i;
             addDrawableChild(ButtonWidget.builder(Text.literal(CATEGORIES[i]), b -> {
-                selected = n;
+                selected = category;
                 clearAndInit();
-            }).dimensions(x + 10, y + 54 + i * 32, side - 16, 25).build());
+            }).dimensions(navX, navY + i * (navH + 5), navW, navH).build());
         }
-        int cx = x + side + 16, cw = w - side - 28, cy = y + 78;
-        visibleSettings = settings();
-        toggleX = cx + cw - 38;
-        toggleY = cy;
-        for (Setting s : visibleSettings) {
-            addDrawableChild(ButtonWidget.builder(label(s), b -> {
-                s.toggle();
-                MinecraftClient mc = MinecraftClient.getInstance();
-                if (mc.player != null) mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.55F, 1.0F);
-                toggleProgress.put(s.name(), s.state().getAsBoolean() ? 0.0F : 1.0F);
-                RedlineConfig.save();
-                b.setMessage(label(s));
-            }).dimensions(cx, cy, cw, 26).build());
-            cy += 33;
+
+        int contentX = panelX + sidebarW + 14;
+        int contentW = panelW - sidebarW - 28;
+        int rowY = panelY + 78;
+        int rowH = 34;
+        for (Module module : modules()) {
+            final Module item = module;
+            addDrawableChild(ButtonWidget.builder(
+                    Text.literal((module.enabled().getAsBoolean() ? "§aON  §f" : "§7OFF  §f") + module.name()),
+                    b -> {
+                        item.toggle().run();
+                        RedlineConfig.save();
+                        b.setMessage(Text.literal((item.enabled().getAsBoolean() ? "§aON  §f" : "§7OFF  §f") + item.name()));
+                    })
+                    .dimensions(contentX, rowY, contentW, rowH).build());
+            rowY += rowH + 8;
         }
+
+        int footerY = panelY + panelH - 38;
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> RedlineConfig.save())
-                .dimensions(cx, y + h - 39, Math.max(70, cw / 2 - 3), 25).build());
+                .dimensions(panelX + sidebarW + 14, footerY, Math.max(58, contentW / 2 - 4), 24).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> close())
-                .dimensions(cx + Math.max(70, cw / 2), y + h - 39, Math.max(65, cw - Math.max(70, cw / 2)), 25).build());
+                .dimensions(panelX + sidebarW + 18 + Math.max(58, contentW / 2 - 4), footerY,
+                        Math.max(58, contentW - Math.max(58, contentW / 2 - 4) - 4), 24).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        long now = System.currentTimeMillis();
-        if (now >= nextSipAt) {
-            sipEndsAt = now + SIP_ANIMATION_MS;
-            nextSipAt = now + SIP_INTERVAL_MS;
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player != null) {
-                client.player.playSound(SoundEvents.ENTITY_GENERIC_DRINK.value(), 0.85F, 1.0F);
-            }
-        }
+        drawStaticPurpleSquares(context);
+        context.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
+        context.fill(panelX, panelY, panelX + panelW, panelY + 3, PURPLE);
+        context.fill(panelX + sidebarW, panelY + 48, panelX + sidebarW + 1, panelY + panelH - 12, 0xFF34313F);
+        context.fill(panelX + 12, panelY + 43, panelX + panelW - 12, panelY + 44, 0x553F3A50);
 
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
-                0, 0, 0.0F, 0.0F, width, height, 384, 216);
-        context.fill(0, 0, width, height, 0x55000000);
-        if (RedlineConfig.menuMotion) {
-            for (int i = 0; i < 14; i++) {
-                int px = Math.floorMod(i * 97 + (int) (now / (45 + i % 4)), Math.max(1, width));
-                int py = Math.floorMod(i * 61 + (int) (now / (70 + i % 5)), Math.max(1, height));
-                context.fill(px, py, px + 2, py + 2, (i % 3 == 0) ? 0x88E02B36 : 0x667A5260);
-            }
+        context.drawTextWithShadow(textRenderer, "REDLINE", panelX + 14, panelY + 15, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, "CLIENT  /  1.21.11", panelX + 94, panelY + 16, PURPLE);
+        context.drawTextWithShadow(textRenderer, "MODULES", panelX + 14, panelY + 49, 0xFFAAA4B8);
+        context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), panelX + sidebarW + 14, panelY + 57, 0xFFFFFFFF);
+
+        int contentX = panelX + sidebarW + 14;
+        int contentW = panelW - sidebarW - 28;
+        int rowY = panelY + 78;
+        for (Module module : modules()) {
+            context.fill(contentX, rowY, contentX + contentW, rowY + 34, CARD);
+            context.fill(contentX, rowY, contentX + 2, rowY + 34, module.enabled().getAsBoolean() ? PURPLE : 0xFF4A4655);
+            context.drawTextWithShadow(textRenderer, module.name(), contentX + 9, rowY + 5, 0xFFF4F1FA);
+            context.drawTextWithShadow(textRenderer, trimDescription(module.description(), contentW - 18),
+                    contentX + 9, rowY + 19, 0xFFAAA5B5);
+            rowY += 42;
         }
-        int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
-        int x = (width - w) / 2, y = (height - h) / 2;
-        int side = Math.min(130, w / 3);
-        context.fill(x, y, x + w, y + h, PANEL);
-        context.fill(x, y, x + w, y + 3, RED);
-        context.fill(x + side, y + 45, x + side + 1, y + h - 10, 0xFF393940);
-        context.drawTextWithShadow(textRenderer, "REDLINE", x + 14, y + 14, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "VISUAL CLIENT  /  1.21.11", x + 105, y + 16, RED);
-        context.drawTextWithShadow(textRenderer, CATEGORIES[selected], x + side + 16, y + 56, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "Visual settings are stored locally.", x + side + 16, y + h - 57, 0xFFAAAAAA);
-        renderMonsterBottle(context, x + w - 48, y + 12, now);
+        context.drawTextWithShadow(textRenderer, "RIGHT SHIFT / ENTER  •  CLICK TO TOGGLE",
+                panelX + 14, panelY + panelH - 17, 0xFF8E899A);
         super.render(context, mouseX, mouseY, delta);
-        renderAnimatedToggles(context, delta);
     }
 
-    private void renderAnimatedToggles(DrawContext context, float delta) {
-        int rowY = toggleY;
-        for (Setting setting : visibleSettings) {
-            float target = setting.state().getAsBoolean() ? 1.0F : 0.0F;
-            float current = toggleProgress.getOrDefault(setting.name(), target);
-            float step = Math.min(1.0F, Math.max(0.0F, delta) * 4.5F);
-            current += (target - current) * step;
-            if (Math.abs(target - current) < 0.015F) current = target;
-            toggleProgress.put(setting.name(), current);
-            int sy = rowY + 6;
-            int track = current > 0.5F ? 0xFF8F1F2A : 0xFF45454D;
-            context.fill(toggleX, sy, toggleX + 30, sy + 14, track);
-            int thumbX = toggleX + 2 + Math.round(current * 14.0F);
-            context.fill(thumbX, sy + 2, thumbX + 10, sy + 12, 0xFFF4F4F4);
-            rowY += 33;
+    private String trimDescription(String value, int maxWidth) {
+        if (maxWidth < 12) return "";
+        String result = value;
+        while (!result.isEmpty() && textRenderer.getWidth(result) > maxWidth) {
+            result = result.substring(0, result.length() - 2) + "…";
         }
+        return result;
     }
 
-    private void renderMonsterBottle(DrawContext context, int x, int y, long now) {
-        boolean sipping = now < sipEndsAt;
-        int lift = sipping ? (int) (Math.sin((now - (sipEndsAt - SIP_ANIMATION_MS)) / 1100.0 * Math.PI) * 9) : 0;
-        int bx = x + (sipping ? 5 : 0);
-        int by = y + 11 - lift;
-        // Small white energy-drink bottle icon; drawn with lightweight GUI primitives.
-        context.fill(bx + 7, by, bx + 17, by + 5, 0xFFF4F4F4);
-        context.fill(bx + 5, by + 5, bx + 19, by + 9, 0xFFE8E8E8);
-        context.fill(bx + 3, by + 9, bx + 21, by + 34, 0xFFF7F7F7);
-        context.fill(bx + 5, by + 13, bx + 19, by + 29, 0xFF24242A);
-        context.fill(bx + 7, by + 16, bx + 17, by + 18, RED);
-        context.drawTextWithShadow(textRenderer, "M", bx + 9, by + 19, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "MONSTER", x - 25, y + 48, 0xFFEEEEEE);
-        if (sipping) {
-            context.drawTextWithShadow(textRenderer, "SIP!", x + 1, y + 59, RED);
+    private void drawStaticPurpleSquares(DrawContext context) {
+        final int tile = 32;
+        for (int y = 0, row = 0; y < height; y += tile, row++) {
+            for (int x = 0, col = 0; x < width; x += tile, col++) {
+                boolean purple = ((row + col) & 1) == 0;
+                int color = purple ? 0xFF21152F : 0xFF09090E;
+                context.fill(x, y, Math.min(width, x + tile), Math.min(height, y + tile), color);
+            }
         }
+        context.fill(0, 0, width, height, 0x22000000);
     }
 
     @Override
@@ -177,5 +165,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     @Override
-    public boolean shouldPause() { return false; }
+    public boolean shouldPause() {
+        return false;
+    }
 }
