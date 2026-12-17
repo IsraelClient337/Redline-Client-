@@ -2,5 +2,7 @@
   "key.category.redlineclient.modules": "REDLINE Client",
   "key.redlineclient.open_menu": "Open REDLINE menu",
   "key.redlineclient.toggle_killaura": "Toggle KillAura",
-  "key.redlineclient.toggle_player_esp": "Toggle Player ESP"
+  "key.redlineclient.toggle_player_esp": "Toggle Player ESP",
+  "key.redlineclient.toggle_auto_sprint": "Toggle AutoSprint",
+  "key.redlineclient.toggle_no_fall": "Toggle NoFall"
 }
