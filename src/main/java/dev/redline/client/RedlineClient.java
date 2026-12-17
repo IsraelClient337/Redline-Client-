@@ -69,6 +69,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("startup options", () -> RedlineOptimization.applyOnStartup(client));
             safe("HUD tick", () -> RedlineHud.tick(client));
             safe("module tick", () -> RedlineModules.tick(client));
+            safe("hit sounds", () -> RedlineHitSounds.tick(client));
 
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new RedlineClickGui());
