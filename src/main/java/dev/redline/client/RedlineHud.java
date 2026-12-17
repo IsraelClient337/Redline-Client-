@@ -17,7 +17,18 @@ public final class RedlineHud {
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        if (player == null || client.options.hudHidden || client.currentScreen instanceof RedlineClickGui) return;
+        if (client.options.hudHidden || client.currentScreen instanceof RedlineClickGui) return;
+
+        // Compact REDLINE watermark in the top-right corner.
+        String watermark = "REDLINE CLIENT";
+        int watermarkWidth = client.textRenderer.getWidth(watermark);
+        int watermarkX = client.getWindow().getScaledWidth() - watermarkWidth - 20;
+        context.fill(watermarkX - 7, 7, watermarkX + watermarkWidth + 7, 23, PANEL);
+        context.fill(watermarkX - 7, 7, watermarkX - 5, 23, RED);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(watermark),
+                watermarkX, 11, WHITE);
+
+        if (player == null) return;
 
         int x = 7;
         int y = 7;
