@@ -22,7 +22,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF969AA8;
     private static final int GREEN = 0xFF42D69A;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat"
+            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Sounds"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -69,6 +69,13 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Low-effects Preference", "Prefer lighter visual effects", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
             case 5 -> list.add(s("KillAura", "Aim-assist mode: rotates view, never attacks", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 6 -> {
+                list.add(s("Hit Sounds", "Play a sound when a nearby entity takes damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+                list.add(s("Hit Sound Volume", "Tap this card to cycle volume: 25% / 50% / 75% / 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
+                    RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
+                }));
+                list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> RedlineHitSounds.playPreview()));
+            }
         }
         return list;
     }
@@ -153,6 +160,18 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(contentX, y, contentX + 2, y + 56, enabled ? RED : 0xFF414451);
             ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + 13, y + 11, TEXT);
             ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
+            if (setting.name().equals("Hit Sound Volume")) {
+                int vx = contentX + contentW - 115;
+                int vy = y + 42;
+                int vw = 92;
+                ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF414451);
+                ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, RED);
+                ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
+            }
+            if (setting.name().equals("Preview Hit Sound")) {
+                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, RED_SOFT);
+                ctx.drawTextWithShadow(textRenderer, "PLAY", contentX + contentW - 60, y + 23, TEXT);
+            }
             int sx = contentX + contentW - 61;
             int sy = y + 17;
             int sw = 42;
@@ -206,8 +225,14 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * 64;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56) {
                 Setting setting = current.get(i);
-                setting.toggle().run();
+                if (setting.name().equals("Hit Sound Volume")) {
+                    int vx = contentX + contentW - 115;
+                    RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
+                } else {
+                    setting.toggle().run();
+                }
                 RedlineConfig.save();
+                if (setting.name().equals("Preview Hit Sound")) RedlineHitSounds.playPreview();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
                 if (setting.name().equals("KillAura") && client != null && client.player != null) {
                     client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aAim Assist: ON" : "§cAim Assist: OFF"), true);
