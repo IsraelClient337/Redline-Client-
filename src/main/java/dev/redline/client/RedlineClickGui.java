@@ -22,7 +22,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF969AA8;
     private static final int GREEN = 0xFF42D69A;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Sounds"
+            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Звуки"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
