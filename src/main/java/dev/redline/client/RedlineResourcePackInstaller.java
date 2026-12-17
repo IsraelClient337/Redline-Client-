@@ -1,0 +1,121 @@
+package dev.redline.client;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.resource.ResourcePackManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipFile;
+
+public final class RedlineResourcePackInstaller {
+    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE");
+    private static final String DOWNLOAD_URL =
+            "https://github.com/silonazar05-arch/Redline-Client-/releases/download/redline-resource-pack/REDLINE_Resource_Pack.zip";
+    private static final String FILE_NAME = "REDLINE_Resource_Pack.zip";
+    private static final String PROFILE_ID = "file/" + FILE_NAME;
+    private static final long MAX_PACK_SIZE = 40L * 1024L * 1024L;
+    private static final AtomicBoolean STARTED = new AtomicBoolean(false);
+
+    private RedlineResourcePackInstaller() {}
+
+    public static void install(MinecraftClient client) {
+        if (!STARTED.compareAndSet(false, true)) return;
+
+        CompletableFuture.runAsync(() -> downloadIfMissing(client.getResourcePackDir()))
+                .thenRun(() -> client.execute(() -> activate(client)))
+                .exceptionally(error -> {
+                    LOGGER.warn("Could not install REDLINE Resource Pack. The client will continue without it.", error);
+                    return null;
+                });
+    }
+
+    private static void downloadIfMissing(Path resourcePackDirectory) {
+        try {
+            Files.createDirectories(resourcePackDirectory);
+            Path target = resourcePackDirectory.resolve(FILE_NAME);
+
+            if (isValidPack(target)) {
+                LOGGER.info("REDLINE Resource Pack is already present.");
+                return;
+            }
+
+            Path temporary = resourcePackDirectory.resolve(FILE_NAME + ".download");
+            HttpURLConnection connection = (HttpURLConnection) URI.create(DOWNLOAD_URL).toURL().openConnection();
+            connection.setInstanceFollowRedirects(true);
+            connection.setConnectTimeout(12000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("User-Agent", "REDLINE-Client/1.0");
+            connection.setRequestProperty("Accept", "application/octet-stream");
+
+            try {
+                int status = connection.getResponseCode();
+                if (status != HttpURLConnection.HTTP_OK) {
+                    throw new IllegalStateException("Resource pack server returned HTTP " + status);
+                }
+                long length = connection.getContentLengthLong();
+                if (length > MAX_PACK_SIZE) {
+                    throw new IllegalStateException("Resource pack is larger than the allowed download size.");
+                }
+                try (InputStream input = connection.getInputStream()) {
+                    Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                connection.disconnect();
+            }
+
+            if (Files.size(temporary) > MAX_PACK_SIZE || !isValidPack(temporary)) {
+                Files.deleteIfExists(temporary);
+                throw new IllegalStateException("Downloaded file is not a valid REDLINE resource pack.");
+            }
+
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            LOGGER.info("REDLINE Resource Pack downloaded to {}", target);
+        } catch (Exception exception) {
+            throw new RuntimeException("Resource pack download failed", exception);
+        }
+    }
+
+    private static boolean isValidPack(Path path) {
+        if (!Files.isRegularFile(path)) return false;
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            return zip.getEntry("pack.mcmeta") != null && zip.getEntry("assets/") != null;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static void activate(MinecraftClient client) {
+        ResourcePackManager manager = client.getResourcePackManager();
+        manager.scanPacks();
+
+        if (!manager.hasProfile(PROFILE_ID)) {
+            LOGGER.warn("REDLINE Resource Pack was downloaded but Minecraft did not register it: {}", PROFILE_ID);
+            return;
+        }
+
+        List<String> enabled = new ArrayList<>(client.options.resourcePacks);
+        enabled.remove(PROFILE_ID);
+        enabled.add(0, PROFILE_ID);
+        client.options.resourcePacks.clear();
+        client.options.resourcePacks.addAll(enabled);
+        client.options.refreshResourcePacks(manager);
+        client.options.write();
+        client.reloadResources();
+        LOGGER.info("REDLINE Resource Pack enabled.");
+    }
+}
