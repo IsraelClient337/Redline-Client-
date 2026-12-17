@@ -31,6 +31,7 @@ public final class RedlineConfig {
     public static boolean noFall = false;
     public static boolean resourcePackEnabled = true;
     public static boolean hitSounds = true;
+    public static float hitSoundVolume = 0.75F;
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
@@ -59,6 +60,8 @@ public final class RedlineConfig {
             noFall = readBoolean(json, "noFall", false);
             resourcePackEnabled = readBoolean(json, "resourcePackEnabled", true);
             hitSounds = readBoolean(json, "hitSounds", true);
+            if (json.has("hitSoundVolume") && json.get("hitSoundVolume").isJsonPrimitive())
+                hitSoundVolume = Math.max(0.0F, Math.min(1.0F, json.get("hitSoundVolume").getAsFloat()));
             if (json.has("savedParticlesMode") && json.get("savedParticlesMode").isJsonPrimitive())
                 savedParticlesMode = json.get("savedParticlesMode").getAsString();
             savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
@@ -95,6 +98,7 @@ public final class RedlineConfig {
         json.addProperty("noFall", noFall);
         json.addProperty("resourcePackEnabled", resourcePackEnabled);
         json.addProperty("hitSounds", hitSounds);
+        json.addProperty("hitSoundVolume", hitSoundVolume);
         json.addProperty("savedParticlesMode", savedParticlesMode);
         json.addProperty("savedEntityShadows", savedEntityShadows);
         json.addProperty("savedEntityDistance", savedEntityDistance);
