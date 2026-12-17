@@ -59,6 +59,9 @@ public final class RedlineClient implements ClientModInitializer {
                 ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
                         safe("title menu overlay", () ->
                                 RedlineMenuVisuals.renderOverlay(context, scaledWidth, scaledHeight)));
+                ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, tickDelta) ->
+                        safe("title menu buttons", () ->
+                                RedlineMenuVisuals.renderModernButtons(context, Screens.getButtons(screen), mouseX, mouseY)));
             }
         });
 
