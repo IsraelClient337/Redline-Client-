@@ -5,10 +5,6 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
-configurations {
-    redlinePerformanceMods
-}
-
 repositories {
     mavenCentral()
     maven {
@@ -21,26 +17,6 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    // REDLINE PERFORMANCE: bundled Fabric optimization mods for Minecraft 1.21.11.
-    modImplementation "maven.modrinth:AANobbMI:YDluZZCl" // Sodium
-    redlinePerformanceMods "maven.modrinth:AANobbMI:YDluZZCl"
-
-
-    modImplementation "maven.modrinth:gvQqBUqZ:gl30uZvp" // Lithium
-    redlinePerformanceMods "maven.modrinth:gvQqBUqZ:gl30uZvp"
-
-
-    modImplementation "maven.modrinth:uXXizFIs:Ii0gP3D8" // FerriteCore
-    redlinePerformanceMods "maven.modrinth:uXXizFIs:Ii0gP3D8"
-
-
-    modImplementation "maven.modrinth:5ZwdcRci:XCnavm6o" // ImmediatelyFast
-    redlinePerformanceMods "maven.modrinth:5ZwdcRci:XCnavm6o"
-
-
-    modImplementation "maven.modrinth:NNAgCjsB:bTu42fvx" // Entity Culling
-    redlinePerformanceMods "maven.modrinth:NNAgCjsB:bTu42fvx"
 
 }
 processResources {
@@ -55,10 +31,4 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
-}
-
-// Copy optional performance mods as ordinary standalone JARs.
-tasks.register('copyRedlinePerformanceMods', Copy) {
-    from configurations.redlinePerformanceMods
-    into layout.buildDirectory.dir('redline-bundle/performance-mods')
 }
