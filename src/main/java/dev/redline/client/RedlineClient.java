@@ -56,6 +56,9 @@ public final class RedlineClient implements ClientModInitializer {
             if (screen instanceof TitleScreen) {
                 safe("title menu button layout", () ->
                         RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight));
+                ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
+                        safe("title menu overlay", () ->
+                                RedlineMenuVisuals.renderOverlay(context, scaledWidth, scaledHeight)));
             }
         });
 
