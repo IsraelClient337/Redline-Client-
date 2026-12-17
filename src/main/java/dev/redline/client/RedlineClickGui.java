@@ -1,12 +1,8 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.util.Identifier;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -14,154 +10,204 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
-    private static final int RED = 0xFFE02B36;
-    private static final int PANEL = 0xE5101018;
-    private static final int MUTED = 0xFF9A9AA5;
-    private static final Identifier BACKGROUND = Identifier.of("redlineclient", "textures/gui/background.jpg");
-    private static final String[] CATEGORIES = {"HUD", "Render", "Movement", "Player", "Performance", "Combat"};
-    private static final int ROW_HEIGHT = 34;
-    private static final int LIST_TOP = 104;
-    private static final int LIST_BOTTOM = 292;
+    private static final int RED = 0xFFE52B42;
+    private static final int RED_SOFT = 0xFF8F2032;
+    private static final int BG = 0xF00A0B11;
+    private static final int PANEL = 0xF0161822;
+    private static final int CARD = 0xFF1D202B;
+    private static final int CARD_HOVER = 0xFF292D3A;
+    private static final int TEXT = 0xFFF3F3F7;
+    private static final int MUTED = 0xFF969AA8;
+    private static final int GREEN = 0xFF42D69A;
+    private static final String[] CATEGORIES = {
+            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat"
+    };
 
-    private int selected = 0;
-    private int scrollOffset = 0;
-    private List<Setting> visibleSettings = List.of();
-    private int maxScroll = 0;
-    private int panelX, panelY, panelW, panelH, listX, listW;
-    private static final int SCROLLBAR_WIDTH = 10;
+    private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
-    public RedlineClickGui() { super(Text.literal("REDLINE Client")); }
+    private int selected;
+    private int scroll;
+    private int panelX, panelY, panelW, panelH, sideW, contentX, contentW;
+    private int listTop, listBottom, maxScroll;
+    private List<Setting> current = List.of();
 
-    private record Setting(String name, String description, BooleanSupplier state, Runnable toggle) {}
+    public RedlineClickGui() {
+        super(Text.literal("REDLINE"));
+    }
 
     private List<Setting> settings() {
         List<Setting> list = new ArrayList<>();
         switch (selected) {
             case 0 -> {
-                list.add(setting("FPS Counter", "Show current frame rate", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
-                list.add(setting("Coordinates", "Display player position", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
-                list.add(setting("Armor Status", "Show equipped armor", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
-                list.add(setting("Compact HUD", "Use a smaller HUD layout", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+                list.add(s("FPS Counter", "Displays the current frame rate", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
+                list.add(s("Coordinates", "Shows your world position", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
+                list.add(s("Armor Status", "Displays equipped armor pieces", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("Compact HUD", "Use a tighter information layout", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 1 -> {
-                list.add(setting("Player ESP", "Highlight other players", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
-                list.add(setting("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
-                list.add(setting("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
-                list.add(setting("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("Player ESP", "Highlights other players", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
+                list.add(s("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                list.add(s("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+                list.add(s("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
             }
-            case 2 -> list.add(setting("AutoSprint", "Sprint while moving forward", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
-            case 3 -> list.add(setting("NoFall", "Reduce fall-distance effects", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
+            case 2 -> list.add(s("AutoSprint", "Automatically sprint while moving forward", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+            case 3 -> list.add(s("NoFall", "Reset fall distance while falling", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
             case 4 -> {
-                list.add(setting("REDLINE Optimization", "Apply client performance settings", () -> RedlineConfig.redlineOptimization,
+                list.add(s("REDLINE Optimization", "Apply performance-focused game settings", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
-                list.add(setting("Low-effects Preference", "Prefer lighter visual effects", () -> RedlineConfig.lowEffects,
-                        () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                list.add(s("Low-effects Preference", "Prefer lighter visual effects", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
-            case 5 -> list.add(setting("KillAura", "AimBot mode — aims only, does not attack", () -> RedlineConfig.killAura,
-                    () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 5 -> list.add(s("KillAura", "Aim-assist mode: rotates view, never attacks", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
         }
         return list;
     }
 
-    private Setting setting(String name, String description, BooleanSupplier state, Runnable toggle) {
-        return new Setting(name, description, state, toggle);
-    }
-
-    private static Text label(Setting s) {
-        return Text.literal((s.state().getAsBoolean() ? "§a●  " : "§7○  ") + s.name());
+    private Setting s(String name, String description, BooleanSupplier enabled, Runnable toggle) {
+        return new Setting(name, description, enabled, toggle);
     }
 
     @Override
     protected void init() {
-        clearChildren();
-        panelW = Math.min(520, width - 24);
-        panelH = Math.min(350, height - 20);
+        panelW = Math.min(690, Math.max(280, width - 28));
+        panelH = Math.min(440, Math.max(240, height - 24));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        int sidebarW = Math.min(148, panelW / 3);
-        listX = panelX + sidebarW + 18;
-        listW = panelW - sidebarW - 56;
+        sideW = Math.min(154, Math.max(104, panelW / 4));
+        contentX = panelX + sideW + 22;
+        contentW = panelW - sideW - 42;
+        listTop = panelY + 112;
+        listBottom = panelY + panelH - 58;
+        current = settings();
+        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        maxScroll = Math.max(0, current.size() - visible);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+    }
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("×"), b -> close())
-                .dimensions(panelX + panelW - 34, panelY + 12, 22, 22).build());
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        ctx.fill(0, 0, width, height, 0xB9000000);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF510121A);
+        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF303340);
+
+        ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
+        ctx.drawTextWithShadow(textRenderer, "REDLINE", panelX + 31, panelY + 16, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 112, panelY + 19, RED);
+        ctx.drawTextWithShadow(textRenderer, "RIGHT SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+        ctx.drawTextWithShadow(textRenderer, "MODULES", panelX + 16, panelY + 52, MUTED);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
-            final int index = i;
-            addDrawableChild(ButtonWidget.builder(Text.literal((selected == i ? "»  " : "") + CATEGORIES[i]), b -> {
-                selected = index;
-                scrollOffset = 0;
-                clearAndInit();
-            }).dimensions(panelX + 12, panelY + 62 + i * 34, sidebarW - 24, 27).build());
+            int y = panelY + 72 + i * 37;
+            boolean active = i == selected;
+            boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
+            if (active) {
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF30202B);
+                ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, RED);
+            } else if (hover) {
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
+            }
+            ctx.drawTextWithShadow(textRenderer, CATEGORIES[i], panelX + 22, y + 10, active ? TEXT : MUTED);
         }
 
-        visibleSettings = settings();
-        int visibleRows = Math.max(1, (LIST_BOTTOM - LIST_TOP) / ROW_HEIGHT);
-        maxScroll = Math.max(0, visibleSettings.size() - visibleRows);
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+        ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + 61, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "Click a module to toggle it. Your settings are saved automatically.", contentX, panelY + 80, MUTED);
 
-        int first = scrollOffset;
-        int last = Math.min(visibleSettings.size(), first + visibleRows);
-        int row = 0;
-        for (int i = first; i < last; i++) {
-            Setting s = visibleSettings.get(i);
-            int y = panelY + LIST_TOP + row * ROW_HEIGHT;
-            addDrawableChild(ButtonWidget.builder(label(s), b -> {
-                s.toggle();
-                MinecraftClient mc = MinecraftClient.getInstance();
-                if (s.name().equals("KillAura") && mc.player != null)
-                    mc.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aKillAura AimBot: ON" : "§cKillAura AimBot: OFF"), true);
+        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        int end = Math.min(current.size(), scroll + visible);
+        for (int i = scroll; i < end; i++) {
+            int y = listTop + (i - scroll) * 64;
+            Setting setting = current.get(i);
+            boolean enabled = setting.enabled().getAsBoolean();
+            boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56;
+            ctx.fill(contentX, y, contentX + contentW - 14, y + 56, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + 2, y + 56, enabled ? RED : 0xFF414451);
+            ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + 13, y + 11, TEXT);
+            ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
+            int sx = contentX + contentW - 61;
+            int sy = y + 17;
+            int sw = 42;
+            int sh = 22;
+            ctx.fill(sx, sy, sx + sw, sy + sh, enabled ? RED_SOFT : 0xFF3B3F4C);
+            int knobX = enabled ? sx + sw - 19 : sx + 3;
+            ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, enabled ? RED : 0xFF9A9EAA);
+            ctx.drawTextWithShadow(textRenderer, enabled ? "ON" : "OFF", sx - 27, sy + 7, enabled ? GREEN : MUTED);
+        }
+
+        int trackX = panelX + panelW - 18;
+        int trackY = listTop;
+        int trackH = Math.max(24, listBottom - listTop);
+        ctx.fill(trackX, trackY, trackX + 4, trackY + trackH, 0xFF303340);
+        int thumbH = Math.max(25, trackH * visible / Math.max(1, current.size()));
+        int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scroll / maxScroll;
+        ctx.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, RED);
+
+        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF303340);
+        ctx.drawTextWithShadow(textRenderer, "REDLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, "SAVE", panelX + panelW - 76, panelY + panelH - 27, TEXT);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        if (mouseX >= panelX + panelW - 42 && mouseY >= panelY + 8 && mouseY <= panelY + 44) {
+            RedlineUiSound.play(false);
+            close();
+            return true;
+        }
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int y = panelY + 72 + i * 37;
+            if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
+                selected = i;
+                scroll = 0;
+                current = settings();
+                int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+                maxScroll = Math.max(0, current.size() - visible);
+                RedlineUiSound.play(false);
+                return true;
+            }
+        }
+        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        for (int i = scroll; i < Math.min(current.size(), scroll + visible); i++) {
+            int y = listTop + (i - scroll) * 64;
+            if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56) {
+                Setting setting = current.get(i);
+                setting.toggle().run();
                 RedlineConfig.save();
-                clearAndInit();
-            }).dimensions(listX, y, listW, 27).build());
-            row++;
+                RedlineUiSound.play(setting.enabled().getAsBoolean());
+                if (setting.name().equals("KillAura") && client != null && client.player != null) {
+                    client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aAim Assist: ON" : "§cAim Assist: OFF"), true);
+                }
+                return true;
+            }
         }
-
-        addDrawableChild(ButtonWidget.builder(Text.literal("SAVE SETTINGS"), b -> RedlineConfig.save())
-                .dimensions(listX, panelY + panelH - 42, Math.max(90, listW / 2 - 4), 26).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("CLOSE"), b -> close())
-                .dimensions(listX + Math.max(90, listW / 2), panelY + panelH - 42,
-                        Math.max(65, listW - Math.max(90, listW / 2)), 26).build());
+        int trackX = panelX + panelW - 22;
+        if (maxScroll > 0 && mouseX >= trackX - 5 && mouseX <= trackX + 10 && mouseY >= listTop && mouseY <= listBottom) {
+            int visibleRows = Math.max(1, (listBottom - listTop + 8) / 64);
+            int trackH = listBottom - listTop;
+            scroll = Math.max(0, Math.min(maxScroll, (int) ((mouseY - listTop) / Math.max(1, trackH) * (maxScroll + 1))));
+            RedlineUiSound.play(false);
+            return true;
+        }
+        if (mouseX >= panelX + panelW - 92 && mouseY >= panelY + panelH - 42 && mouseY <= panelY + panelH - 12) {
+            RedlineConfig.save();
+            RedlineUiSound.play(false);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int trackX = panelX + panelW - 22;
-        int trackY = panelY + LIST_TOP;
-        int trackBottom = panelY + LIST_BOTTOM;
-        if (mouseX >= listX && mouseX <= trackX + SCROLLBAR_WIDTH
-                && mouseY >= trackY && mouseY <= trackBottom && maxScroll > 0) {
-            scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset + (verticalAmount < 0 ? 1 : -1)));
-            clearAndInit();
+        if (mouseX >= contentX - 4 && mouseX <= panelX + panelW - 8 && mouseY >= listTop && mouseY <= listBottom && maxScroll > 0) {
+            int next = Math.max(0, Math.min(maxScroll, scroll + (verticalAmount < 0 ? 1 : -1)));
+            if (next != scroll) {
+                scroll = next;
+                RedlineUiSound.play(false);
+            }
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, 0.0F, 0.0F, width, height, 384, 216);
-        context.fill(0, 0, width, height, 0x55000000);
-        context.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
-        context.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
-        int sidebarW = listX - panelX - 18;
-        context.fill(panelX + sidebarW, panelY + 52, panelX + sidebarW + 1, panelY + panelH - 12, 0xFF393943);
-        context.drawTextWithShadow(textRenderer, "REDLINE", panelX + 16, panelY + 16, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 94, panelY + 18, RED);
-        context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), listX, panelY + 64, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "Toggle modules • Changes save automatically", listX, panelY + 82, MUTED);
-
-        int trackX = panelX + panelW - 22;
-        int trackY = panelY + LIST_TOP;
-        int trackH = LIST_BOTTOM - LIST_TOP;
-        context.fill(trackX, trackY, trackX + SCROLLBAR_WIDTH, trackY + trackH, 0xFF393943);
-        int total = Math.max(1, visibleSettings.size());
-        int visibleRows = Math.max(1, trackH / ROW_HEIGHT);
-        int thumbH = Math.max(24, trackH * Math.min(total, visibleRows) / total);
-        int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scrollOffset / maxScroll;
-        context.fill(trackX, thumbY, trackX + SCROLLBAR_WIDTH, thumbY + thumbH, RED);
-        context.fill(trackX + 2, thumbY + 3, trackX + SCROLLBAR_WIDTH - 2, thumbY + thumbH - 3, 0xFFFF6972);
-        context.drawTextWithShadow(textRenderer, "REDLINE CLIENT", panelX + 16, panelY + panelH - 24, MUTED);
-        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
@@ -171,5 +217,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     @Override
-    public boolean shouldPause() { return false; }
+    public boolean shouldPause() {
+        return false;
+    }
 }
