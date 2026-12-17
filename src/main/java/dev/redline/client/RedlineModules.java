@@ -11,12 +11,25 @@ public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
     private static final float MAX_AIM_STEP = 24.0F;
     private static int lastMobAttackTick = -1000;
+    private static boolean respawnRequested;
 
     private RedlineModules() {}
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.world == null || client.player == null) return;
         PlayerEntity self = client.player;
+
+        if (!RedlineConfig.autoRespawn || self.isAlive()) {
+            respawnRequested = false;
+        } else if (!respawnRequested) {
+            try {
+                self.requestRespawn();
+                respawnRequested = true;
+            } catch (RuntimeException exception) {
+                RedlineConfig.autoRespawn = false;
+                RedlineConfig.save();
+            }
+        }
 
         if (RedlineConfig.autoSprint) {
             try {
