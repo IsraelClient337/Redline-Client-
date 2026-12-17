@@ -16,6 +16,7 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
+        RedlineCosmetics.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.redlineclient.open_menu",
