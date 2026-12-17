@@ -36,6 +36,8 @@ public final class RedlineClickGui extends Screen {
                         () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 result.add(new Module("Projectile Trails", "Visual projectile trail effect", () -> RedlineConfig.projectileTrails,
                         () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+                result.add(new Module("X-Ray", "Show ores through surrounding blocks", () -> RedlineConfig.xray,
+                        () -> RedlineConfig.xray = !RedlineConfig.xray));
             }
             case 2 -> {
                 result.add(new Module("FPS Counter", "Show current frames per second", () -> RedlineConfig.fps,
