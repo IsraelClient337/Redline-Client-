@@ -47,7 +47,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(new Setting("Projectile trail visuals", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
             }
             case 2 -> list.add(new Setting("Particle effects preference", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
-            case 3 -> list.add(new Setting("Static menu background", () -> true, () -> {}));
+            case 3 -> { }
             case 4 -> {
                 list.add(new Setting("REDLINE Optimization", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
