@@ -17,6 +17,8 @@ public final class RedlineClient implements ClientModInitializer {
     private KeyBinding openMenuKey;
     private KeyBinding killAuraKey;
     private KeyBinding playerEspKey;
+    private KeyBinding autoSprintKey;
+    private KeyBinding noFallKey;
 
     @Override
     public void onInitializeClient() {
@@ -30,6 +32,10 @@ public final class RedlineClient implements ClientModInitializer {
                 "key.redlineclient.toggle_killaura", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
         playerEspKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.redlineclient.toggle_player_esp", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        autoSprintKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.redlineclient.toggle_auto_sprint", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+        noFallKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.redlineclient.toggle_no_fall", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
@@ -55,6 +61,14 @@ public final class RedlineClient implements ClientModInitializer {
             }
             while (playerEspKey.wasPressed()) {
                 RedlineConfig.playerEsp = !RedlineConfig.playerEsp;
+                RedlineConfig.save();
+            }
+            while (autoSprintKey.wasPressed()) {
+                RedlineConfig.autoSprint = !RedlineConfig.autoSprint;
+                RedlineConfig.save();
+            }
+            while (noFallKey.wasPressed()) {
+                RedlineConfig.noFall = !RedlineConfig.noFall;
                 RedlineConfig.save();
             }
         });
