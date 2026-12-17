@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -46,7 +47,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(new Setting("Projectile trail visuals", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
             }
             case 2 -> list.add(new Setting("Particle effects preference", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
-            case 3 -> list.add(new Setting("Menu animations", () -> RedlineConfig.menuMotion, () -> RedlineConfig.menuMotion = !RedlineConfig.menuMotion));
+            case 3 -> list.add(new Setting("Static menu background", () -> true, () -> {}));
             case 4 -> {
                 list.add(new Setting("REDLINE Optimization", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
@@ -112,14 +113,10 @@ public final class RedlineClickGui extends Screen {
             }
         }
 
+        // The background is a fixed image; no moving particles or camera effects.
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND,
+                0, 0, 0.0F, 0.0F, width, height, 384, 216);
         context.fill(0, 0, width, height, 0x55000000);
-        if (RedlineConfig.menuMotion) {
-            for (int i = 0; i < 14; i++) {
-                int px = Math.floorMod(i * 97 + (int) (now / (45 + i % 4)), Math.max(1, width));
-                int py = Math.floorMod(i * 61 + (int) (now / (70 + i % 5)), Math.max(1, height));
-                context.fill(px, py, px + 2, py + 2, (i % 3 == 0) ? 0x88E02B36 : 0x667A5260);
-            }
-        }
         int w = Math.min(540, width - 20), h = Math.min(330, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = Math.min(130, w / 3);
@@ -129,7 +126,7 @@ public final class RedlineClickGui extends Screen {
         context.drawTextWithShadow(textRenderer, "REDLINE", x + 14, y + 14, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "VISUAL CLIENT  /  1.21.11", x + 105, y + 16, RED);
         context.drawTextWithShadow(textRenderer, CATEGORIES[selected], x + side + 16, y + 56, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "Visual settings are stored locally.", x + side + 16, y + h - 57, 0xFFAAAAAA);
+        context.drawTextWithShadow(textRenderer, "Static background. Settings are stored locally.", x + side + 16, y + h - 57, 0xFFAAAAAA);
         renderMonsterBottle(context, x + w - 48, y + 12, now);
         super.render(context, mouseX, mouseY, delta);
         renderAnimatedToggles(context, delta);
