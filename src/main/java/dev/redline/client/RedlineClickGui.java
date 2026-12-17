@@ -18,7 +18,7 @@ public final class RedlineClickGui extends Screen {
     private static final int RED = 0xFFE02B36;
     private static final int PANEL = 0xB0101015;
     private static final Identifier BACKGROUND = Identifier.of("redlineclient", "textures/gui/background.jpg");
-    private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance"};
+    private static final String[] CATEGORIES = {"HUD", "Render", "Effects", "Interface", "Performance", "Combat"};
     private static final long SIP_INTERVAL_MS = 30_000L;
     private static final long SIP_ANIMATION_MS = 5_000L;
     private int selected = 0;
@@ -52,6 +52,10 @@ public final class RedlineClickGui extends Screen {
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(new Setting("Low-effects preference", () -> RedlineConfig.lowEffects,
                         () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+            }
+            case 5 -> {
+                list.add(new Setting("KillAura", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(new Setting("Player ESP", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
             }
         }
         return list;
@@ -108,7 +112,6 @@ public final class RedlineClickGui extends Screen {
             }
         }
 
-        // Background drawing is omitted until the mapped texture pipeline is verified.
         context.fill(0, 0, width, height, 0x55000000);
         if (RedlineConfig.menuMotion) {
             for (int i = 0; i < 14; i++) {
@@ -155,7 +158,6 @@ public final class RedlineClickGui extends Screen {
         int lift = sipping ? (int) (Math.sin((now - (sipEndsAt - SIP_ANIMATION_MS)) / 1100.0 * Math.PI) * 9) : 0;
         int bx = x + (sipping ? 5 : 0);
         int by = y + 11 - lift;
-        // Small white energy-drink bottle icon; drawn with lightweight GUI primitives.
         context.fill(bx + 7, by, bx + 17, by + 5, 0xFFF4F4F4);
         context.fill(bx + 5, by + 5, bx + 19, by + 9, 0xFFE8E8E8);
         context.fill(bx + 3, by + 9, bx + 21, by + 34, 0xFFF7F7F7);
@@ -163,9 +165,7 @@ public final class RedlineClickGui extends Screen {
         context.fill(bx + 7, by + 16, bx + 17, by + 18, RED);
         context.drawTextWithShadow(textRenderer, "M", bx + 9, by + 19, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "MONSTER", x - 25, y + 48, 0xFFEEEEEE);
-        if (sipping) {
-            context.drawTextWithShadow(textRenderer, "SIP!", x + 1, y + 59, RED);
-        }
+        if (sipping) context.drawTextWithShadow(textRenderer, "SIP!", x + 1, y + 59, RED);
     }
 
     @Override
