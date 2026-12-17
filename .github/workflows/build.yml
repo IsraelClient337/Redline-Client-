@@ -1,7 +1,7 @@
 name: Build REDLINE Client
 on:
   push:
-    branches: [ main ]
+    branches: [ main, redline-clickgui-scroll-background ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
