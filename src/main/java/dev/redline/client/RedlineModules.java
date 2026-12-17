@@ -15,6 +15,15 @@ public final class RedlineModules {
         if (client.world == null || client.player == null) return;
 
         PlayerEntity self = client.player;
+
+        if (RedlineConfig.autoSprint) {
+            self.setSprinting(self.forwardSpeed > 0.0F && !self.isSneaking() && !self.horizontalCollision);
+        }
+
+        if (RedlineConfig.noFall && self.fallDistance > 2.5F) {
+            self.fallDistance = 0.0F;
+        }
+
         PlayerEntity target = null;
         double bestDistance = KILL_AURA_RANGE;
 
