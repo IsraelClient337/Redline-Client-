@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class RedlineClient implements ClientModInitializer {
@@ -49,6 +50,7 @@ public final class RedlineClient implements ClientModInitializer {
             }
             while (killAuraKey.wasPressed()) {
                 RedlineConfig.killAura = !RedlineConfig.killAura;
+                if (client.player != null) client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aKillAura: АКТИВНА" : "§cKillAura: ВЫКЛЮЧЕНА"), true);
                 RedlineConfig.save();
             }
             while (playerEspKey.wasPressed()) {
