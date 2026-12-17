@@ -38,7 +38,7 @@ public final class RedlineClient implements ClientModInitializer {
         RedlineConfig.save();
 
         safe("cosmetics registration", RedlineCosmetics::register);
-        safe("resource pack installer", () -> RedlineResourcePackInstaller.install(MinecraftClient.getInstance()));
+        if (RedlineConfig.resourcePackEnabled) safe("resource pack installer", () -> RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), true));
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
