@@ -18,15 +18,9 @@ jobs:
         with:
           gradle-version: '9.4.0'
       - name: Compile and package
-        run: gradle build copyRedlinePerformanceMods --no-daemon
-      - name: Package performance add-ons
-        run: |
-          cd build/redline-bundle
-          zip -r ../libs/REDLINE-Performance-Addons.zip performance-mods
+        run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: REDLINE-Client-JAR
-          path: |
-            build/libs/*.jar
-            build/libs/REDLINE-Performance-Addons.zip
+          path: build/libs/*.jar
           if-no-files-found: error
