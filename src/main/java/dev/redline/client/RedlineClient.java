@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -37,6 +38,7 @@ public final class RedlineClient implements ClientModInitializer {
         RedlineConfig.save();
 
         safe("cosmetics registration", RedlineCosmetics::register);
+        safe("resource pack installer", () -> RedlineResourcePackInstaller.install(MinecraftClient.getInstance()));
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -54,9 +56,6 @@ public final class RedlineClient implements ClientModInitializer {
             if (screen instanceof TitleScreen) {
                 safe("title menu button layout", () ->
                         RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight));
-                ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
-                        safe("title menu background", () ->
-                                RedlineMenuVisuals.render(context, scaledWidth, scaledHeight)));
             }
         });
 
