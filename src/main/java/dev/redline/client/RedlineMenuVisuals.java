@@ -2,7 +2,7 @@ package dev.redline.client;
 
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.util.Identifier;
 
 import java.util.List;
@@ -22,10 +22,10 @@ public final class RedlineMenuVisuals {
         context.fill(0, 0, width, height, 0x26000000);
     }
 
-    public static void positionButtons(List<ButtonWidget> buttons, int width, int height) {
+    public static void positionButtons(List<? extends ClickableWidget> buttons, int width, int height) {
         int gap = 4;
         int totalHeight = 0;
-        for (ButtonWidget button : buttons) totalHeight += button.getHeight() + gap;
+        for (ClickableWidget button : buttons) totalHeight += button.getHeight() + gap;
         int y = Math.max(8, height - totalHeight - 10);
         for (ButtonWidget button : buttons) {
             button.setPosition(12, y);
