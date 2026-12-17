@@ -69,6 +69,7 @@ public final class RedlineClickGui extends Screen {
             }
             case 2 -> list.add(s("AutoSprint", "Automatically sprint while moving forward", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
             case 3 -> list.add(s("NoFall", "Reset fall distance while falling", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
+            case 3 -> list.add(s("AutoRespawn", "Automatically respawn after death", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             case 4 -> {
                 list.add(s("REDLINE Optimization", "Apply performance-focused game settings", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
