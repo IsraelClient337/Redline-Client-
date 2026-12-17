@@ -29,13 +29,22 @@ public final class RedlineResourcePackInstaller {
 
     private RedlineResourcePackInstaller() {}
 
-    public static void install(MinecraftClient client) {
+    public static void setEnabled(MinecraftClient client, boolean enabled) {
+        if (!enabled) {
+            client.execute(() -> deactivate(client));
+            return;
+        }
         if (!STARTED.compareAndSet(false, true)) return;
 
         CompletableFuture.runAsync(() -> downloadIfMissing(client.getResourcePackDir()))
                 .thenRun(() -> client.execute(() -> activate(client)))
                 .exceptionally(error -> {
+                    STARTED.set(false);
                     LOGGER.warn("Could not install REDLINE Resource Pack. The client will continue without it.", error);
+                    client.execute(() -> {
+                        RedlineConfig.resourcePackEnabled = false;
+                        RedlineConfig.save();
+                    });
                     return null;
                 });
     }
@@ -117,5 +126,17 @@ public final class RedlineResourcePackInstaller {
         client.options.write();
         client.reloadResources();
         LOGGER.info("REDLINE Resource Pack enabled.");
+    }
+
+    private static void deactivate(MinecraftClient client) {
+        ResourcePackManager manager = client.getResourcePackManager();
+        List<String> enabled = new ArrayList<>(client.options.resourcePacks);
+        enabled.remove(PROFILE_ID);
+        client.options.resourcePacks.clear();
+        client.options.resourcePacks.addAll(enabled);
+        client.options.refreshResourcePacks(manager);
+        client.options.write();
+        client.reloadResources();
+        LOGGER.info("REDLINE Resource Pack disabled.");
     }
 }
