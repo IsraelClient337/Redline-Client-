@@ -9,6 +9,8 @@ import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
@@ -20,6 +22,9 @@ public final class RedlineClickGui extends Screen {
     private int selected = 0;
     private long nextSipAt;
     private long sipEndsAt;
+    private final Map<String, Float> toggleProgress = new HashMap<>();
+    private List<Setting> visibleSettings = List.of();
+    private int toggleX, toggleY;
 
     public RedlineClickGui() { super(Text.literal("REDLINE Client")); }
 
@@ -66,9 +71,13 @@ public final class RedlineClickGui extends Screen {
             }).dimensions(x + 10, y + 54 + i * 32, side - 16, 25).build());
         }
         int cx = x + side + 16, cw = w - side - 28, cy = y + 78;
-        for (Setting s : settings()) {
+        visibleSettings = settings();
+        toggleX = cx + cw - 38;
+        toggleY = cy;
+        for (Setting s : visibleSettings) {
             addDrawableChild(ButtonWidget.builder(label(s), b -> {
                 s.toggle();
+                toggleProgress.put(s.name(), s.state().getAsBoolean() ? 0.0F : 1.0F);
                 RedlineConfig.save();
                 b.setMessage(label(s));
             }).dimensions(cx, cy, cw, 26).build());
@@ -115,6 +124,25 @@ public final class RedlineClickGui extends Screen {
         context.drawTextWithShadow(textRenderer, "Visual settings are stored locally.", x + side + 16, y + h - 57, 0xFFAAAAAA);
         renderMonsterBottle(context, x + w - 48, y + 12, now);
         super.render(context, mouseX, mouseY, delta);
+        renderAnimatedToggles(context, delta);
+    }
+
+    private void renderAnimatedToggles(DrawContext context, float delta) {
+        int rowY = toggleY;
+        for (Setting setting : visibleSettings) {
+            float target = setting.state().getAsBoolean() ? 1.0F : 0.0F;
+            float current = toggleProgress.getOrDefault(setting.name(), target);
+            float step = Math.min(1.0F, Math.max(0.0F, delta) * 4.5F);
+            current += (target - current) * step;
+            if (Math.abs(target - current) < 0.015F) current = target;
+            toggleProgress.put(setting.name(), current);
+            int sy = rowY + 6;
+            int track = current > 0.5F ? 0xFF8F1F2A : 0xFF45454D;
+            context.fill(toggleX, sy, toggleX + 30, sy + 14, track);
+            int thumbX = toggleX + 2 + Math.round(current * 14.0F);
+            context.fill(thumbX, sy + 2, thumbX + 10, sy + 12, 0xFFF4F4F4);
+            rowY += 33;
+        }
     }
 
     private void renderMonsterBottle(DrawContext context, int x, int y, long now) {
