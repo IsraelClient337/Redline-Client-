@@ -34,6 +34,7 @@ public final class RedlineConfig {
     public static boolean playerEsp = false;
     public static boolean autoSprint = false;
     public static boolean noFall = false;
+    public static boolean autoRespawn = false;
     public static boolean resourcePackEnabled = true;
     public static boolean hitSounds = true;
     public static float hitSoundVolume = 0.75F;
@@ -70,6 +71,7 @@ public final class RedlineConfig {
             playerEsp = readBoolean(json, "playerEsp", false);
             autoSprint = readBoolean(json, "autoSprint", false);
             noFall = readBoolean(json, "noFall", false);
+            autoRespawn = readBoolean(json, "autoRespawn", false);
             resourcePackEnabled = readBoolean(json, "resourcePackEnabled", true);
             hitSounds = readBoolean(json, "hitSounds", true);
             if (json.has("hitSoundVolume") && json.get("hitSoundVolume").isJsonPrimitive())
@@ -115,6 +117,7 @@ public final class RedlineConfig {
         json.addProperty("playerEsp", playerEsp);
         json.addProperty("autoSprint", autoSprint);
         json.addProperty("noFall", noFall);
+        json.addProperty("autoRespawn", autoRespawn);
         json.addProperty("resourcePackEnabled", resourcePackEnabled);
         json.addProperty("hitSounds", hitSounds);
         json.addProperty("hitSoundVolume", hitSoundVolume);
