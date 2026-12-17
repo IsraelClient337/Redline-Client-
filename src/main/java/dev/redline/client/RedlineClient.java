@@ -6,10 +6,8 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class RedlineClient implements ClientModInitializer {
@@ -26,7 +24,12 @@ public final class RedlineClient implements ClientModInitializer {
                 KeyBinding.Category.MISC
         ));
 
-        // ClickGUI opens through the configurable keybind.
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                ScreenEvents.beforeRender(screen).register((s, context, mouseX, mouseY, tickDelta) ->
+                        RedlineMenuVisuals.render(context, scaledWidth, scaledHeight));
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             RedlineOptimization.applyOnStartup(client);
