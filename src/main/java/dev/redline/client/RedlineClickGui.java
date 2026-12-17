@@ -54,6 +54,11 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("REDLINE Resource Pack", "Download and enable the custom REDLINE textures", () -> RedlineConfig.resourcePackEnabled, () -> {
+                    boolean next = !RedlineConfig.resourcePackEnabled;
+                    RedlineConfig.resourcePackEnabled = next;
+                    RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
+                }));
             }
             case 2 -> list.add(s("AutoSprint", "Automatically sprint while moving forward", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
             case 3 -> list.add(s("NoFall", "Reset fall distance while falling", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
