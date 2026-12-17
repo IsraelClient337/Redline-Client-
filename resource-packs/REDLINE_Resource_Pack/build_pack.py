@@ -1,60 +1,61 @@
 from PIL import Image, ImageDraw
 from pathlib import Path
-import random, zipfile, json
+import random, zipfile, json, urllib.request, io, math
 
 ROOT = Path("resource-packs/REDLINE_Resource_Pack")
 OUT = Path("dist/REDLINE_Resource_Pack.zip")
-random.seed(51)
+WALLPAPER_URL = "https://images.wallpaperscraft.com/image/single/girl_neko_moon_1042162_3840x2400.jpg"
 
-def panorama(face):
-    w = h = 512
-    im = Image.new("RGB", (w, h))
-    px = im.load()
-    for y in range(h):
-        t = y / h
-        c = (int(7 + 10*t), int(4 + 3*t), int(18 + 14*t))
-        for x in range(w):
-            n = random.randrange(4)
-            px[x, y] = tuple(min(255, v+n) for v in c)
-    d = ImageDraw.Draw(im, "RGBA")
-    for _ in range(180):
-        x, y = random.randrange(w), random.randrange(340)
-        d.ellipse((x, y, x+2, y+2), fill=(255, 190, 190, random.randrange(90, 230)))
-    mx, my = (350, 155) if face in (0, 1, 5) else (170, 145)
-    r = 82
-    d.ellipse((mx-r-12, my-r-12, mx+r+12, my+r+12), fill=(180, 12, 36, 45))
-    d.ellipse((mx-r, my-r, mx+r, my+r), fill=(173, 22, 43, 255))
-    d.ellipse((mx-r+10, my-r+8, mx+r-10, my+r-8), fill=(213, 49, 58, 255))
-    for _ in range(18):
-        x = random.randint(mx-r+12, mx+r-12)
-        y = random.randint(my-r+12, my+r-12)
-        if (x-mx)**2 + (y-my)**2 < (r-12)**2:
-            q = random.randint(3, 10)
-            d.ellipse((x-q, y-q, x+q, y+q), fill=(115, 15, 35, 65))
-    d.polygon([(0,380),(80,345),(160,390),(255,340),(360,390),(512,350),(512,512),(0,512)], fill=(9,6,18,255))
-    cx = 90 if face in (0, 1, 2) else 420
-    d.rectangle((cx-5,355,cx+5,512), fill=(3,3,10,255))
-    for yy, ww in [(330,90),(365,72),(400,54)]:
-        d.polygon([(cx-ww//2,yy+15),(cx+ww//2,yy+15),(cx+ww//2-10,yy+24),(cx-ww//2+10,yy+24)], fill=(3,3,10,255))
-        d.rectangle((cx-ww//3,yy+22,cx+ww//3,yy+47), fill=(3,3,10,255))
-    d.line((cx-48,345,cx,318,cx+48,345), fill=(3,3,10,255), width=6)
-    if face in (0, 1, 5):
-        gx, gy = 350, 365
-        d.ellipse((gx-30,gy-95,gx+30,gy-35), fill=(5,4,13,255))
-        d.polygon([(gx-30,gy-80),(gx-55,gy-25),(gx-43,gy+25),(gx-18,gy-28)], fill=(5,4,13,255))
-        d.polygon([(gx+27,gy-82),(gx+54,gy-15),(gx+42,gy+36),(gx+18,gy-25)], fill=(5,4,13,255))
-        d.polygon([(gx-25,gy-38),(gx+25,gy-38),(gx+47,gy+100),(gx-52,gy+100)], fill=(5,4,13,255))
-        d.polygon([(gx-22,gy+95),(gx-10,gy+95),(gx-20,gy+145),(gx-37,gy+145)], fill=(5,4,13,255))
-        d.polygon([(gx+10,gy+95),(gx+24,gy+95),(gx+39,gy+145),(gx+20,gy+145)], fill=(5,4,13,255))
-    return im
+def load_wallpaper():
+    request = urllib.request.Request(WALLPAPER_URL, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=45) as response:
+        image = Image.open(io.BytesIO(response.read())).convert("RGB")
+    # Crop to a 2:1 equirectangular canvas without stretching the artwork.
+    w, h = image.size
+    target_h = int(w / 2)
+    if h > target_h:
+        top = max(0, (h - target_h) // 2)
+        image = image.crop((0, top, w, top + target_h))
+    else:
+        target_w = h * 2
+        left = max(0, (w - target_w) // 2)
+        image = image.crop((left, 0, left + target_w, h))
+    return image.resize((2048, 1024), Image.Resampling.LANCZOS)
+
+def cube_face(source, face, size=512):
+    sw, sh = source.size
+    out = Image.new("RGB", (size, size))
+    src = source.load()
+    dst = out.load()
+    # Minecraft title panorama cube faces; each face samples the selected wallpaper.
+    for y in range(size):
+        v = (2.0 * (y + 0.5) / size) - 1.0
+        for x in range(size):
+            u = (2.0 * (x + 0.5) / size) - 1.0
+            if face == 0: dx, dy, dz = (1, -v, -u)
+            elif face == 1: dx, dy, dz = (-1, -v, u)
+            elif face == 2: dx, dy, dz = (u, 1, v)
+            elif face == 3: dx, dy, dz = (u, -1, -v)
+            elif face == 4: dx, dy, dz = (u, -v, 1)
+            else: dx, dy, dz = (-u, -v, -1)
+            length = math.sqrt(dx*dx + dy*dy + dz*dz)
+            dx, dy, dz = dx/length, dy/length, dz/length
+            lon = math.atan2(dx, dz)
+            lat = math.asin(max(-1.0, min(1.0, dy)))
+            sx = int(((lon / (2*math.pi)) + 0.5) * (sw-1)) % sw
+            sy = int((0.5 - lat / math.pi) * (sh-1))
+            dst[x, y] = src[sx, max(0, min(sh-1, sy))]
+    return out
 
 def main():
     title = ROOT / "assets/minecraft/textures/gui/title/background"
     environment = ROOT / "assets/minecraft/textures/environment"
     title.mkdir(parents=True, exist_ok=True)
     environment.mkdir(parents=True, exist_ok=True)
+
+    wallpaper = load_wallpaper()
     for i in range(6):
-        panorama(i).save(title / f"panorama_{i}.png")
+        cube_face(wallpaper, i).save(title / f"panorama_{i}.png")
 
     moon = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
     md = ImageDraw.Draw(moon)
