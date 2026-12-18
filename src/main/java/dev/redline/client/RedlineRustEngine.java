@@ -24,12 +24,6 @@ public final class RedlineRustEngine {
         attempted = true;
 
         int javaFeature = getJavaFeatureVersion();
-        if (javaFeature < 21) {
-            unavailableReason = "Для SKYLINE Rust Engine требуется Java 21 или новее (обнаружена Java " + javaFeature + ").";
-            LOGGER.info("Rust Engine unavailable: {}", unavailableReason);
-            return false;
-        }
-
         String os = System.getProperty("os.name", "").toLowerCase();
         String arch = System.getProperty("os.arch", "").toLowerCase();
         boolean android = isAndroidRuntime();
@@ -57,7 +51,7 @@ public final class RedlineRustEngine {
             nativeCompute(0x5245444C494E45L, 64);
             loaded = true;
             unavailableReason = "";
-            LOGGER.info("Rust Engine loaded successfully for Android ARM64 on Java {}", javaFeature);
+            LOGGER.info("Rust Engine loaded successfully for Android ARM64 (Java {})", javaFeature > 0 ? javaFeature : "unknown");
             return true;
         } catch (IOException | LinkageError | SecurityException exception) {
             unavailableReason = "Не удалось загрузить Rust Engine: " + exception.getClass().getSimpleName()
