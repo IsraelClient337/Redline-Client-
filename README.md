@@ -25,4 +25,4 @@ anti-cheat bypass, or gameplay-advantage functions. The existing Minecraft sky i
 
 ## Build
 Use Java 21 and Gradle. Output JARs are written to build/libs/.
-GitHub Actions uploads the SKYLINE-Client-JAR artifact after a successful build.
+The output JAR is named `skyline-client-<version>.jar`.
