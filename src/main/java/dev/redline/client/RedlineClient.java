@@ -32,6 +32,10 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
+        if (RedlineConfig.rustEngineEnabled && !RedlineRustEngine.load()) {
+            RedlineConfig.rustEngineEnabled = false;
+            RedlineConfig.save();
+        }
 
         // Never restore automated combat from disk: stale settings can attack players on join.
         RedlineConfig.killAura = false;
