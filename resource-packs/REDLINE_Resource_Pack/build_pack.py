@@ -7,7 +7,7 @@ OUT = Path("dist/REDLINE_Resource_Pack.zip")
 WALLPAPER_URL = "https://www.pixiewall.com/content/wallpapers/medium/51/pixiewall-56jydo.jpg"
 
 def load_wallpaper():
-    request = urllib.request.Request(WALLPAPER_URL, headers={"User-Agent": "Mozilla/5.0"})
+    request = urllib.request.Request(WALLPAPER_URL, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.pixiewall.com/", "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"})
     with urllib.request.urlopen(request, timeout=45) as response:
         image = Image.open(io.BytesIO(response.read())).convert("RGB")
     # Selected red dragon-girl wallpaper from PixieWall (artist: mizuiro shodo).
