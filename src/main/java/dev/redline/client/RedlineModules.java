@@ -95,7 +95,7 @@ public final class RedlineModules {
         }
 
         // KillAura can target both mobs and other players.
-        if (RedlineConfig.killAura || RedlineConfig.killAuraPlayers || RedlineConfig.killAuraMobs) {
+        if (RedlineConfig.killAura && (RedlineConfig.killAuraPlayers || RedlineConfig.killAuraMobs)) {
             try {
                 LivingEntity target = findLivingTarget(client, self);
                 if (target != null) {
