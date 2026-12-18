@@ -4,16 +4,15 @@ import random, zipfile, json, urllib.request, io, math
 
 ROOT = Path("resource-packs/REDLINE_Resource_Pack")
 OUT = Path("dist/REDLINE_Resource_Pack.zip")
-WALLPAPER_URL = "https://wallpapercave.com/wp/wp11727805.jpg"
+WALLPAPER_URL = "https://www.pixiewall.com/content/wallpapers/medium/51/pixiewall-56jydo.jpg"
 
 def load_wallpaper():
     request = urllib.request.Request(WALLPAPER_URL, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=45) as response:
         image = Image.open(io.BytesIO(response.read())).convert("RGB")
-    # Put Yae Miko on the right and retain the shrine artwork across the full panorama.
-    # The source artwork is square, so it is fitted to the panorama canvas rather than cropped.
-    image = ImageOps.mirror(image)
-    return image.resize((2048, 1024), Image.Resampling.LANCZOS)
+    # Selected red dragon-girl wallpaper from PixieWall (artist: mizuiro shodo).
+    # Fit without stretching so the character and wings keep their proportions.
+    return ImageOps.fit(image, (2048, 1024), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
 
 def cube_face(source, face, size=512):
     sw, sh = source.size
@@ -63,12 +62,12 @@ def main():
             md.rectangle((x+7,y+7,x+57,y+57), fill=(10,7,18,255))
     moon.save(environment / "moon_phases.png")
 
-    metadata = {"pack": {"pack_format": 75, "description": "REDLINE • Crimson Moon • pack-v2"}}
+    metadata = {"pack": {"pack_format": 75, "description": "REDLINE • Crimson Dragon • pack-v3"}}
     (ROOT / "pack.mcmeta").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (ROOT / "INSTALL.txt").write_text(
         "REDLINE RESOURCE PACK — Minecraft Java 1.21.11\n"
         "This pack is downloaded and enabled automatically by REDLINE Client.\n"
-        "Pack version: v2.\n",
+        "Pack version: v3.\nWallpaper: Anime Girl With Red Dragon Wings 4k — mizuiro shodo (PixieWall).\nSource: https://www.pixiewall.com/wallpaper/anime-girl-with-red-dragon-wings-4k-22552\n\n",
         encoding="utf-8"
     )
 

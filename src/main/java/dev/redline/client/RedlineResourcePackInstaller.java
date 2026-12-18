@@ -77,7 +77,8 @@ public final class RedlineResourcePackInstaller {
         try {
             Files.createDirectories(resourcePackDirectory);
             Path target = resourcePackDirectory.resolve(FILE_NAME);
-            if (isValidPack(target)) return;
+            // Always refresh the bundled file: an older valid ZIP may still be installed.
+            // The replacement is staged and validated before the existing pack is overwritten.
 
             Path temporary = resourcePackDirectory.resolve(FILE_NAME + ".tmp");
             try (InputStream input = RedlineResourcePackInstaller.class.getResourceAsStream(RESOURCE_PATH)) {
