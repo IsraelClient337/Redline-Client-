@@ -12,8 +12,8 @@ import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
     // REDLINE custom-drawn controls use Minecraft 1.21.11 Click input events.
-    private static final int RED = 0xFFE52B42;
-    private static final int RED_SOFT = 0xFF8F2032;
+    private static final int RED = 0xFF39A9FF;
+    private static final int RED_SOFT = 0xFF15558A;
     private static final int BG = 0xF00A0B11;
     private static final int PANEL = 0xF0161822;
     private static final int CARD = 0xFF1D202B;
@@ -42,7 +42,7 @@ public final class RedlineClickGui extends Screen {
     private List<Setting> current = List.of();
 
     public RedlineClickGui() {
-        super(Text.literal("REDLINE"));
+        super(Text.literal("SKYLINE"));
     }
 
     private List<Setting> settings() {
@@ -77,7 +77,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             }
             case 4 -> {
-                list.add(s("Оптимизация REDLINE", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
+                list.add(s("Оптимизация SKYLINE", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
                 list.add(s("Rust Engine (Android)", "Подключает нативный движок ARM64; не гарантирует прирост FPS", () -> RedlineConfig.rustEngineEnabled, () -> {
@@ -161,7 +161,7 @@ public final class RedlineClickGui extends Screen {
             ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 112, panelY + 19, RED);
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
         }
-        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF29202A);
+        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF142A3B);
         ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
         ctx.drawTextWithShadow(textRenderer, compactLayout ? "МЕНЮ" : "ФУНКЦИИ", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
 
@@ -171,7 +171,7 @@ public final class RedlineClickGui extends Screen {
             boolean active = i == selected;
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF30202B);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF102D45);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, RED);
             } else if (hover) {
                 ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
@@ -186,7 +186,7 @@ public final class RedlineClickGui extends Screen {
             int categoryThumbY = categoryListTop + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
             ctx.fill(categoryTrackX, categoryListTop, categoryTrackX + 10, categoryListBottom, 0xFF303340);
             ctx.fill(categoryTrackX - 1, categoryThumbY, categoryTrackX + 11, categoryThumbY + categoryThumbH, RED);
-            ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFFFF8995);
+            ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFF9AD8FF);
         }
 
         ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
@@ -265,14 +265,14 @@ public final class RedlineClickGui extends Screen {
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
-                ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF542532 : CARD);
+                ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF164A70 : CARD);
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 10, chosen ? TEXT : MUTED);
                 if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, RED);
             }
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF303340);
-        ctx.drawTextWithShadow(textRenderer, "REDLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, "SKYLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
     }
 
