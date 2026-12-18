@@ -23,7 +23,7 @@ public final class RedlineRustEngine {
         if (attempted) return false;
         attempted = true;
 
-        int javaFeature = Runtime.version().feature();
+        int javaFeature = getJavaFeatureVersion();
         if (javaFeature < 21) {
             unavailableReason = "Для SKYLINE Rust Engine требуется Java 21 или новее (обнаружена Java " + javaFeature + ").";
             LOGGER.info("Rust Engine unavailable: {}", unavailableReason);
@@ -64,6 +64,17 @@ public final class RedlineRustEngine {
                     + (exception.getMessage() == null ? "" : " — " + exception.getMessage());
             LOGGER.warn("Rust Engine unavailable: {}", unavailableReason, exception);
             return false;
+        }
+    }
+
+    private static int getJavaFeatureVersion() {
+        String version = System.getProperty("java.specification.version", "0");
+        try {
+            if (version.startsWith("1.")) return Integer.parseInt(version.substring(2));
+            int separator = version.indexOf('.');
+            return Integer.parseInt(separator >= 0 ? version.substring(0, separator) : version);
+        } catch (NumberFormatException ignored) {
+            return 0;
         }
     }
 
