@@ -94,10 +94,10 @@ public final class RedlineModules {
             }
         }
 
-        // KillAura targets MobEntity only; player entities are never attacked.
+        // KillAura can target both mobs and other players.
         if (RedlineConfig.killAura) {
             try {
-                MobEntity target = findMobTarget(client, self);
+                LivingEntity target = findLivingTarget(client, self);
                 if (target != null) {
                     aimAt(self, target);
                     if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
@@ -141,11 +141,17 @@ public final class RedlineModules {
         ORIGINAL_GLOW.clear();
     }
 
-    private static MobEntity findMobTarget(MinecraftClient client, PlayerEntity self) {
-        MobEntity target = null;
+    private static LivingEntity findLivingTarget(MinecraftClient client, PlayerEntity self) {
+        LivingEntity target = null;
         double bestDistance = AIM_RANGE;
-        for (MobEntity candidate : client.world.getEntitiesByClass(MobEntity.class,
-                self.getBoundingBox().expand(AIM_RANGE), mob -> mob.isAlive() && !mob.isRemoved())) {
+        for (LivingEntity candidate : client.world.getEntitiesByClass(LivingEntity.class,
+                self.getBoundingBox().expand(AIM_RANGE), entity -> {
+                    if (entity == self || !entity.isAlive() || entity.isRemoved()) return false;
+                    if (entity instanceof PlayerEntity player) {
+                        return !player.isSpectator() && !player.isCreative();
+                    }
+                    return entity instanceof MobEntity;
+                })) {
             double distance = self.distanceTo(candidate);
             if (distance < bestDistance) {
                 bestDistance = distance;
