@@ -1,25 +1,18 @@
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 from pathlib import Path
 import random, zipfile, json, urllib.request, io, math
 
 ROOT = Path("resource-packs/REDLINE_Resource_Pack")
 OUT = Path("dist/REDLINE_Resource_Pack.zip")
-WALLPAPER_URL = "https://images.wallpaperscraft.com/image/single/girl_neko_moon_1042162_3840x2400.jpg"
+WALLPAPER_URL = "https://wallpapercave.com/wp/wp11727805.jpg"
 
 def load_wallpaper():
     request = urllib.request.Request(WALLPAPER_URL, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=45) as response:
         image = Image.open(io.BytesIO(response.read())).convert("RGB")
-    # Crop to a 2:1 equirectangular canvas without stretching the artwork.
-    w, h = image.size
-    target_h = int(w / 2)
-    if h > target_h:
-        top = max(0, (h - target_h) // 2)
-        image = image.crop((0, top, w, top + target_h))
-    else:
-        target_w = h * 2
-        left = max(0, (w - target_w) // 2)
-        image = image.crop((left, 0, left + target_w, h))
+    # Put Yae Miko on the right and retain the shrine artwork across the full panorama.
+    # The source artwork is square, so it is fitted to the panorama canvas rather than cropped.
+    image = ImageOps.mirror(image)
     return image.resize((2048, 1024), Image.Resampling.LANCZOS)
 
 def cube_face(source, face, size=512):
