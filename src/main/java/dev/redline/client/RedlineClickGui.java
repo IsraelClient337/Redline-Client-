@@ -346,6 +346,16 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
+                if (setting.name().equals("Выбор звука")) {
+                    soundPickerOpen = true;
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+                if (setting.name().equals("Прослушать")) {
+                    RedlineHitSounds.playPreview();
+                    RedlineUiSound.play(false);
+                    return true;
+                }
                 if (setting.name().equals("Громкость звука")) {
                     int vx = contentX + contentW - 115;
                     RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
@@ -354,7 +364,6 @@ public final class RedlineClickGui extends Screen {
                 }
                 RedlineConfig.save();
                 if (selected == 7) init();
-                if (setting.name().equals("Прослушать")) RedlineHitSounds.playPreview();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
                 if (setting.name().equals("Киллаура") && client != null && client.player != null) {
                     client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aКиллаура: ВКЛ" : "§cКиллаура: ВЫКЛ"), true);
