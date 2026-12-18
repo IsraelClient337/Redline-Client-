@@ -8,8 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,8 +20,7 @@ import java.util.zip.ZipFile;
 
 public final class RedlineResourcePackInstaller {
     private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE");
-    private static final String DOWNLOAD_URL =
-            "https://github.com/silonazar05-arch/Redline-Client-/releases/download/redline-resource-pack/REDLINE_Resource_Pack.zip";
+    private static final String RESOURCE_PATH = "/assets/redline/REDLINE_Resource_Pack.zip";
     private static final String FILE_NAME = "REDLINE_Resource_Pack.zip";
     private static final String PROFILE_ID = "file/" + FILE_NAME;
     private static final long MAX_PACK_SIZE = 40L * 1024L * 1024L;
@@ -48,11 +45,11 @@ public final class RedlineResourcePackInstaller {
         registerSafeActivationTick();
         if (!STARTED.compareAndSet(false, true)) return;
 
-        CompletableFuture.runAsync(() -> downloadIfMissing(client.getResourcePackDir()))
+        CompletableFuture.runAsync(() -> installBundledPack(client.getResourcePackDir()))
                 .whenComplete((ignored, error) -> client.execute(() -> {
                     if (error != null) {
                         STARTED.set(false);
-                        LOGGER.error("Could not install REDLINE Resource Pack.", error);
+                        LOGGER.error("Could not install bundled REDLINE Resource Pack.", error);
                         return;
                     }
                     activationPending = true;
@@ -76,45 +73,30 @@ public final class RedlineResourcePackInstaller {
         if (activationPending) activate(client);
     }
 
-    private static void downloadIfMissing(Path resourcePackDirectory) {
+    private static void installBundledPack(Path resourcePackDirectory) {
         try {
             Files.createDirectories(resourcePackDirectory);
             Path target = resourcePackDirectory.resolve(FILE_NAME);
             if (isValidPack(target)) return;
-            Files.deleteIfExists(target);
 
-            Path temporary = resourcePackDirectory.resolve(FILE_NAME + ".download");
-            HttpURLConnection connection = (HttpURLConnection) URI.create(DOWNLOAD_URL).toURL().openConnection();
-            connection.setInstanceFollowRedirects(true);
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(30000);
-            connection.setRequestProperty("User-Agent", "REDLINE-Client/1.1");
-            connection.setRequestProperty("Accept", "application/octet-stream");
-            try {
-                int status = connection.getResponseCode();
-                if (status != HttpURLConnection.HTTP_OK)
-                    throw new IllegalStateException("Resource pack server returned HTTP " + status);
-                if (connection.getContentLengthLong() > MAX_PACK_SIZE)
-                    throw new IllegalStateException("Resource pack is too large.");
-                try (InputStream input = connection.getInputStream()) {
-                    Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
-                }
-            } finally {
-                connection.disconnect();
+            Path temporary = resourcePackDirectory.resolve(FILE_NAME + ".tmp");
+            try (InputStream input = RedlineResourcePackInstaller.class.getResourceAsStream(RESOURCE_PATH)) {
+                if (input == null) throw new IllegalStateException("Bundled resource pack is missing from the REDLINE JAR.");
+                Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
             }
 
             if (Files.size(temporary) > MAX_PACK_SIZE || !isValidPack(temporary)) {
                 Files.deleteIfExists(temporary);
-                throw new IllegalStateException("Downloaded file is not a valid REDLINE resource pack.");
+                throw new IllegalStateException("Bundled REDLINE resource pack is invalid.");
             }
             try {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ignored) {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            LOGGER.info("REDLINE Resource Pack downloaded to {}", target);
+            LOGGER.info("Bundled REDLINE Resource Pack installed to {}", target);
         } catch (Exception exception) {
-            throw new RuntimeException("Resource pack download failed", exception);
+            throw new RuntimeException("Bundled resource pack installation failed", exception);
         }
     }
 
@@ -158,7 +140,7 @@ public final class RedlineResourcePackInstaller {
             } else {
                 RedlineConfig.resourcePackEnabled = true;
                 RedlineConfig.save();
-                LOGGER.info("REDLINE background and resource pack enabled.");
+                LOGGER.info("Bundled REDLINE background and resource pack enabled.");
             }
             STARTED.set(false);
         }));
