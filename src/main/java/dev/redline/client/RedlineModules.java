@@ -68,7 +68,7 @@ public final class RedlineModules {
             for (ProjectileEntity projectile : client.world.getEntitiesByClass(
                     ProjectileEntity.class, self.getBoundingBox().expand(64.0),
                     entity -> !entity.isRemoved())) {
-                client.world.addParticle(ParticleTypes.CRIT,
+                client.world.addParticle(ParticleTypes.CRIT, false, true,
                         projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
             }
         }
@@ -79,7 +79,7 @@ public final class RedlineModules {
             double horizontalSpeed = Math.sqrt(self.getVelocity().x * self.getVelocity().x
                     + self.getVelocity().z * self.getVelocity().z);
             if (horizontalSpeed > 0.08 && self.isOnGround()) {
-                client.world.addParticle(ParticleTypes.END_ROD,
+                client.world.addParticle(ParticleTypes.END_ROD, false, true,
                         self.getX(), self.getY() + 0.12, self.getZ(), 0.0, 0.015, 0.0);
             }
         }
