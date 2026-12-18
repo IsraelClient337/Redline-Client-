@@ -22,7 +22,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF969AA8;
     private static final int GREEN = 0xFF42D69A;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Звуки"
+            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Звуки", "Interface"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -88,6 +88,16 @@ public final class RedlineClickGui extends Screen {
                 }));
                 list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> {}));
             }
+            case 7 -> {
+                list.add(s("GUI Width: " + RedlineConfig.guiWidthPercent + "%", "Tap to increase window width by 5%", () -> true,
+                        () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
+                list.add(s("GUI Height: " + RedlineConfig.guiHeightPercent + "%", "Tap to increase window height by 5%", () -> true,
+                        () -> RedlineConfig.guiHeightPercent = RedlineConfig.guiHeightPercent >= 95 ? 25 : RedlineConfig.guiHeightPercent + 5));
+                list.add(s("Reset GUI Size", "Restore the default quarter-screen window", () -> false, () -> {
+                    RedlineConfig.guiWidthPercent = 50;
+                    RedlineConfig.guiHeightPercent = 50;
+                }));
+            }
         }
         return list;
     }
@@ -98,8 +108,8 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(690, Math.max(280, width - 28));
-        panelH = Math.min(440, Math.max(240, height - 24));
+        panelW = Math.min(width - 16, Math.max(180, width * RedlineConfig.guiWidthPercent / 100));
+        panelH = Math.min(height - 16, Math.max(180, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
         sideW = Math.min(154, Math.max(104, panelW / 4));
@@ -278,6 +288,7 @@ public final class RedlineClickGui extends Screen {
                     setting.toggle().run();
                 }
                 RedlineConfig.save();
+                if (selected == 7) init();
                 if (setting.name().equals("Preview Hit Sound")) RedlineHitSounds.playPreview();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
                 if (setting.name().equals("KillAura") && client != null && client.player != null) {
