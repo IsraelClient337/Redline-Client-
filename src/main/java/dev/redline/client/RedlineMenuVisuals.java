@@ -10,7 +10,6 @@ public final class RedlineMenuVisuals {
     private static final int RED = 0xFFFF3157;
     private static final int RED_DARK = 0xFF8D1835;
     private static final int WHITE = 0xFFF8F1F5;
-    private static final int MUTED = 0xFFD7AAB8;
 
     private RedlineMenuVisuals() {}
 
