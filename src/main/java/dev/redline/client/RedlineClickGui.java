@@ -120,10 +120,10 @@ public final class RedlineClickGui extends Screen {
     protected void init() {
         compactLayout = width < 520 || height < 360;
         panelW = compactLayout
-                ? Math.max(1, Math.min(width - 24, width * 74 / 100))
+                ? Math.max(1, Math.min(width - 24, width * 49 / 100))
                 : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
         panelH = compactLayout
-                ? Math.max(1, Math.min(height - 24, height * 70 / 100))
+                ? Math.max(1, Math.min(height - 24, height * 49 / 100))
                 : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
