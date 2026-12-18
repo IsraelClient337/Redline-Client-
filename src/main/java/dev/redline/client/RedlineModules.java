@@ -65,7 +65,7 @@ public final class RedlineModules {
         if (noFallActive && client.getNetworkHandler() != null) {
             // Send the vanilla on-ground movement flag while falling; servers with
             // strict anti-cheat may reject this client-side protection.
-            client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true));
+            client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true, false));
             self.fallDistance = 0.0F;
             if (self.isOnGround()) noFallActive = false;
         }
