@@ -22,7 +22,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF969AA8;
     private static final int GREEN = 0xFF42D69A;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Performance", "Combat", "Звуки", "Interface"
+            "Интерфейс", "Визуалы", "Движение", "Игрок", "Оптимизация", "Бой", "Звуки", "Настройки"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -36,6 +36,7 @@ public final class RedlineClickGui extends Screen {
     private int listTop, listBottom, maxScroll;
     private int rowHeight = 56;
     private boolean compactLayout;
+    private boolean soundPickerOpen;
     private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
@@ -48,54 +49,53 @@ public final class RedlineClickGui extends Screen {
         List<Setting> list = new ArrayList<>();
         switch (selected) {
             case 0 -> {
-                list.add(s("FPS Counter", "Displays the current frame rate", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
-                list.add(s("Coordinates", "Shows your world position", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
-                list.add(s("Armor Status", "Displays equipped armor pieces", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
-                list.add(s("Ping HUD", "Show your server latency", () -> RedlineConfig.pingHud, () -> RedlineConfig.pingHud = !RedlineConfig.pingHud));
-                list.add(s("Direction HUD", "Show the direction you are facing", () -> RedlineConfig.directionHud, () -> RedlineConfig.directionHud = !RedlineConfig.directionHud));
-                list.add(s("Speed HUD", "Show horizontal movement speed", () -> RedlineConfig.speedHud, () -> RedlineConfig.speedHud = !RedlineConfig.speedHud));
-                list.add(s("Biome HUD", "Show the current biome identifier", () -> RedlineConfig.biomeHud, () -> RedlineConfig.biomeHud = !RedlineConfig.biomeHud));
-                list.add(s("World Time HUD", "Show the current world time tick", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
-                list.add(s("Compact HUD", "Use a tighter information layout", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+                list.add(s("Счётчик FPS", "Показывает текущую частоту кадров", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
+                list.add(s("Координаты", "Показывает ваши координаты в мире", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
+                list.add(s("Броня", "Показывает надетую броню", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("Пинг", "Показывает задержку до сервера", () -> RedlineConfig.pingHud, () -> RedlineConfig.pingHud = !RedlineConfig.pingHud));
+                list.add(s("Направление", "Показывает направление взгляда", () -> RedlineConfig.directionHud, () -> RedlineConfig.directionHud = !RedlineConfig.directionHud));
+                list.add(s("Скорость", "Показывает скорость передвижения", () -> RedlineConfig.speedHud, () -> RedlineConfig.speedHud = !RedlineConfig.speedHud));
+                list.add(s("Биом", "Показывает название текущего биома", () -> RedlineConfig.biomeHud, () -> RedlineConfig.biomeHud = !RedlineConfig.biomeHud));
+                list.add(s("Время мира", "Показывает игровое время", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
+                list.add(s("Компактный интерфейс", "Уменьшает размер элементов HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 1 -> {
-                list.add(s("Player ESP", "Highlights other players", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
-                list.add(s("China Hat", "Render the cosmetic hat", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
-                list.add(s("Projectile Trails", "Show projectile trail effects", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
-                list.add(s("Particles", "Enable visual particles", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
-                list.add(s("Hit Sounds", "Play the selected sound when nearby entities take damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
-                list.add(s("Pixel Size", "Tap to change visual pixel size: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
-                list.add(s("REDLINE Resource Pack", "Download and enable the custom REDLINE textures", () -> RedlineConfig.resourcePackEnabled, () -> {
+                list.add(s("Подсветка игроков", "Подсвечивает других игроков", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
+                list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+                list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
+                list.add(s("Текстуры REDLINE", "Загружает и включает текстуры клиента", () -> RedlineConfig.resourcePackEnabled, () -> {
                     boolean next = !RedlineConfig.resourcePackEnabled;
                     RedlineConfig.resourcePackEnabled = next;
                     RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
                 }));
             }
-            case 2 -> list.add(s("AutoSprint", "Automatically sprint while moving forward", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+            case 2 -> list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
             case 3 -> {
-                list.add(s("NoFall", "Reset fall distance while falling", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
-                list.add(s("AutoRespawn", "Automatically respawn after death", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
+                list.add(s("Без урона от падения", "Сбрасывает расстояние падения", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
+                list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             }
             case 4 -> {
-                list.add(s("REDLINE Optimization", "Apply performance-focused game settings", () -> RedlineConfig.redlineOptimization,
+                list.add(s("Оптимизация REDLINE", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
-                list.add(s("Low-effects Preference", "Prefer lighter visual effects", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
-            case 5 -> list.add(s("KillAura", "Aim-assist mode: rotates view, never attacks", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 5 -> list.add(s("Киллаура", "Наводит взгляд на ближайших мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
-                list.add(s("Hit Sounds", "Play a sound when a nearby entity takes damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
-                list.add(s("Hit Sound Style", "Tap to cycle through 10 original meme-style sounds", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 10));
-                list.add(s("Hit Sound Volume", "Tap the bar to set volume from 0% to 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
+                list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+                list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 10));
+                list.add(s("Громкость звука", "Настройте громкость от 0% до 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
                     RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
                 }));
-                list.add(s("Preview Hit Sound", "Play a sample without hitting an entity", () -> false, () -> {}));
+                list.add(s("Прослушать", "Воспроизвести пример выбранного звука", () -> false, () -> {}));
             }
             case 7 -> {
-                list.add(s("GUI Width: " + RedlineConfig.guiWidthPercent + "%", "Tap to increase window width by 5%", () -> true,
+                list.add(s("Ширина меню: " + RedlineConfig.guiWidthPercent + "%", "Нажмите, чтобы изменить ширину на 5%", () -> true,
                         () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
-                list.add(s("GUI Height: " + RedlineConfig.guiHeightPercent + "%", "Tap to increase window height by 5%", () -> true,
+                list.add(s("Высота меню: " + RedlineConfig.guiHeightPercent + "%", "Нажмите, чтобы изменить высоту на 5%", () -> true,
                         () -> RedlineConfig.guiHeightPercent = RedlineConfig.guiHeightPercent >= 95 ? 25 : RedlineConfig.guiHeightPercent + 5));
-                list.add(s("Reset GUI Size", "Restore the default quarter-screen window", () -> false, () -> {
+                list.add(s("Сбросить размер меню", "Вернуть стандартный размер окна", () -> false, () -> {
                     RedlineConfig.guiWidthPercent = 50;
                     RedlineConfig.guiHeightPercent = 50;
                 }));
@@ -146,12 +146,12 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
         ctx.drawTextWithShadow(textRenderer, "REDLINE", panelX + 31, panelY + 16, TEXT);
         if (!compactLayout) {
-            ctx.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 112, panelY + 19, RED);
-            ctx.drawTextWithShadow(textRenderer, "RIGHT SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+            ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 112, panelY + 19, RED);
+            ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
         }
         ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF29202A);
         ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
-        ctx.drawTextWithShadow(textRenderer, compactLayout ? "MENU" : "MODULES", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
+        ctx.drawTextWithShadow(textRenderer, compactLayout ? "МЕНЮ" : "ФУНКЦИИ", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
 
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
@@ -179,7 +179,7 @@ public final class RedlineClickGui extends Screen {
 
         ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
         if (!compactLayout) {
-            ctx.drawTextWithShadow(textRenderer, "Click a module to toggle it. Your settings are saved automatically.", contentX, panelY + 80, MUTED);
+            ctx.drawTextWithShadow(textRenderer, "Нажмите на функцию, чтобы включить или выключить её.", contentX, panelY + 80, MUTED);
         }
 
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
@@ -196,13 +196,14 @@ public final class RedlineClickGui extends Screen {
             if (!compactLayout) {
                 ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
             }
-            if (setting.name().equals("Hit Sound Style")) {
+            if (setting.name().equals("Выбор звука")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, RED);
+                ctx.drawTextWithShadow(textRenderer, "▼", contentX + contentW - 24, y + 23, RED);
             }
-            if (setting.name().equals("Pixel Size")) {
+            if (setting.name().equals("Размер пикселя")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, RED);
             }
-            if (setting.name().equals("Hit Sound Volume")) {
+            if (setting.name().equals("Громкость звука")) {
                 int vx = contentX + contentW - 115;
                 int vy = y + (compactLayout ? 25 : 42);
                 int vw = 92;
@@ -210,9 +211,9 @@ public final class RedlineClickGui extends Screen {
                 ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, RED);
                 ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
-            if (setting.name().equals("Preview Hit Sound")) {
+            if (setting.name().equals("Прослушать")) {
                 ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, RED_SOFT);
-                ctx.drawTextWithShadow(textRenderer, "PLAY", contentX + contentW - 60, y + 23, TEXT);
+                ctx.drawTextWithShadow(textRenderer, "▶", contentX + contentW - 60, y + 23, TEXT);
             }
             int sx = contentX + contentW - 61;
             int sy = y + (compactLayout ? 6 : 14);
@@ -221,7 +222,7 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(sx, sy, sx + sw, sy + sh, enabled ? RED_SOFT : 0xFF3B3F4C);
             int knobX = enabled ? sx + sw - 19 : sx + 3;
             ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, enabled ? RED : 0xFF9A9EAA);
-            ctx.drawTextWithShadow(textRenderer, enabled ? "ON" : "OFF", sx - 27, sy + 7, enabled ? GREEN : MUTED);
+            ctx.drawTextWithShadow(textRenderer, enabled ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, enabled ? GREEN : MUTED);
         }
 
         int trackX = panelX + panelW - 25;
@@ -233,9 +234,34 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, RED);
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFFFF8995);
 
+        if (soundPickerOpen) {
+            ctx.fill(0, 0, width, height, 0xD9000000);
+            int pw = Math.min(300, width - 20);
+            int ph = Math.min(270, height - 20);
+            int px = (width - pw) / 2;
+            int py = (height - ph) / 2;
+            ctx.fill(px, py, px + pw, py + ph, 0xFF171923);
+            ctx.fill(px, py, px + pw, py + 3, RED);
+            ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
+            ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
+            int cols = pw < 250 ? 1 : 2;
+            int cellW = (pw - 28) / cols;
+            int cellH = 34;
+            for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
+                int col = n % cols;
+                int row = n / cols;
+                int cx = px + 14 + col * cellW;
+                int cy = py + 40 + row * cellH;
+                boolean chosen = n == RedlineConfig.hitSoundStyle;
+                ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF542532 : CARD);
+                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 10, chosen ? TEXT : MUTED);
+                if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, RED);
+            }
+        }
+
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF303340);
         ctx.drawTextWithShadow(textRenderer, "REDLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
-        ctx.drawTextWithShadow(textRenderer, "SAVE", panelX + panelW - 76, panelY + panelH - 27, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
     }
 
     @Override
@@ -244,6 +270,31 @@ public final class RedlineClickGui extends Screen {
         double mouseY = click.y();
         int button = click.button();
         if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (soundPickerOpen) {
+            int pw = Math.min(300, width - 20);
+            int ph = Math.min(270, height - 20);
+            int px = (width - pw) / 2;
+            int py = (height - ph) / 2;
+            int cols = pw < 250 ? 1 : 2;
+            int cellW = (pw - 28) / cols;
+            int cellH = 34;
+            for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
+                int col = n % cols;
+                int row = n / cols;
+                int cx = px + 14 + col * cellW;
+                int cy = py + 40 + row * cellH;
+                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 29) {
+                    RedlineConfig.hitSoundStyle = n;
+                    RedlineConfig.save();
+                    soundPickerOpen = false;
+                    RedlineHitSounds.playPreview();
+                    RedlineUiSound.play(true);
+                    return true;
+                }
+            }
+            soundPickerOpen = false;
+            return true;
+        }
         if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 48) {
             draggingPanel = true;
             dragOffsetX = mouseX - panelX;
@@ -305,7 +356,7 @@ public final class RedlineClickGui extends Screen {
                 if (selected == 7) init();
                 if (setting.name().equals("Preview Hit Sound")) RedlineHitSounds.playPreview();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
-                if (setting.name().equals("KillAura") && client != null && client.player != null) {
+                if (setting.name().equals("Киллаура") && client != null && client.player != null) {
                     client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aAim Assist: ON" : "§cAim Assist: OFF"), true);
                 }
                 return true;
