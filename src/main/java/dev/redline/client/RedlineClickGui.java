@@ -82,7 +82,7 @@ public final class RedlineClickGui extends Screen {
             case 5 -> list.add(s("KillAura", "Aim-assist mode: rotates view, never attacks", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
                 list.add(s("Hit Sounds", "Play a sound when a nearby entity takes damage", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
-                list.add(s("Hit Sound Style", "Tap to cycle through 11 synthesized hit sounds", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 11));
+                list.add(s("Hit Sound Style", "Tap to cycle through 10 original meme-style sounds", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 10));
                 list.add(s("Hit Sound Volume", "Tap the bar to set volume from 0% to 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
                     RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
                 }));
