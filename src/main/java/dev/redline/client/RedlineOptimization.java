@@ -42,7 +42,7 @@ public final class RedlineOptimization {
         }
         client.options.getEntityShadows().setValue(RedlineConfig.savedEntityShadows);
         client.options.getEntityDistanceScaling().setValue(
-                Math.max(0.5, Math.min(1.0, RedlineConfig.savedEntityDistance)));
+                Math.max(0.5, Math.min(10.0, RedlineConfig.savedEntityDistance)));
         client.options.write();
     }
 }

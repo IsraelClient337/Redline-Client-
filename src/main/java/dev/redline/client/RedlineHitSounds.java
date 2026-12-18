@@ -3,8 +3,9 @@ package dev.redline.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -18,18 +19,18 @@ public final class RedlineHitSounds {
             "Металлическая труба", "Ошибка Windows", "Oof", "Сигнал Discord", "Тревога"
     };
 
-    private static final SoundEvent[] SOUNDS = {
-            SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-            SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-            SoundEvents.BLOCK_ANVIL_LAND,
-            SoundEvents.ENTITY_WARDEN_HEARTBEAT,
-            SoundEvents.ENTITY_VILLAGER_NO,
-            SoundEvents.BLOCK_ANVIL_LAND,
-            SoundEvents.ENTITY_VILLAGER_NO,
-            SoundEvents.ENTITY_PLAYER_HURT,
-            SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
-            SoundEvents.ENTITY_ENDER_DRAGON_GROWL
+    private static final String[] SOUND_IDS = {
+            "apple_pay", "uwu", "metal_hit", "vine_boom", "bruh",
+            "metal_pipe", "windows_error", "oof", "discord", "alarm"
     };
+
+    private static final SoundEvent[] SOUNDS = new SoundEvent[SOUND_IDS.length];
+
+    static {
+        for (int i = 0; i < SOUND_IDS.length; i++) {
+            SOUNDS[i] = SoundEvent.of(Identifier.of("redlineclient", "hit." + SOUND_IDS[i]));
+        }
+    }
 
     private RedlineHitSounds() {}
 
@@ -46,14 +47,14 @@ public final class RedlineHitSounds {
             float health = entity.getHealth();
             Float previous = LAST_HEALTH.put(entity.getId(), health);
             if (previous != null && health < previous - 0.01F) {
-                playRandom(client, false);
+                playSelected(client, false);
             }
         }
         if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
     }
 
     public static void playPreview() {
-        playRandom(MinecraftClient.getInstance(), true);
+        playSelected(MinecraftClient.getInstance(), true);
     }
 
     public static String getStyleName() {
@@ -68,7 +69,7 @@ public final class RedlineHitSounds {
         return STYLE_NAMES.length;
     }
 
-    private static void playRandom(MinecraftClient client, boolean force) {
+    private static void playSelected(MinecraftClient client, boolean force) {
         if (client == null || client.getSoundManager() == null) return;
         long now = System.nanoTime();
         if (!force && now - lastPlayedAt < 110_000_000L) return;
@@ -77,14 +78,6 @@ public final class RedlineHitSounds {
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
-        float pitch = switch (index) {
-            case 0 -> 1.35F;
-            case 1 -> 1.65F;
-            case 2, 5 -> 0.82F;
-            case 3, 9 -> 0.65F;
-            case 4, 6, 7 -> 0.9F;
-            default -> 1.2F;
-        };
-        client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], pitch, volume));
+        client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], 1.0F, volume));
     }
 }

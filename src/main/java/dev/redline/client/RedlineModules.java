@@ -1,50 +1,86 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
     private static final float MAX_AIM_STEP = 24.0F;
     private static int lastMobAttackTick = -1000;
+    private static int lastTrailTick = -1;
+    private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
+    private static final Map<UUID, Boolean> ORIGINAL_GLOW = new HashMap<>();
 
     private RedlineModules() {}
 
     public static void tick(MinecraftClient client) {
-        if (client == null || client.world == null || client.player == null) return;
+        if (client == null || client.player == null || client.world == null) {
+            restorePlayerGlow();
+            return;
+        }
         PlayerEntity self = client.player;
 
+        // Respawn only after the death screen is actually open; retry if the screen
+        // remains open and the server has not accepted the request yet.
         if (!RedlineConfig.autoRespawn || self.isAlive()) {
             respawnRequested = false;
-        } else if (!respawnRequested) {
-            try {
-                if (client.player instanceof ClientPlayerEntity clientPlayer) clientPlayer.requestRespawn();
-                respawnRequested = true;
-            } catch (RuntimeException exception) {
-                RedlineConfig.autoRespawn = false;
-                RedlineConfig.save();
-            }
+        } else if (client.currentScreen instanceof DeathScreen && !respawnRequested
+                && self instanceof ClientPlayerEntity clientPlayer) {
+            clientPlayer.requestRespawn();
+            respawnRequested = true;
         }
 
+        // Keep the existing sprint behavior unchanged.
         if (RedlineConfig.autoSprint) {
             try {
                 self.setSprinting(self.forwardSpeed > 0.0F && !self.isSneaking() && !self.horizontalCollision);
             } catch (RuntimeException exception) {
                 RedlineConfig.autoSprint = false;
+                RedlineConfig.save();
             }
         }
 
-        if (RedlineConfig.noFall) {
-            try {
-                if (self.fallDistance > 2.5F) self.fallDistance = 0.0F;
-            } catch (RuntimeException exception) {
-                RedlineConfig.noFall = false;
+        // Client-side fall protection: clear accumulated fall distance and mark the
+        // next movement update grounded once the configured threshold is reached.
+        if (RedlineConfig.noFall && !self.isOnGround() && self.fallDistance > 2.5F) {
+            self.fallDistance = 0.0F;
+            self.setOnGround(true);
+        }
+
+        updatePlayerEsp(client, self);
+
+        if (RedlineConfig.projectileTrails && !RedlineConfig.lowEffects && self.age % 2 == 0
+                && lastTrailTick != self.age) {
+            lastTrailTick = self.age;
+            for (ProjectileEntity projectile : client.world.getEntitiesByClass(
+                    ProjectileEntity.class, self.getBoundingBox().expand(64.0),
+                    entity -> !entity.isRemoved())) {
+                client.world.addParticle(ParticleTypes.CRIT,
+                        projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
+            }
+        }
+
+        if (RedlineConfig.particles && !RedlineConfig.lowEffects && self.age % 4 == 0
+                && lastPlayerParticleTick != self.age) {
+            lastPlayerParticleTick = self.age;
+            double horizontalSpeed = Math.sqrt(self.getVelocity().x * self.getVelocity().x
+                    + self.getVelocity().z * self.getVelocity().z);
+            if (horizontalSpeed > 0.08 && self.isOnGround()) {
+                client.world.addParticle(ParticleTypes.END_ROD,
+                        self.getX(), self.getY() + 0.12, self.getZ(), 0.0, 0.015, 0.0);
             }
         }
 
@@ -66,17 +102,33 @@ public final class RedlineModules {
                 RedlineConfig.save();
             }
         }
+    }
 
-        if (RedlineConfig.playerEsp) {
-            try {
-                for (PlayerEntity other : client.world.getPlayers()) {
-                    if (other != self) other.setGlowing(true);
-                }
-            } catch (RuntimeException exception) {
-                RedlineConfig.playerEsp = false;
-                RedlineConfig.save();
+    private static void updatePlayerEsp(MinecraftClient client, PlayerEntity self) {
+        if (!RedlineConfig.playerEsp) {
+            restorePlayerGlow();
+            return;
+        }
+        for (PlayerEntity other : client.world.getPlayers()) {
+            if (other == self) continue;
+            ORIGINAL_GLOW.putIfAbsent(other.getUuid(), other.isGlowing());
+            if (!other.isGlowing()) other.setGlowing(true);
+        }
+        // Restore state for players who left the loaded world.
+        ORIGINAL_GLOW.keySet().removeIf(uuid -> client.world.getPlayers().stream()
+                .noneMatch(player -> player.getUuid().equals(uuid)));
+    }
+
+    private static void restorePlayerGlow() {
+        if (ORIGINAL_GLOW.isEmpty()) return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world != null) {
+            for (PlayerEntity player : client.world.getPlayers()) {
+                Boolean wasGlowing = ORIGINAL_GLOW.get(player.getUuid());
+                if (wasGlowing != null) player.setGlowing(wasGlowing);
             }
         }
+        ORIGINAL_GLOW.clear();
     }
 
     private static MobEntity findMobTarget(MinecraftClient client, PlayerEntity self) {
