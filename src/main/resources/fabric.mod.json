@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "redlineclient",
   "version": "${version}",
-  "name": "REDLINE Client",
-  "description": "A lightweight visual and interface client for Minecraft Java.",
+  "name": "SKYLINE Client",
+  "description": "A blue-themed visual and interface client for Minecraft Java.",
   "environment": "client",
   "entrypoints": { "client": ["dev.redline.client.RedlineClient"] },
   "depends": {
