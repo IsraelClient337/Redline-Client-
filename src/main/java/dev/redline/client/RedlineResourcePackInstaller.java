@@ -131,7 +131,12 @@ public final class RedlineResourcePackInstaller {
     private static boolean isValidPack(Path path) {
         if (!Files.isRegularFile(path)) return false;
         try (ZipFile zip = new ZipFile(path.toFile())) {
-            return zip.getEntry("pack.mcmeta") != null && zip.getEntry("assets/minecraft/textures/environment/moon_phases.png") != null;
+            if (zip.getEntry("pack.mcmeta") == null
+                    || zip.getEntry("assets/minecraft/textures/environment/moon_phases.png") == null) return false;
+            for (int i = 0; i < 6; i++) {
+                if (zip.getEntry("assets/minecraft/textures/gui/title/background/panorama_" + i + ".png") == null) return false;
+            }
+            return true;
         } catch (Exception ignored) {
             return false;
         }
