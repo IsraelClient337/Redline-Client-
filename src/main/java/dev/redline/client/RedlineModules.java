@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class RedlineModules {
-    private static final double AIM_RANGE = 4.2D;
+    private static final double DEFAULT_AIM_RANGE = 4.2D;
     private static final float MAX_AIM_STEP = 24.0F;
     private static int lastMobAttackTick = -1000;
     private static int lastTrailTick = -1;
@@ -95,13 +95,13 @@ public final class RedlineModules {
         }
 
         // KillAura can target both mobs and other players.
-        if (RedlineConfig.killAura) {
+        if (RedlineConfig.killAura || RedlineConfig.killAuraPlayers || RedlineConfig.killAuraMobs) {
             try {
                 LivingEntity target = findLivingTarget(client, self);
                 if (target != null) {
                     aimAt(self, target);
                     if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
-                            && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
+                            && self.distanceTo(target) <= RedlineConfig.killAuraRange && self.canSee(target)) {
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
                         lastMobAttackTick = self.age;
@@ -109,6 +109,8 @@ public final class RedlineModules {
                 }
             } catch (RuntimeException exception) {
                 RedlineConfig.killAura = false;
+                RedlineConfig.killAuraPlayers = false;
+                RedlineConfig.killAuraMobs = false;
                 RedlineConfig.save();
             }
         }
@@ -143,14 +145,15 @@ public final class RedlineModules {
 
     private static LivingEntity findLivingTarget(MinecraftClient client, PlayerEntity self) {
         LivingEntity target = null;
-        double bestDistance = AIM_RANGE;
+        double range = Math.max(1.0D, Math.min(6.0D, RedlineConfig.killAuraRange));
+        double bestDistance = range;
         for (LivingEntity candidate : client.world.getEntitiesByClass(LivingEntity.class,
-                self.getBoundingBox().expand(AIM_RANGE), entity -> {
+                self.getBoundingBox().expand(range), entity -> {
                     if (entity == self || !entity.isAlive() || entity.isRemoved()) return false;
                     if (entity instanceof PlayerEntity player) {
-                        return !player.isSpectator() && !player.isCreative();
+                        return RedlineConfig.killAuraPlayers && !player.isSpectator() && !player.isCreative();
                     }
-                    return entity instanceof MobEntity;
+                    return RedlineConfig.killAuraMobs && entity instanceof MobEntity;
                 })) {
             double distance = self.distanceTo(candidate);
             if (distance < bestDistance) {
