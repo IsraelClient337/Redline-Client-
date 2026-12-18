@@ -19,7 +19,20 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
+
+tasks.register("buildRedlineResourcePack", Exec) {
+    workingDir projectDir
+    commandLine "python3", "resource-packs/REDLINE_Resource_Pack/build_pack.py"
+    inputs.file("resource-packs/REDLINE_Resource_Pack/build_pack.py")
+    outputs.file("dist/REDLINE_Resource_Pack.zip")
+}
+
 processResources {
+    dependsOn tasks.named("buildRedlineResourcePack")
+    from("dist/REDLINE_Resource_Pack.zip") {
+        into "assets/redline"
+        rename { "REDLINE_Resource_Pack.zip" }
+    }
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
 }
