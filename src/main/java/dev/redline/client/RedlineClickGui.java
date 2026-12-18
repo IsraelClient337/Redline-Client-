@@ -89,7 +89,12 @@ public final class RedlineClickGui extends Screen {
                     }
                 }));
             }
-            case 5 -> list.add(s("Киллаура", "Наводит взгляд на ближайших мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 5 -> {
+                list.add(s("Киллаура: игроки", "Наведение и атака ближайших игроков", () -> RedlineConfig.killAuraPlayers, () -> RedlineConfig.killAuraPlayers = !RedlineConfig.killAuraPlayers));
+                list.add(s("Киллаура: мобы", "Наведение и атака ближайших мобов", () -> RedlineConfig.killAuraMobs, () -> RedlineConfig.killAuraMobs = !RedlineConfig.killAuraMobs));
+                list.add(s("Общий переключатель", "Клавиша R включает и выключает выбранные цели", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(s("Радиус: " + String.format(java.util.Locale.ROOT, "%.1f", RedlineConfig.killAuraRange), "Нажмите, чтобы изменить радиус от 1 до 6 блоков", () -> true, () -> RedlineConfig.killAuraRange = RedlineConfig.killAuraRange >= 6.0D ? 1.0D : Math.min(6.0D, RedlineConfig.killAuraRange + 0.5D)));
+            }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
                 list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
