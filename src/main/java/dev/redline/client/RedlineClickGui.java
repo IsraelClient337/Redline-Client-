@@ -80,6 +80,14 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Оптимизация REDLINE", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                list.add(s("Rust Engine (Android)", "Подключает нативный движок ARM64; не гарантирует прирост FPS", () -> RedlineConfig.rustEngineEnabled, () -> {
+                    boolean enabled = !RedlineConfig.rustEngineEnabled;
+                    if (!RedlineRustEngine.setEnabled(enabled) && client != null && client.player != null) {
+                        client.player.sendMessage(Text.literal("§cRust Engine недоступен: используется Java-режим"), true);
+                    } else if (client != null && client.player != null) {
+                        client.player.sendMessage(Text.literal(enabled ? "§aRust Engine подключён" : "§eRust Engine выключен"), true);
+                    }
+                }));
             }
             case 5 -> list.add(s("Киллаура", "Наводит взгляд на ближайших мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
