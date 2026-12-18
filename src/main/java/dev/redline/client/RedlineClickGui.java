@@ -297,8 +297,8 @@ public final class RedlineClickGui extends Screen {
                 return true;
             }
         }
-        int categoryTrackX = panelX + sideW - 17;
-        if (categoryMaxScroll > 0 && mouseX >= categoryTrackX - 5 && mouseX <= categoryTrackX + 14 && mouseY >= categoryListTop && mouseY <= categoryListBottom) {
+        int categoryTrackClickX = panelX + sideW - 17;
+        if (categoryMaxScroll > 0 && mouseX >= categoryTrackClickX - 5 && mouseX <= categoryTrackClickX + 14 && mouseY >= categoryListTop && mouseY <= categoryListBottom) {
             int trackH = categoryListBottom - categoryListTop;
             categoryScroll = Math.max(0, Math.min(categoryMaxScroll, (int) ((mouseY - categoryListTop) / Math.max(1, trackH) * (categoryMaxScroll + 1))));
             RedlineUiSound.play(false);
