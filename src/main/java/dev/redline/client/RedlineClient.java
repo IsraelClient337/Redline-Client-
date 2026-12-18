@@ -78,7 +78,7 @@ public final class RedlineClient implements ClientModInitializer {
             while (killAuraKey.wasPressed()) {
                 RedlineConfig.killAura = !RedlineConfig.killAura;
                 if (client.player != null) client.player.sendMessage(Text.literal(
-                        RedlineConfig.killAura ? "§aKillAura: АКТИВНА" : "§cKillAura: ВЫКЛЮЧЕНА"), true);
+                        RedlineConfig.killAura ? "§aКиллаура: ВКЛЮЧЕНА" : "§cКиллаура: ВЫКЛЮЧЕНА"), true);
                 RedlineConfig.save();
             }
             while (playerEspKey.wasPressed()) {
