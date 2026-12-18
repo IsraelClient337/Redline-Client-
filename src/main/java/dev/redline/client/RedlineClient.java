@@ -32,14 +32,9 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
-
-        // Always attempt to initialize the bundled native engine during client startup.
-        // The client remains usable when the current runtime cannot load the Android ARM64 library.
-        boolean rustLoaded = RedlineRustEngine.load();
-        RedlineConfig.rustEngineEnabled = rustLoaded;
-        RedlineConfig.save();
-        if (!rustLoaded) {
-            LOGGER.warn("Rust Engine was not activated: {}", RedlineRustEngine.getUnavailableReason());
+        if (RedlineConfig.rustEngineEnabled && !RedlineRustEngine.load()) {
+            RedlineConfig.rustEngineEnabled = false;
+            RedlineConfig.save();
         }
 
         // Never restore automated combat from disk: stale settings can attack players on join.
