@@ -33,8 +33,6 @@ jobs:
           cargo ndk -t arm64-v8a -o ../build/rust-libs build --release
           mkdir -p ../src/main/resources/native/android-arm64
           cp ../build/rust-libs/arm64-v8a/libredline_engine.so ../src/main/resources/native/android-arm64/
-      - name: Install resource-pack image dependency
-        run: python -m pip install Pillow
       - name: Generate REDLINE sound assets
         run: |
           sudo apt-get update
