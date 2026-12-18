@@ -19,10 +19,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipFile;
 
 public final class RedlineResourcePackInstaller {
-    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE");
+    private static final Logger LOGGER = LoggerFactory.getLogger("CHINE_CLIENT");
     private static final String RESOURCE_PATH = "/assets/redline/REDLINE_Resource_Pack.zip";
-    private static final String FILE_NAME = "REDLINE_Resource_Pack.zip";
+    private static final String FILE_NAME = "Chine_Miku_Nakano.zip";
     private static final String PROFILE_ID = "file/" + FILE_NAME;
+    private static final String LEGACY_FILE_NAME = "REDLINE_Resource_Pack.zip";
+    private static final String LEGACY_PROFILE_ID = "file/" + LEGACY_FILE_NAME;
     private static final long MAX_PACK_SIZE = 40L * 1024L * 1024L;
     private static final AtomicBoolean STARTED = new AtomicBoolean(false);
     private static final AtomicBoolean TICK_HOOK_REGISTERED = new AtomicBoolean(false);
@@ -44,12 +46,11 @@ public final class RedlineResourcePackInstaller {
         activationPending = true;
         registerSafeActivationTick();
         if (!STARTED.compareAndSet(false, true)) return;
-
         CompletableFuture.runAsync(() -> installBundledPack(client.getResourcePackDir()))
                 .whenComplete((ignored, error) -> client.execute(() -> {
                     if (error != null) {
                         STARTED.set(false);
-                        LOGGER.error("Could not install bundled REDLINE Resource Pack.", error);
+                        LOGGER.error("Could not install bundled Miku Nakano resource pack.", error);
                         return;
                     }
                     activationPending = true;
@@ -62,8 +63,6 @@ public final class RedlineResourcePackInstaller {
         ClientTickEvents.END_CLIENT_TICK.register(RedlineResourcePackInstaller::applyPendingChange);
     }
 
-    // Resource reloads are deferred until the title screen to avoid disconnects
-    // during multiplayer login or while a world is running.
     private static void applyPendingChange(MinecraftClient client) {
         if (client == null || client.world != null || !(client.currentScreen instanceof TitleScreen)) return;
         if (deactivationPending) {
@@ -77,40 +76,33 @@ public final class RedlineResourcePackInstaller {
         try {
             Files.createDirectories(resourcePackDirectory);
             Path target = resourcePackDirectory.resolve(FILE_NAME);
-            // Always refresh the bundled file: an older valid ZIP may still be installed.
-            // The replacement is staged and validated before the existing pack is overwritten.
-
             Path temporary = resourcePackDirectory.resolve(FILE_NAME + ".tmp");
             try (InputStream input = RedlineResourcePackInstaller.class.getResourceAsStream(RESOURCE_PATH)) {
-                if (input == null) throw new IllegalStateException("Bundled resource pack is missing from the REDLINE JAR.");
+                if (input == null) throw new IllegalStateException("Bundled Miku pack is missing from the Chine Client JAR.");
                 Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
             }
-
             if (Files.size(temporary) > MAX_PACK_SIZE || !isValidPack(temporary)) {
                 Files.deleteIfExists(temporary);
-                throw new IllegalStateException("Bundled REDLINE resource pack is invalid.");
+                throw new IllegalStateException("Bundled Miku resource pack is invalid.");
             }
             try {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ignored) {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            LOGGER.info("Bundled REDLINE Resource Pack installed to {}", target);
+            Files.deleteIfExists(resourcePackDirectory.resolve(LEGACY_FILE_NAME));
+            LOGGER.info("Miku Nakano resource pack installed to {}", target);
         } catch (Exception exception) {
-            throw new RuntimeException("Bundled resource pack installation failed", exception);
+            throw new RuntimeException("Miku resource pack installation failed", exception);
         }
     }
 
     private static boolean isValidPack(Path path) {
         if (!Files.isRegularFile(path)) return false;
         try (ZipFile zip = new ZipFile(path.toFile())) {
-            if (zip.getEntry("pack.mcmeta") == null
-                    || zip.getEntry("assets/minecraft/textures/environment/moon_phases.png") == null) return false;
-            for (int i = 0; i < 6; i++) {
-                if (zip.getEntry("assets/minecraft/textures/gui/title/background/panorama_" + i + ".png") == null)
-                    return false;
-            }
-            return true;
+            boolean hasAssets = zip.stream().anyMatch(entry -> !entry.isDirectory() && entry.getName().startsWith("assets/"));
+            return zip.getEntry("pack.mcmeta") != null && hasAssets
+                    && zip.getEntry("CHINE_CLIENT_ATTRIBUTION.txt") != null;
         } catch (Exception ignored) {
             return false;
         }
@@ -120,13 +112,13 @@ public final class RedlineResourcePackInstaller {
         ResourcePackManager manager = client.getResourcePackManager();
         manager.scanPacks();
         if (!manager.hasProfile(PROFILE_ID)) {
-            LOGGER.warn("REDLINE Resource Pack not registered yet; retrying on the next title-screen tick.");
+            LOGGER.warn("Miku resource pack not registered yet; retrying on the next title-screen tick.");
             activationPending = true;
             return;
         }
-
         List<String> enabled = new ArrayList<>(client.options.resourcePacks);
         enabled.remove(PROFILE_ID);
+        enabled.remove(LEGACY_PROFILE_ID);
         enabled.add(0, PROFILE_ID);
         client.options.resourcePacks.clear();
         client.options.resourcePacks.addAll(enabled);
@@ -137,11 +129,11 @@ public final class RedlineResourcePackInstaller {
         client.reloadResources().whenComplete((unused, error) -> client.execute(() -> {
             if (error != null) {
                 activationPending = true;
-                LOGGER.error("REDLINE Resource Pack reload failed; retrying.", error);
+                LOGGER.error("Miku resource pack reload failed; retrying.", error);
             } else {
                 RedlineConfig.resourcePackEnabled = true;
                 RedlineConfig.save();
-                LOGGER.info("Bundled REDLINE background and resource pack enabled.");
+                LOGGER.info("Miku Nakano + Anime Sky resource pack enabled.");
             }
             STARTED.set(false);
         }));
@@ -151,14 +143,15 @@ public final class RedlineResourcePackInstaller {
         ResourcePackManager manager = client.getResourcePackManager();
         List<String> enabled = new ArrayList<>(client.options.resourcePacks);
         enabled.remove(PROFILE_ID);
+        enabled.remove(LEGACY_PROFILE_ID);
         client.options.resourcePacks.clear();
         client.options.resourcePacks.addAll(enabled);
         client.options.refreshResourcePacks(manager);
         client.options.write();
         deactivationPending = false;
         client.reloadResources().whenComplete((unused, error) -> {
-            if (error != null) LOGGER.error("Could not disable REDLINE Resource Pack.", error);
-            else LOGGER.info("REDLINE Resource Pack disabled.");
+            if (error != null) LOGGER.error("Could not disable Miku resource pack.", error);
+            else LOGGER.info("Miku resource pack disabled.");
         });
     }
 }
