@@ -65,7 +65,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
                 list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
-                list.add(s("Текстуры REDLINE", "Загружает и включает текстуры клиента", () -> RedlineConfig.resourcePackEnabled, () -> {
+                list.add(s("Miku Nakano Pack", "Аниме-меню, инвентарь, предметы и небо", () -> RedlineConfig.resourcePackEnabled, () -> {
                     boolean next = !RedlineConfig.resourcePackEnabled;
                     RedlineConfig.resourcePackEnabled = next;
                     RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
