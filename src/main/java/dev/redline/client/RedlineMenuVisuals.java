@@ -16,7 +16,6 @@ public final class RedlineMenuVisuals {
 
     public static void renderOverlay(DrawContext context, int width, int height) {
         var renderer = MinecraftClient.getInstance().textRenderer;
-        // A subtle dark glass plate keeps the buttons readable without hiding the wallpaper.
         int left = Math.max(12, width * 7 / 100);
         int top = Math.max(12, height * 39 / 100);
         int right = Math.min(width - 12, left + width * 43 / 100);
@@ -38,8 +37,7 @@ public final class RedlineMenuVisuals {
     public static void renderModernButtons(DrawContext context,
             List<? extends ClickableWidget> buttons, int mouseX, int mouseY) {
         var renderer = MinecraftClient.getInstance().textRenderer;
-        for (int i = 0; i < buttons.size(); i++) {
-            ClickableWidget button = buttons.get(i);
+        for (ClickableWidget button : buttons) {
             int x = button.getX(), y = button.getY();
             int w = button.getWidth(), h = button.getHeight();
             boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
@@ -58,25 +56,31 @@ public final class RedlineMenuVisuals {
         }
     }
 
+    /**
+     * Matches the reference layout: three full-width buttons stacked vertically,
+     * followed by Settings and Quit side-by-side on the last row.
+     */
     public static void positionButtons(List<? extends ClickableWidget> buttons,
             int width, int height) {
         if (buttons.isEmpty()) return;
-        int left = Math.max(12, width * 7 / 100);
-        int top = Math.max(12, height * 42 / 100);
-        int mainWidth = Math.max(120, Math.min(width * 43 / 100, width - left - 16));
-        int buttonHeight = Math.max(28, Math.min(46, height / 10));
-        int gap = Math.max(5, Math.min(10, height / 65));
-        int bottomWidth = Math.max(56, (mainWidth - gap) / 2);
+
+        int left = Math.max(8, width * 75 / 1000);
+        int top = Math.max(12, height * 415 / 1000);
+        int mainWidth = Math.max(110, Math.min(width * 41 / 100, width - left - 12));
+        int buttonHeight = Math.max(26, Math.min(44, height / 12));
+        int gap = Math.max(5, Math.min(14, height / 36));
+        int bottomWidth = Math.max(52, (mainWidth - gap) / 2);
+        int bottomY = top + 3 * (buttonHeight + gap);
 
         for (int i = 0; i < buttons.size(); i++) {
             ClickableWidget button = buttons.get(i);
-            button.setDimensions(i < 3 ? mainWidth : bottomWidth, buttonHeight);
             if (i < 3) {
+                button.setDimensions(mainWidth, buttonHeight);
                 button.setPosition(left, top + i * (buttonHeight + gap));
             } else {
                 int slot = i - 3;
-                button.setPosition(left + slot * (bottomWidth + gap),
-                        top + 3 * (buttonHeight + gap));
+                button.setDimensions(bottomWidth, buttonHeight);
+                button.setPosition(left + slot * (bottomWidth + gap), bottomY);
             }
         }
     }
