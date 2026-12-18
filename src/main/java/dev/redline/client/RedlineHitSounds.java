@@ -14,8 +14,8 @@ public final class RedlineHitSounds {
     private static long lastPlayedAt;
 
     private static final String[] STYLE_NAMES = {
-            "Apple Pay", "UwU Chime", "Metal Hit", "Vine Boom", "Bruh",
-            "Metal Pipe", "Windows Error", "Oof", "Discord Ping", "Alarm"
+            "Apple Pay", "Звук UwU", "Удар по металлу", "Vine Boom", "Bruh",
+            "Металлическая труба", "Ошибка Windows", "Oof", "Сигнал Discord", "Тревога"
     };
 
     private static final SoundEvent[] SOUNDS = {
@@ -57,7 +57,15 @@ public final class RedlineHitSounds {
     }
 
     public static String getStyleName() {
-        return STYLE_NAMES[Math.floorMod(RedlineConfig.hitSoundStyle, STYLE_NAMES.length)];
+        return getStyleName(RedlineConfig.hitSoundStyle);
+    }
+
+    public static String getStyleName(int index) {
+        return STYLE_NAMES[Math.floorMod(index, STYLE_NAMES.length)];
+    }
+
+    public static int getStyleCount() {
+        return STYLE_NAMES.length;
     }
 
     private static void playRandom(MinecraftClient client) {
