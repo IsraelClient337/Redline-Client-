@@ -120,10 +120,10 @@ public final class RedlineClickGui extends Screen {
     protected void init() {
         compactLayout = width < 520 || height < 360;
         panelW = compactLayout
-                ? Math.max(1, Math.min(width - 24, width * 82 / 100))
+                ? Math.max(1, Math.min(width - 24, width * 74 / 100))
                 : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
         panelH = compactLayout
-                ? Math.max(1, Math.min(height - 24, height * 78 / 100))
+                ? Math.max(1, Math.min(height - 24, height * 70 / 100))
                 : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
@@ -149,7 +149,6 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0xB9000000);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF510121A);
@@ -247,7 +246,6 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFFFF8995);
 
         if (soundPickerOpen) {
-            ctx.fill(0, 0, width, height, 0xD9000000);
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
