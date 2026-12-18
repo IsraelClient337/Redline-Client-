@@ -1,0 +1,46 @@
+name: Build SKYLINE Universal Java 21+
+on:
+  push:
+    branches: [ "skyline/universal-java21-plus" ]
+  workflow_dispatch:
+jobs:
+  build:
+    name: Build universal JAR (Java 21+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.0'
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools ndk;27.2.12479018
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Rust Engine for Android ARM64
+        working-directory: rust-engine
+        run: |
+          cargo ndk -t arm64-v8a -o ../build/rust-libs build --release
+          mkdir -p ../src/main/resources/native/android-arm64
+          cp ../build/rust-libs/arm64-v8a/libredline_engine.so ../src/main/resources/native/android-arm64/
+      - name: Generate SKYLINE sound assets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python tools/generate_sounds.py
+      - name: Compile and package
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SKYLINE-Universal-JAR-Java-21-and-newer
+          path: build/libs/*.jar
+          if-no-files-found: error
