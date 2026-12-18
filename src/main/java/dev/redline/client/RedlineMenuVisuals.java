@@ -7,8 +7,8 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import java.util.List;
 
 public final class RedlineMenuVisuals {
-    private static final int RED = 0xFFFF3157;
-    private static final int RED_DARK = 0xFF8D1835;
+    private static final int RED = 0xFF39A9FF;
+    private static final int RED_DARK = 0xFF15558A;
     private static final int WHITE = 0xFFF8F1F5;
 
     private RedlineMenuVisuals() {}
@@ -22,7 +22,7 @@ public final class RedlineMenuVisuals {
         context.fill(left - 8, top - 18, right + 8, bottom + 8, 0x6506000B);
         context.fill(left - 8, top - 18, right + 8, top - 16, RED_DARK);
 
-        context.drawTextWithShadow(renderer, "REDLINE", left, Math.max(12, height * 7 / 100), RED);
+        context.drawTextWithShadow(renderer, "SKYLINE", left, Math.max(12, height * 7 / 100), RED);
         context.drawTextWithShadow(renderer, "CLIENT  /  FABRIC 1.21.11",
                 left, Math.max(25, height * 7 / 100 + 15), WHITE);
 
@@ -40,12 +40,12 @@ public final class RedlineMenuVisuals {
             int x = button.getX(), y = button.getY();
             int w = button.getWidth(), h = button.getHeight();
             boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-            int fill = hovered ? 0xD52A0718 : 0xC90B050D;
+            int fill = hovered ? 0xD5081B2B : 0xC9081420;
             context.fill(x, y, x + w, y + h, fill);
-            context.fill(x, y, x + w, y + 2, hovered ? 0xFFFF8198 : RED);
+            context.fill(x, y, x + w, y + 2, hovered ? 0xFF9AD8FF : RED);
             context.fill(x, y + h - 2, x + w, y + h, RED_DARK);
             context.fill(x, y, x + 3, y + h, RED);
-            context.fill(x + w - 2, y, x + w, y + h, 0xAAE52B55);
+            context.fill(x + w - 2, y, x + w, y + h, 0xAA238DDA);
 
             String label = button.getMessage().getString();
             int tx = x + (w - renderer.getWidth(label)) / 2;
