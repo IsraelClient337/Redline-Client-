@@ -1,6 +1,8 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.resource.ResourcePackManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +28,8 @@ public final class RedlineResourcePackInstaller {
     private static final String PROFILE_ID = "file/" + FILE_NAME;
     private static final long MAX_PACK_SIZE = 40L * 1024L * 1024L;
     private static final AtomicBoolean STARTED = new AtomicBoolean(false);
+    private static final AtomicBoolean TICK_HOOK_REGISTERED = new AtomicBoolean(false);
+    private static volatile boolean activationPending;
 
     private RedlineResourcePackInstaller() {}
 
@@ -35,9 +39,13 @@ public final class RedlineResourcePackInstaller {
             return;
         }
         if (!STARTED.compareAndSet(false, true)) return;
+        registerSafeActivationTick();
 
         CompletableFuture.runAsync(() -> downloadIfMissing(client.getResourcePackDir()))
-                .thenRun(() -> client.execute(() -> activate(client)))
+                .thenRun(() -> client.execute(() -> {
+                    activationPending = true;
+                    activateWhenSafe(client);
+                }))
                 .exceptionally(error -> {
                     STARTED.set(false);
                     LOGGER.warn("Could not install REDLINE Resource Pack. The client will continue without it.", error);
@@ -47,6 +55,27 @@ public final class RedlineResourcePackInstaller {
                     });
                     return null;
                 });
+    }
+
+
+    private static void registerSafeActivationTick() {
+        if (!TICK_HOOK_REGISTERED.compareAndSet(false, true)) return;
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (activationPending) activateWhenSafe(client);
+        });
+    }
+
+    // Resource reloads during a multiplayer handshake can crash or disconnect the client.
+    // Apply the pack only on the title screen, never while joining or playing on a server.
+    private static void activateWhenSafe(MinecraftClient client) {
+        if (!activationPending || client.world != null || !(client.currentScreen instanceof TitleScreen)) return;
+        activationPending = false;
+        try {
+            activate(client);
+        } catch (RuntimeException exception) {
+            activationPending = true;
+            LOGGER.error("Could not activate REDLINE Resource Pack; it will be retried on the title screen.", exception);
+        }
     }
 
     private static void downloadIfMissing(Path resourcePackDirectory) {
