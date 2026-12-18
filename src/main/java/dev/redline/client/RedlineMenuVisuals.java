@@ -20,7 +20,7 @@ public final class RedlineMenuVisuals {
         context.drawTextWithShadow(net.minecraft.client.MinecraftClient.getInstance().textRenderer,
                 "CLIENT  /  1.21.11", 32, Math.max(35, height / 2 - 92), RED);
         context.drawTextWithShadow(net.minecraft.client.MinecraftClient.getInstance().textRenderer,
-                "A cleaner way to play.", 20, Math.max(62, height / 2 - 58), 0xFFAAAAB5);
+                "Твой мир. Твои правила.", 20, Math.max(62, height / 2 - 58), 0xFFAAAAB5);
     }
 
 
