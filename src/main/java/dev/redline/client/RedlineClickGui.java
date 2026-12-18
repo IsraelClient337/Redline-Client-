@@ -60,7 +60,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Компактный интерфейс", "Уменьшает размер элементов HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 1 -> {
-                list.add(s("Подсветка игроков", "Подсвечивает других игроков", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
+                list.add(s("Подсветка игроков", "Свечение и хитбоксы игроков видны через стены", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
