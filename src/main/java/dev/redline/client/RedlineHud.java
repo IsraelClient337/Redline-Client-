@@ -31,7 +31,7 @@ public final class RedlineHud {
         context.fill(x, y, x + 2, y + height, RED);
         int ty = y + 5;
         if (RedlineConfig.fps) {
-            draw(context, client, "FPS  " + client.getCurrentFps(), x, ty); ty += lineHeight;
+            draw(context, client, "КАДРЫ  " + client.getCurrentFps(), x, ty); ty += lineHeight;
         }
         if (RedlineConfig.coordinates) {
             String coords = String.format(Locale.ROOT, "XYZ  %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ());
@@ -41,28 +41,28 @@ public final class RedlineHud {
             int pieces = 0;
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
                 if (!player.getEquippedStack(slot).isEmpty()) pieces++;
-            draw(context, client, "ARMOR  " + pieces + "/4", x, ty); ty += lineHeight;
+            draw(context, client, "БРОНЯ  " + pieces + "/4", x, ty); ty += lineHeight;
         }
         if (RedlineConfig.pingHud) {
             PlayerListEntry entry = client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(player.getUuid());
-            draw(context, client, "PING  " + (entry == null ? "--" : entry.getLatency() + " ms"), x, ty); ty += lineHeight;
+            draw(context, client, "ПИНГ  " + (entry == null ? "--" : entry.getLatency() + " ms"), x, ty); ty += lineHeight;
         }
         if (RedlineConfig.directionHud) {
-            String[] directions = {"S", "W", "N", "E"};
+            String[] directions = {"Ю", "З", "С", "В"};
             int index = Math.floorMod(Math.round(player.getYaw() / 90.0f), 4);
-            draw(context, client, "FACING  " + directions[index], x, ty); ty += lineHeight;
+            draw(context, client, "НАПРАВЛЕНИЕ  " + directions[index], x, ty); ty += lineHeight;
         }
         if (RedlineConfig.speedHud) {
             double speed = Math.sqrt(player.getVelocity().x * player.getVelocity().x + player.getVelocity().z * player.getVelocity().z) * 20.0;
-            draw(context, client, String.format(Locale.ROOT, "SPEED  %.2f m/s", speed), x, ty); ty += lineHeight;
+            draw(context, client, String.format(Locale.ROOT, "СКОРОСТЬ  %.2f м/с", speed), x, ty); ty += lineHeight;
         }
         if (RedlineConfig.biomeHud) {
             String biome = client.world == null ? "--" : client.world.getBiome(player.getBlockPos()).getKey()
-                    .map(key -> key.getValue().toString()).orElse("unknown");
-            draw(context, client, "BIOME  " + biome, x, ty); ty += lineHeight;
+                    .map(key -> key.getValue().toString()).orElse("неизвестно");
+            draw(context, client, "БИОМ  " + biome, x, ty); ty += lineHeight;
         }
         if (RedlineConfig.worldTimeHud && client.world != null) {
-            draw(context, client, "TIME  " + (client.world.getTimeOfDay() % 24000L), x, ty);
+            draw(context, client, "ВРЕМЯ  " + (client.world.getTimeOfDay() % 24000L), x, ty);
         }
     }
 
