@@ -84,7 +84,7 @@ public final class RedlineClickGui extends Screen {
             case 5 -> list.add(s("Киллаура", "Наводит взгляд на ближайших мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
-                list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> RedlineConfig.hitSoundStyle = (RedlineConfig.hitSoundStyle + 1) % 10));
+                list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
                 list.add(s("Громкость звука", "Настройте громкость от 0% до 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
                     RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
                 }));
@@ -346,7 +346,7 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
-                if (setting.name().equals("Hit Sound Volume")) {
+                if (setting.name().equals("Громкость звука")) {
                     int vx = contentX + contentW - 115;
                     RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
                 } else {
@@ -354,10 +354,10 @@ public final class RedlineClickGui extends Screen {
                 }
                 RedlineConfig.save();
                 if (selected == 7) init();
-                if (setting.name().equals("Preview Hit Sound")) RedlineHitSounds.playPreview();
+                if (setting.name().equals("Прослушать")) RedlineHitSounds.playPreview();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
                 if (setting.name().equals("Киллаура") && client != null && client.player != null) {
-                    client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aAim Assist: ON" : "§cAim Assist: OFF"), true);
+                    client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aКиллаура: ВКЛ" : "§cКиллаура: ВЫКЛ"), true);
                 }
                 return true;
             }
