@@ -56,30 +56,33 @@ public final class RedlineMenuVisuals {
     }
 
     /**
-     * Matches the reference layout: three full-width buttons stacked vertically,
-     * followed by Settings and Quit side-by-side on the last row.
+     * Compact bottom-left layout keeps the center and right side of the menu
+     * background visible. The last two controls share the fourth row.
      */
     public static void positionButtons(List<? extends ClickableWidget> buttons,
             int width, int height) {
         if (buttons.isEmpty()) return;
 
-        int left = Math.max(8, width * 75 / 1000);
-        int top = Math.max(12, height * 415 / 1000);
-        int mainWidth = Math.max(110, Math.min(width * 41 / 100, width - left - 12));
-        int buttonHeight = Math.max(26, Math.min(44, height / 12));
-        int gap = Math.max(5, Math.min(14, height / 36));
-        int bottomWidth = Math.max(52, (mainWidth - gap) / 2);
-        int bottomY = top + 3 * (buttonHeight + gap);
+        int left = Math.max(10, width * 2 / 100);
+        int buttonWidth = Math.max(96, Math.min(176, width * 15 / 100));
+        buttonWidth = Math.min(buttonWidth, Math.max(72, width - left * 2));
+        int buttonHeight = Math.max(22, Math.min(29, height / 16));
+        int gap = 5;
+        int rows = buttons.size() <= 3 ? buttons.size() : 4;
+        int totalHeight = rows * buttonHeight + (rows - 1) * gap;
+        int top = Math.max(8, height - totalHeight - Math.max(10, height * 3 / 100));
+        int halfWidth = Math.max(44, (buttonWidth - gap) / 2);
 
         for (int i = 0; i < buttons.size(); i++) {
             ClickableWidget button = buttons.get(i);
+            button.setDimensions(buttonWidth, buttonHeight);
             if (i < 3) {
-                button.setDimensions(mainWidth, buttonHeight);
                 button.setPosition(left, top + i * (buttonHeight + gap));
             } else {
                 int slot = i - 3;
-                button.setDimensions(bottomWidth, buttonHeight);
-                button.setPosition(left + slot * (bottomWidth + gap), bottomY);
+                button.setDimensions(halfWidth, buttonHeight);
+                button.setPosition(left + slot * (halfWidth + gap),
+                        top + 3 * (buttonHeight + gap));
             }
         }
     }
