@@ -8,6 +8,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 
@@ -22,6 +23,7 @@ public final class RedlineModules {
     private static int lastTrailTick = -1;
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
+    private static boolean noFallActive;
     private static final Map<UUID, Boolean> ORIGINAL_GLOW = new HashMap<>();
 
     private RedlineModules() {}
@@ -55,9 +57,17 @@ public final class RedlineModules {
 
         // Client-side fall protection: clear accumulated fall distance and mark the
         // next movement update grounded once the configured threshold is reached.
-        if (RedlineConfig.noFall && !self.isOnGround() && self.fallDistance > 2.5F) {
+        if (!RedlineConfig.noFall) {
+            noFallActive = false;
+        } else if (!self.isOnGround() && self.fallDistance > 2.5F) {
+            noFallActive = true;
+        }
+        if (noFallActive && client.getNetworkHandler() != null) {
+            // Send the vanilla on-ground movement flag while falling; servers with
+            // strict anti-cheat may reject this client-side protection.
+            client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true));
             self.fallDistance = 0.0F;
-            self.setOnGround(true);
+            if (self.isOnGround()) noFallActive = false;
         }
 
         updatePlayerEsp(client, self);
