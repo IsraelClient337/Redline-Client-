@@ -40,6 +40,8 @@ public final class RedlineConfig {
     public static float hitSoundVolume = 0.75F;
     public static int hitSoundStyle = 0;
     public static int pixelSize = 1;
+    public static int guiWidthPercent = 50;
+    public static int guiHeightPercent = 50;
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
@@ -78,6 +80,8 @@ public final class RedlineConfig {
                 hitSoundVolume = Math.max(0.0F, Math.min(1.0F, json.get("hitSoundVolume").getAsFloat()));
             if (json.has("hitSoundStyle")) hitSoundStyle = Math.floorMod(json.get("hitSoundStyle").getAsInt(), 8);
             if (json.has("pixelSize")) pixelSize = Math.max(1, Math.min(8, json.get("pixelSize").getAsInt()));
+            if (json.has("guiWidthPercent")) guiWidthPercent = Math.max(25, Math.min(95, json.get("guiWidthPercent").getAsInt()));
+            if (json.has("guiHeightPercent")) guiHeightPercent = Math.max(25, Math.min(95, json.get("guiHeightPercent").getAsInt()));
             if (json.has("savedParticlesMode") && json.get("savedParticlesMode").isJsonPrimitive())
                 savedParticlesMode = json.get("savedParticlesMode").getAsString();
             savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
@@ -123,6 +127,8 @@ public final class RedlineConfig {
         json.addProperty("hitSoundVolume", hitSoundVolume);
         json.addProperty("hitSoundStyle", hitSoundStyle);
         json.addProperty("pixelSize", pixelSize);
+        json.addProperty("guiWidthPercent", guiWidthPercent);
+        json.addProperty("guiHeightPercent", guiHeightPercent);
         json.addProperty("savedParticlesMode", savedParticlesMode);
         json.addProperty("savedEntityShadows", savedEntityShadows);
         json.addProperty("savedEntityDistance", savedEntityDistance);
