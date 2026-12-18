@@ -1,4 +1,4 @@
-# REDLINE Client
+# SKYLINE Client
 
 Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
 
@@ -8,11 +8,11 @@ Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
 - Fabric API
 
 ## Implemented in source
-- Enter opens/closes the REDLINE ClickGUI.
+- Enter opens/closes the SKYLINE ClickGUI.
 - Black/red responsive interface with HUD, Render, Effects, Interface and Performance categories.
 - Toggleable FPS, coordinates and armor-count HUD elements.
 - HUD is drawn in-game and can be individually toggled in ClickGUI.
-- Settings persist as JSON in config/redline-client.json.
+- Settings persist as JSON in config/skyline-client.json.
 - The GUI does not pause single-player gameplay.
 
 ## Not implemented yet
@@ -25,4 +25,4 @@ anti-cheat bypass, or gameplay-advantage functions. The existing Minecraft sky i
 
 ## Build
 Use Java 21 and Gradle. Output JARs are written to build/libs/.
-GitHub Actions uploads the REDLINE-Client-JAR artifact after a successful build.
+GitHub Actions uploads the SKYLINE-Client-JAR artifact after a successful build.
