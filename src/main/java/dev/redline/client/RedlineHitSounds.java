@@ -46,14 +46,14 @@ public final class RedlineHitSounds {
             float health = entity.getHealth();
             Float previous = LAST_HEALTH.put(entity.getId(), health);
             if (previous != null && health < previous - 0.01F) {
-                playRandom(client);
+                playRandom(client, false);
             }
         }
         if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
     }
 
     public static void playPreview() {
-        playRandom(MinecraftClient.getInstance());
+        playRandom(MinecraftClient.getInstance(), true);
     }
 
     public static String getStyleName() {
@@ -68,10 +68,10 @@ public final class RedlineHitSounds {
         return STYLE_NAMES.length;
     }
 
-    private static void playRandom(MinecraftClient client) {
+    private static void playRandom(MinecraftClient client, boolean force) {
         if (client == null || client.getSoundManager() == null) return;
         long now = System.nanoTime();
-        if (now - lastPlayedAt < 110_000_000L) return;
+        if (!force && now - lastPlayedAt < 110_000_000L) return;
         lastPlayedAt = now;
 
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
@@ -85,6 +85,6 @@ public final class RedlineHitSounds {
             case 4, 6, 7 -> 0.9F;
             default -> 1.2F;
         };
-        client.getSoundManager().play(PositionedSoundInstance.master(SOUNDS[index], pitch, volume));
+        client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], pitch, volume));
     }
 }
