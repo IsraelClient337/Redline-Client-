@@ -34,6 +34,8 @@ public final class RedlineClickGui extends Screen {
     private int scroll;
     private int panelX, panelY, panelW, panelH, sideW, contentX, contentW;
     private int listTop, listBottom, maxScroll;
+    private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar;
+    private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
 
     public RedlineClickGui() {
@@ -108,10 +110,10 @@ public final class RedlineClickGui extends Screen {
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + 112;
-        listBottom = panelY + panelH - 58;
+        listTop = panelY + 96;
+        listBottom = panelY + panelH - 48;
         current = settings();
-        int visible = Math.min(3, Math.max(1, (listBottom - listTop + 8) / 64));
+        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
@@ -159,15 +161,15 @@ public final class RedlineClickGui extends Screen {
         ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + 61, TEXT);
         ctx.drawTextWithShadow(textRenderer, "Click a module to toggle it. Your settings are saved automatically.", contentX, panelY + 80, MUTED);
 
-        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
         int end = Math.min(current.size(), scroll + visible);
         for (int i = scroll; i < end; i++) {
-            int y = listTop + (i - scroll) * 64;
+            int y = listTop + (i - scroll) * 56;
             Setting setting = current.get(i);
             boolean enabled = setting.enabled().getAsBoolean();
-            boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56;
-            ctx.fill(contentX, y, contentX + contentW - 14, y + 56, hover ? CARD_HOVER : CARD);
-            ctx.fill(contentX, y, contentX + 2, y + 56, enabled ? RED : 0xFF414451);
+            boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 50;
+            ctx.fill(contentX, y, contentX + contentW - 14, y + 50, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + 2, y + 50, enabled ? RED : 0xFF414451);
             ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + 13, y + 11, TEXT);
             ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
             if (setting.name().equals("Hit Sound Style")) {
@@ -189,7 +191,7 @@ public final class RedlineClickGui extends Screen {
                 ctx.drawTextWithShadow(textRenderer, "PLAY", contentX + contentW - 60, y + 23, TEXT);
             }
             int sx = contentX + contentW - 61;
-            int sy = y + 17;
+            int sy = y + 14;
             int sw = 42;
             int sh = 22;
             ctx.fill(sx, sy, sx + sw, sy + sh, enabled ? RED_SOFT : 0xFF3B3F4C);
@@ -202,7 +204,7 @@ public final class RedlineClickGui extends Screen {
         int trackY = listTop;
         int trackH = Math.max(24, listBottom - listTop);
         ctx.fill(trackX, trackY, trackX + 10, trackY + trackH, 0xFF303340);
-        int thumbH = Math.max(25, trackH * visible / Math.max(1, current.size()));
+        int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
         int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scroll / maxScroll;
         ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, RED);
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFFFF8995);
@@ -218,6 +220,12 @@ public final class RedlineClickGui extends Screen {
         double mouseY = click.y();
         int button = click.button();
         if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 48) {
+            draggingPanel = true;
+            dragOffsetX = mouseX - panelX;
+            dragOffsetY = mouseY - panelY;
+            return true;
+        }
         if (mouseX >= panelX + panelW - 42 && mouseY >= panelY + 8 && mouseY <= panelY + 44) {
             RedlineUiSound.play(false);
             close();
@@ -230,15 +238,37 @@ public final class RedlineClickGui extends Screen {
                 selected = i;
                 scroll = 0;
                 current = settings();
-                int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+                int visible = Math.max(1, (listBottom - listTop + 6) / 56);
                 maxScroll = Math.max(0, current.size() - visible);
                 RedlineUiSound.play(false);
                 return true;
             }
         }
-        int visible = Math.max(1, (listBottom - listTop + 8) / 64);
+        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
+        int settingsTrackX = panelX + panelW - 25;
+        int settingsTrackH = listBottom - listTop;
+        int settingsThumbH = Math.max(28, settingsTrackH * visible / Math.max(1, current.size()));
+        int settingsThumbY = maxScroll == 0 ? listTop : listTop + (settingsTrackH - settingsThumbH) * scroll / maxScroll;
+        if (maxScroll > 0 && mouseX >= settingsTrackX - 4 && mouseX <= settingsTrackX + 15
+                && mouseY >= settingsThumbY && mouseY <= settingsThumbY + settingsThumbH) {
+            draggingSettingsScrollbar = true;
+            settingsThumbGrabOffset = mouseY - settingsThumbY;
+            return true;
+        }
+        int categoryTrackX = panelX + sideW - 15;
+        int categoryTrackH = categoryListBottom - categoryListTop;
+        int visibleCategoriesForDrag = Math.max(1, (categoryTrackH + 7) / 37);
+        int categoryThumbH = Math.max(34, categoryTrackH * visibleCategoriesForDrag / CATEGORIES.length);
+        int categoryThumbY = categoryMaxScroll == 0 ? categoryListTop : categoryListTop
+                + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
+        if (categoryMaxScroll > 0 && mouseX >= categoryTrackX - 4 && mouseX <= categoryTrackX + 15
+                && mouseY >= categoryThumbY && mouseY <= categoryThumbY + categoryThumbH) {
+            draggingCategoryScrollbar = true;
+            categoryThumbGrabOffset = mouseY - categoryThumbY;
+            return true;
+        }
         for (int i = scroll; i < Math.min(current.size(), scroll + visible); i++) {
-            int y = listTop + (i - scroll) * 64;
+            int y = listTop + (i - scroll) * 56;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56) {
                 Setting setting = current.get(i);
                 if (setting.name().equals("Hit Sound Volume")) {
@@ -265,7 +295,6 @@ public final class RedlineClickGui extends Screen {
         }
         int trackX = panelX + panelW - 29;
         if (maxScroll > 0 && mouseX >= trackX - 5 && mouseX <= trackX + 18 && mouseY >= listTop && mouseY <= listBottom) {
-            int visibleRows = Math.min(3, Math.max(1, (listBottom - listTop + 8) / 64));
             int trackH = listBottom - listTop;
             scroll = Math.max(0, Math.min(maxScroll, (int) ((mouseY - listTop) / Math.max(1, trackH) * (maxScroll + 1))));
             RedlineUiSound.play(false);
@@ -277,6 +306,49 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         return super.mouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        if (draggingPanel) {
+            panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
+            panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
+            contentX = panelX + sideW + 22;
+            categoryListTop = panelY + 72;
+            categoryListBottom = panelY + panelH - 54;
+            listTop = panelY + 96;
+            listBottom = panelY + panelH - 48;
+            return true;
+        }
+        if (draggingSettingsScrollbar && maxScroll > 0) {
+            int trackH = listBottom - listTop;
+            int visible = Math.max(1, (trackH + 6) / 56);
+            int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
+            double usable = Math.max(1, trackH - thumbH);
+            double thumbTop = Math.max(listTop, Math.min(listBottom - thumbH, mouseY - settingsThumbGrabOffset));
+            scroll = Math.max(0, Math.min(maxScroll, (int) Math.round((thumbTop - listTop) / usable * maxScroll)));
+            return true;
+        }
+        if (draggingCategoryScrollbar && categoryMaxScroll > 0) {
+            int trackH = categoryListBottom - categoryListTop;
+            int visible = Math.max(1, (trackH + 7) / 37);
+            int thumbH = Math.max(34, trackH * visible / CATEGORIES.length);
+            double usable = Math.max(1, trackH - thumbH);
+            double thumbTop = Math.max(categoryListTop, Math.min(categoryListBottom - thumbH, mouseY - categoryThumbGrabOffset));
+            categoryScroll = Math.max(0, Math.min(categoryMaxScroll, (int) Math.round((thumbTop - categoryListTop) / usable * categoryMaxScroll)));
+            return true;
+        }
+        return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        draggingPanel = false;
+        draggingSettingsScrollbar = false;
+        draggingCategoryScrollbar = false;
+        return super.mouseReleased(click);
     }
 
     @Override
