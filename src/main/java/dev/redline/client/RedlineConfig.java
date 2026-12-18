@@ -78,7 +78,7 @@ public final class RedlineConfig {
             hitSounds = readBoolean(json, "hitSounds", true);
             if (json.has("hitSoundVolume") && json.get("hitSoundVolume").isJsonPrimitive())
                 hitSoundVolume = Math.max(0.0F, Math.min(1.0F, json.get("hitSoundVolume").getAsFloat()));
-            if (json.has("hitSoundStyle")) hitSoundStyle = Math.floorMod(json.get("hitSoundStyle").getAsInt(), 11);
+            if (json.has("hitSoundStyle")) hitSoundStyle = Math.floorMod(json.get("hitSoundStyle").getAsInt(), 10);
             if (json.has("pixelSize")) pixelSize = Math.max(1, Math.min(8, json.get("pixelSize").getAsInt()));
             if (json.has("guiWidthPercent")) guiWidthPercent = Math.max(25, Math.min(95, json.get("guiWidthPercent").getAsInt()));
             if (json.has("guiHeightPercent")) guiHeightPercent = Math.max(25, Math.min(95, json.get("guiHeightPercent").getAsInt()));
