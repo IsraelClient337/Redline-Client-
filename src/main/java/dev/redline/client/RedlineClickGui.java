@@ -112,27 +112,27 @@ public final class RedlineClickGui extends Screen {
     protected void init() {
         compactLayout = width < 520 || height < 360;
         panelW = compactLayout
-                ? Math.max(1, Math.min(width - 20, width * 88 / 100))
+                ? Math.max(1, Math.min(width - 24, width * 82 / 100))
                 : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
         panelH = compactLayout
-                ? Math.max(1, Math.min(height - 20, height * 86 / 100))
+                ? Math.max(1, Math.min(height - 24, height * 78 / 100))
                 : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        sideW = compactLayout ? Math.min(88, Math.max(68, panelW / 4))
+        sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
                 : Math.min(150, Math.max(112, panelW / 4));
         contentX = panelX + sideW + (compactLayout ? 10 : 20);
         contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
         categoryListTop = panelY + (compactLayout ? 48 : 72);
         categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
         rowHeight = compactLayout
-                ? Math.max(34, Math.min(44, (panelH - 96) / 4))
+                ? Math.max(32, Math.min(38, (panelH - 88) / 4))
                 : 56;
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + (compactLayout ? 66 : 96);
-        listBottom = panelY + panelH - (compactLayout ? 28 : 48);
+        listTop = panelY + (compactLayout ? 60 : 96);
+        listBottom = panelY + panelH - (compactLayout ? 24 : 48);
         current = settings();
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
@@ -299,7 +299,7 @@ public final class RedlineClickGui extends Screen {
             soundPickerOpen = false;
             return true;
         }
-        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 48) {
+        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
             draggingPanel = true;
             dragOffsetX = mouseX - panelX;
             dragOffsetY = mouseY - panelY;
@@ -407,8 +407,8 @@ public final class RedlineClickGui extends Screen {
             contentX = panelX + sideW + (compactLayout ? 10 : 20);
             categoryListTop = panelY + (compactLayout ? 48 : 72);
             categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
-            listTop = panelY + (compactLayout ? 76 : 96);
-            listBottom = panelY + panelH - (compactLayout ? 30 : 48);
+            listTop = panelY + (compactLayout ? 60 : 96);
+            listBottom = panelY + panelH - (compactLayout ? 24 : 48);
             return true;
         }
         if (draggingSettingsScrollbar && maxScroll > 0) {
