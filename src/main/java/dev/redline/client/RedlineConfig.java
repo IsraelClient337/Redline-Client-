@@ -32,6 +32,9 @@ public final class RedlineConfig {
     public static boolean redlineOptimization = false;
     public static boolean rustEngineEnabled = false;
     public static boolean killAura = false;
+    public static boolean killAuraPlayers = true;
+    public static boolean killAuraMobs = false;
+    public static double killAuraRange = 4.2D;
     public static boolean playerEsp = false;
     public static boolean autoSprint = false;
     public static boolean noFall = false;
@@ -72,6 +75,9 @@ public final class RedlineConfig {
             redlineOptimization = readBoolean(json, "redlineOptimization", false);
             rustEngineEnabled = readBoolean(json, "rustEngineEnabled", false);
             killAura = readBoolean(json, "killAura", false);
+            killAuraPlayers = readBoolean(json, "killAuraPlayers", true);
+            killAuraMobs = readBoolean(json, "killAuraMobs", false);
+            if (json.has("killAuraRange")) killAuraRange = Math.max(1.0D, Math.min(6.0D, json.get("killAuraRange").getAsDouble()));
             playerEsp = readBoolean(json, "playerEsp", false);
             autoSprint = readBoolean(json, "autoSprint", false);
             noFall = readBoolean(json, "noFall", false);
@@ -121,6 +127,9 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("rustEngineEnabled", rustEngineEnabled);
         json.addProperty("killAura", killAura);
+        json.addProperty("killAuraPlayers", killAuraPlayers);
+        json.addProperty("killAuraMobs", killAuraMobs);
+        json.addProperty("killAuraRange", killAuraRange);
         json.addProperty("playerEsp", playerEsp);
         json.addProperty("autoSprint", autoSprint);
         json.addProperty("noFall", noFall);
