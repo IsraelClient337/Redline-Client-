@@ -34,6 +34,8 @@ public final class RedlineClickGui extends Screen {
     private int scroll;
     private int panelX, panelY, panelW, panelH, sideW, contentX, contentW;
     private int listTop, listBottom, maxScroll;
+    private int rowHeight = 56;
+    private boolean compactLayout;
     private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
@@ -108,22 +110,27 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(width - 16, Math.max(180, width * RedlineConfig.guiWidthPercent / 100));
-        panelH = Math.min(height - 16, Math.max(180, height * RedlineConfig.guiHeightPercent / 100));
+        compactLayout = width < 520 || height < 360;
+        panelW = compactLayout ? Math.max(1, width - 12)
+                : Math.min(width - 16, Math.max(240, width * RedlineConfig.guiWidthPercent / 100));
+        panelH = compactLayout ? Math.max(1, height - 12)
+                : Math.min(height - 16, Math.max(220, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        sideW = Math.min(154, Math.max(104, panelW / 4));
-        contentX = panelX + sideW + 22;
-        contentW = panelW - sideW - 42;
-        categoryListTop = panelY + 72;
-        categoryListBottom = panelY + panelH - 54;
+        sideW = compactLayout ? Math.min(82, Math.max(64, panelW / 4))
+                : Math.min(154, Math.max(104, panelW / 4));
+        contentX = panelX + sideW + (compactLayout ? 12 : 22);
+        contentW = Math.max(40, panelW - sideW - (compactLayout ? 30 : 42));
+        categoryListTop = panelY + (compactLayout ? 54 : 72);
+        categoryListBottom = panelY + panelH - (compactLayout ? 30 : 54);
+        rowHeight = compactLayout ? Math.max(32, Math.min(40, (panelH - 112) / 4)) : 56;
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + 96;
-        listBottom = panelY + panelH - 48;
+        listTop = panelY + (compactLayout ? 76 : 96);
+        listBottom = panelY + panelH - (compactLayout ? 30 : 48);
         current = settings();
-        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
@@ -138,11 +145,13 @@ public final class RedlineClickGui extends Screen {
 
         ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
         ctx.drawTextWithShadow(textRenderer, "REDLINE", panelX + 31, panelY + 16, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 112, panelY + 19, RED);
-        ctx.drawTextWithShadow(textRenderer, "RIGHT SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+        if (!compactLayout) {
+            ctx.drawTextWithShadow(textRenderer, "CLIENT  /  CONTROL CENTER", panelX + 112, panelY + 19, RED);
+            ctx.drawTextWithShadow(textRenderer, "RIGHT SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+        }
         ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF29202A);
         ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "MODULES", panelX + 16, panelY + 52, MUTED);
+        ctx.drawTextWithShadow(textRenderer, compactLayout ? "MENU" : "MODULES", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
 
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
@@ -168,20 +177,25 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFFFF8995);
         }
 
-        ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + 61, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "Click a module to toggle it. Your settings are saved automatically.", contentX, panelY + 80, MUTED);
+        ctx.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
+        if (!compactLayout) {
+            ctx.drawTextWithShadow(textRenderer, "Click a module to toggle it. Your settings are saved automatically.", contentX, panelY + 80, MUTED);
+        }
 
-        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         int end = Math.min(current.size(), scroll + visible);
         for (int i = scroll; i < end; i++) {
-            int y = listTop + (i - scroll) * 56;
+            int y = listTop + (i - scroll) * rowHeight;
             Setting setting = current.get(i);
             boolean enabled = setting.enabled().getAsBoolean();
             boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 50;
-            ctx.fill(contentX, y, contentX + contentW - 14, y + 50, hover ? CARD_HOVER : CARD);
-            ctx.fill(contentX, y, contentX + 2, y + 50, enabled ? RED : 0xFF414451);
-            ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + 13, y + 11, TEXT);
-            ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
+            int cardH = rowHeight - (compactLayout ? 4 : 6);
+            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? RED : 0xFF414451);
+            ctx.drawTextWithShadow(textRenderer, setting.name(), contentX + (compactLayout ? 7 : 13), y + (compactLayout ? 7 : 11), TEXT);
+            if (!compactLayout) {
+                ctx.drawTextWithShadow(textRenderer, setting.description(), contentX + 13, y + 31, MUTED);
+            }
             if (setting.name().equals("Hit Sound Style")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, RED);
             }
@@ -190,7 +204,7 @@ public final class RedlineClickGui extends Screen {
             }
             if (setting.name().equals("Hit Sound Volume")) {
                 int vx = contentX + contentW - 115;
-                int vy = y + 42;
+                int vy = y + (compactLayout ? 25 : 42);
                 int vw = 92;
                 ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF414451);
                 ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, RED);
@@ -201,9 +215,9 @@ public final class RedlineClickGui extends Screen {
                 ctx.drawTextWithShadow(textRenderer, "PLAY", contentX + contentW - 60, y + 23, TEXT);
             }
             int sx = contentX + contentW - 61;
-            int sy = y + 14;
+            int sy = y + (compactLayout ? 6 : 14);
             int sw = 42;
-            int sh = 22;
+            int sh = compactLayout ? 20 : 22;
             ctx.fill(sx, sy, sx + sw, sy + sh, enabled ? RED_SOFT : 0xFF3B3F4C);
             int knobX = enabled ? sx + sw - 19 : sx + 3;
             ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, enabled ? RED : 0xFF9A9EAA);
@@ -248,7 +262,7 @@ public final class RedlineClickGui extends Screen {
                 selected = i;
                 scroll = 0;
                 current = settings();
-                int visible = Math.max(1, (listBottom - listTop + 6) / 56);
+                int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
                 maxScroll = Math.max(0, current.size() - visible);
                 RedlineUiSound.play(false);
                 return true;
@@ -278,8 +292,8 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         for (int i = scroll; i < Math.min(current.size(), scroll + visible); i++) {
-            int y = listTop + (i - scroll) * 56;
-            if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + 56) {
+            int y = listTop + (i - scroll) * rowHeight;
+            if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
                 if (setting.name().equals("Hit Sound Volume")) {
                     int vx = contentX + contentW - 115;
@@ -329,13 +343,13 @@ public final class RedlineClickGui extends Screen {
             contentX = panelX + sideW + 22;
             categoryListTop = panelY + 72;
             categoryListBottom = panelY + panelH - 54;
-            listTop = panelY + 96;
-            listBottom = panelY + panelH - 48;
+            listTop = panelY + (compactLayout ? 76 : 96);
+            listBottom = panelY + panelH - (compactLayout ? 30 : 48);
             return true;
         }
         if (draggingSettingsScrollbar && maxScroll > 0) {
             int trackH = listBottom - listTop;
-            int visible = Math.max(1, (trackH + 6) / 56);
+            int visible = Math.max(1, Math.min(4, (trackH + 6) / rowHeight));
             int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
             double usable = Math.max(1, trackH - thumbH);
             double thumbTop = Math.max(listTop, Math.min(listBottom - thumbH, mouseY - settingsThumbGrabOffset));
