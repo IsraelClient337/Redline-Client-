@@ -77,6 +77,6 @@ public final class RedlineHitSounds {
             case 4, 6, 7 -> 0.9F;
             default -> 1.2F;
         };
-        client.getSoundManager().play(PositionedSoundInstance.master(SOUNDS[index], pitch, volume));
+        client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], pitch, volume));
     }
 }
