@@ -1,14 +1,14 @@
 {
-  "key.category.redlineclient.modules": "REDLINE Client",
+  "key.category.redlineclient.modules": "REDLINE — функции",
   "key.redlineclient.open_menu": "Открыть меню REDLINE",
-  "key.redlineclient.toggle_killaura": "Включить/выключить KillAura",
-  "key.redlineclient.toggle_player_esp": "Включить/выключить Player ESP",
-  "key.redlineclient.toggle_auto_sprint": "Включить/выключить AutoSprint",
-  "key.redlineclient.toggle_no_fall": "Включить/выключить NoFall",
+  "key.redlineclient.toggle_killaura": "Включить/выключить киллауру",
+  "key.redlineclient.toggle_player_esp": "Включить/выключить подсветку игроков",
+  "key.redlineclient.toggle_auto_sprint": "Включить/выключить автобег",
+  "key.redlineclient.toggle_no_fall": "Включить/выключить защиту от падения",
   "redlineclient.category.sounds": "Звуки",
-  "redlineclient.hud.ping": "Пинг HUD",
-  "redlineclient.hud.direction": "Направление HUD",
-  "redlineclient.hud.speed": "Скорость HUD",
-  "redlineclient.hud.biome": "Биом HUD",
-  "redlineclient.hud.time": "Время мира HUD"
+  "redlineclient.hud.ping": "Пинг",
+  "redlineclient.hud.direction": "Направление",
+  "redlineclient.hud.speed": "Скорость",
+  "redlineclient.hud.biome": "Биом",
+  "redlineclient.hud.time": "Время мира"
 }
