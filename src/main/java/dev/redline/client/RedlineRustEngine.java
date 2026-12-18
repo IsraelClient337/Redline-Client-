@@ -10,10 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class RedlineRustEngine {
-    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE-RUST");
+    private static final Logger LOGGER = LoggerFactory.getLogger("SKYLINE-RUST");
     private static final String RESOURCE = "/native/android-arm64/libredline_engine.so";
     private static volatile boolean loaded;
     private static volatile boolean attempted;
+    private static volatile String unavailableReason = "Rust Engine ещё не запускался";
 
     private RedlineRustEngine() {}
 
@@ -27,15 +28,17 @@ public final class RedlineRustEngine {
         boolean android = isAndroidRuntime();
         boolean arm64 = arch.equals("aarch64") || arch.equals("arm64");
         if (!os.contains("linux") || !arm64 || !android) {
-            LOGGER.info("Rust Engine: Android ARM64 runtime not detected (os={}, arch={}, vm={}, vendor={})",
-                    os, arch, System.getProperty("java.vm.name", ""),
+            unavailableReason = "Нужен Android ARM64. Переключать лаунчер в отдельный Java-режим не требуется.";
+            LOGGER.info("Rust Engine unavailable: {} (os={}, arch={}, vm={}, vendor={})",
+                    unavailableReason, os, arch, System.getProperty("java.vm.name", ""),
                     System.getProperty("java.vm.vendor", System.getProperty("java.vendor", "")));
             return false;
         }
 
         try (InputStream input = RedlineRustEngine.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
-                LOGGER.warn("Rust Engine: Android ARM64 library is not packaged in this build");
+                unavailableReason = "В этой сборке нет ARM64-библиотеки Rust Engine.";
+                LOGGER.warn("Rust Engine unavailable: {}", unavailableReason);
                 return false;
             }
             Path directory = FabricLoader.getInstance().getConfigDir().resolve("redline/native");
@@ -46,10 +49,13 @@ public final class RedlineRustEngine {
 
             nativeCompute(0x5245444C494E45L, 64);
             loaded = true;
+            unavailableReason = "";
             LOGGER.info("Rust Engine loaded successfully for Android ARM64");
             return true;
         } catch (IOException | LinkageError | SecurityException exception) {
-            LOGGER.warn("Rust Engine could not be loaded; Java mode remains active", exception);
+            unavailableReason = "Не удалось загрузить Rust Engine: " + exception.getClass().getSimpleName()
+                    + (exception.getMessage() == null ? "" : " — " + exception.getMessage());
+            LOGGER.warn("Rust Engine unavailable: {}", unavailableReason, exception);
             return false;
         }
     }
@@ -76,6 +82,10 @@ public final class RedlineRustEngine {
 
     public static boolean isLoaded() {
         return loaded;
+    }
+
+    public static String getUnavailableReason() {
+        return unavailableReason;
     }
 
     public static boolean setEnabled(boolean enabled) {
