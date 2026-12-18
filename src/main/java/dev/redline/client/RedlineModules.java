@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -23,7 +24,7 @@ public final class RedlineModules {
             respawnRequested = false;
         } else if (!respawnRequested) {
             try {
-                self.requestRespawn();
+                if (client.player instanceof ClientPlayerEntity clientPlayer) clientPlayer.requestRespawn();
                 respawnRequested = true;
             } catch (RuntimeException exception) {
                 RedlineConfig.autoRespawn = false;
