@@ -70,11 +70,12 @@ def main():
             md.rectangle((x+7,y+7,x+57,y+57), fill=(10,7,18,255))
     moon.save(environment / "moon_phases.png")
 
-    metadata = {"pack": {"pack_format": 75, "description": "REDLINE • Crimson Moon"}}
+    metadata = {"pack": {"pack_format": 75, "description": "REDLINE • Crimson Moon • pack-v2"}}
     (ROOT / "pack.mcmeta").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (ROOT / "INSTALL.txt").write_text(
         "REDLINE RESOURCE PACK — Minecraft Java 1.21.11\n"
-        "This pack is downloaded and enabled automatically by REDLINE Client.\n",
+        "This pack is downloaded and enabled automatically by REDLINE Client.\n"
+        "Pack version: v2.\n",
         encoding="utf-8"
     )
 
