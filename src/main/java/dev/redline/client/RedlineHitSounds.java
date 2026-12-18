@@ -71,7 +71,7 @@ public final class RedlineHitSounds {
     private static void playRandom(MinecraftClient client) {
         if (client == null || client.getSoundManager() == null) return;
         long now = System.nanoTime();
-        if (now - lastPlayedAt < 75_000_000L) return;
+        if (now - lastPlayedAt < 110_000_000L) return;
         lastPlayedAt = now;
 
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
@@ -85,6 +85,6 @@ public final class RedlineHitSounds {
             case 4, 6, 7 -> 0.9F;
             default -> 1.2F;
         };
-        client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], pitch, volume));
+        client.getSoundManager().play(PositionedSoundInstance.master(SOUNDS[index], pitch, volume));
     }
 }
