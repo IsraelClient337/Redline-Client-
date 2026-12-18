@@ -9,10 +9,10 @@ Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
 
 ## Implemented in source
 - Enter opens/closes the SKYLINE ClickGUI.
-- Black/red responsive interface with HUD, Render, Effects, Interface and Performance categories.
+- Dark navy/blue responsive interface with HUD, Render, Effects, Interface and Performance categories.
 - Toggleable FPS, coordinates and armor-count HUD elements.
 - HUD is drawn in-game and can be individually toggled in ClickGUI.
-- Settings persist as JSON in config/skyline-client.json.
+- Settings persist as JSON in config/redline-client.json.
 - The GUI does not pause single-player gameplay.
 
 ## Not implemented yet
