@@ -111,24 +111,28 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         compactLayout = width < 520 || height < 360;
-        panelW = compactLayout ? Math.max(1, width - 12)
-                : Math.min(width - 16, Math.max(240, width * RedlineConfig.guiWidthPercent / 100));
-        panelH = compactLayout ? Math.max(1, height - 12)
-                : Math.min(height - 16, Math.max(220, height * RedlineConfig.guiHeightPercent / 100));
+        panelW = compactLayout
+                ? Math.max(1, Math.min(width - 20, width * 88 / 100))
+                : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
+        panelH = compactLayout
+                ? Math.max(1, Math.min(height - 20, height * 86 / 100))
+                : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        sideW = compactLayout ? Math.min(82, Math.max(64, panelW / 4))
-                : Math.min(154, Math.max(104, panelW / 4));
-        contentX = panelX + sideW + (compactLayout ? 12 : 22);
-        contentW = Math.max(40, panelW - sideW - (compactLayout ? 30 : 42));
-        categoryListTop = panelY + (compactLayout ? 54 : 72);
-        categoryListBottom = panelY + panelH - (compactLayout ? 30 : 54);
-        rowHeight = compactLayout ? Math.max(32, Math.min(40, (panelH - 112) / 4)) : 56;
+        sideW = compactLayout ? Math.min(88, Math.max(68, panelW / 4))
+                : Math.min(150, Math.max(112, panelW / 4));
+        contentX = panelX + sideW + (compactLayout ? 10 : 20);
+        contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
+        categoryListTop = panelY + (compactLayout ? 48 : 72);
+        categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
+        rowHeight = compactLayout
+                ? Math.max(34, Math.min(44, (panelH - 96) / 4))
+                : 56;
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + (compactLayout ? 76 : 96);
-        listBottom = panelY + panelH - (compactLayout ? 30 : 48);
+        listTop = panelY + (compactLayout ? 66 : 96);
+        listBottom = panelY + panelH - (compactLayout ? 28 : 48);
         current = settings();
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
@@ -319,7 +323,7 @@ public final class RedlineClickGui extends Screen {
                 return true;
             }
         }
-        int visible = Math.max(1, (listBottom - listTop + 6) / 56);
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         int settingsTrackX = panelX + panelW - 25;
         int settingsTrackH = listBottom - listTop;
         int settingsThumbH = Math.max(28, settingsTrackH * visible / Math.max(1, current.size()));
@@ -400,9 +404,9 @@ public final class RedlineClickGui extends Screen {
         if (draggingPanel) {
             panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
             panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
-            contentX = panelX + sideW + 22;
-            categoryListTop = panelY + 72;
-            categoryListBottom = panelY + panelH - 54;
+            contentX = panelX + sideW + (compactLayout ? 10 : 20);
+            categoryListTop = panelY + (compactLayout ? 48 : 72);
+            categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
             listTop = panelY + (compactLayout ? 76 : 96);
             listBottom = panelY + panelH - (compactLayout ? 30 : 48);
             return true;
