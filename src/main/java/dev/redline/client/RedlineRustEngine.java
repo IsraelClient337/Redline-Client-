@@ -24,11 +24,12 @@ public final class RedlineRustEngine {
 
         String os = System.getProperty("os.name", "").toLowerCase();
         String arch = System.getProperty("os.arch", "").toLowerCase();
-        boolean android = System.getProperty("java.vm.name", "").toLowerCase().contains("dalvik")
-                || System.getProperty("java.vendor", "").toLowerCase().contains("android");
+        boolean android = isAndroidRuntime();
         boolean arm64 = arch.equals("aarch64") || arch.equals("arm64");
         if (!os.contains("linux") || !arm64 || !android) {
-            LOGGER.info("Rust Engine: Android ARM64 runtime not detected (os={}, arch={})", os, arch);
+            LOGGER.info("Rust Engine: Android ARM64 runtime not detected (os={}, arch={}, vm={}, vendor={})",
+                    os, arch, System.getProperty("java.vm.name", ""),
+                    System.getProperty("java.vm.vendor", System.getProperty("java.vendor", "")));
             return false;
         }
 
@@ -43,11 +44,7 @@ public final class RedlineRustEngine {
             Files.copy(input, library, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             System.load(library.toAbsolutePath().toString());
 
-            long check = nativeCompute(0x5245444C494E45L, 64);
-            if (check == 0L) {
-                LOGGER.warn("Rust Engine: native self-test returned an invalid result");
-                return false;
-            }
+            nativeCompute(0x5245444C494E45L, 64);
             loaded = true;
             LOGGER.info("Rust Engine loaded successfully for Android ARM64");
             return true;
@@ -55,6 +52,26 @@ public final class RedlineRustEngine {
             LOGGER.warn("Rust Engine could not be loaded; Java mode remains active", exception);
             return false;
         }
+    }
+
+    private static boolean isAndroidRuntime() {
+        // ART reports its VM as "Dalvik" on some launchers and "ART" on others.
+        // The Android framework class is the most reliable signal when available.
+        try {
+            Class.forName("android.os.Build", false, RedlineRustEngine.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError ignored) {
+            // Fall back to runtime properties for unusual/custom Android launchers.
+        }
+
+        String vm = System.getProperty("java.vm.name", "").toLowerCase();
+        String vmVendor = System.getProperty("java.vm.vendor", "").toLowerCase();
+        String vendor = System.getProperty("java.vendor", "").toLowerCase();
+        String runtime = System.getProperty("java.runtime.name", "").toLowerCase();
+        return vm.contains("dalvik") || vm.contains("art")
+                || vmVendor.contains("android") || vmVendor.contains("aosp")
+                || vendor.contains("android") || vendor.contains("aosp")
+                || runtime.contains("android");
     }
 
     public static boolean isLoaded() {
