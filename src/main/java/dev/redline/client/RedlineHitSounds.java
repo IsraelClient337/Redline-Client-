@@ -19,7 +19,7 @@ public final class RedlineHitSounds {
     };
 
     private static final SoundEvent[] SOUNDS = {
-            SoundEvents.BLOCK_NOTE_BLOCK_PLING,
+            SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
             SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
             SoundEvents.BLOCK_ANVIL_LAND,
             SoundEvents.ENTITY_WARDEN_HEARTBEAT,
