@@ -27,7 +27,7 @@ public final class RedlineHitSounds {
             return;
         }
         for (LivingEntity entity : client.world.getEntitiesByClass(LivingEntity.class,
-                client.player.getBoundingBox().expand(8.0), living -> living != client.player && living.isAlive())) {
+                client.player.getBoundingBox().expand(16.0), living -> living != client.player && !living.isRemoved())) {
             float health = entity.getHealth();
             Float previous = LAST_HEALTH.put(entity.getId(), health);
             if (previous != null && health < previous - 0.01F) playRandom();
