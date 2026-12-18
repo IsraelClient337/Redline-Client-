@@ -20,7 +20,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class RedlineClient implements ClientModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE");
+    private static final Logger LOGGER = LoggerFactory.getLogger("SKYLINE");
     private static final Set<String> REPORTED_FAILURES = new HashSet<>();
 
     private KeyBinding openMenuKey;
@@ -110,7 +110,7 @@ public final class RedlineClient implements ClientModInitializer {
             action.run();
         } catch (RuntimeException exception) {
             if (REPORTED_FAILURES.add(feature)) {
-                LOGGER.error("REDLINE callback failed: {}", feature, exception);
+                LOGGER.error("SKYLINE callback failed: {}", feature, exception);
             }
         }
     }
