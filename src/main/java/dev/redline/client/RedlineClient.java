@@ -32,6 +32,7 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
+        // Respect the user's saved ClickGUI toggle; do not force-enable Rust on every launch.
         if (RedlineConfig.rustEngineEnabled && !RedlineRustEngine.load()) {
             RedlineConfig.rustEngineEnabled = false;
             RedlineConfig.save();
