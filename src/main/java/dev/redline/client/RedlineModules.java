@@ -207,7 +207,8 @@ public final class RedlineModules {
                 // every tick (which caused the aura to flick between nearby entities).
                 LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
                 if (target == null) {
-                    target = findNextTarget(client, self, null);
+                    target = RedlineConfig.targetSelector
+                            ? findCrosshairTarget(client, self) : findNextTarget(client, self, null);
                     currentAuraTarget = target == null ? null : target.getUuid();
                 }
                 if (target != null) {
@@ -243,25 +244,45 @@ public final class RedlineModules {
     }
 
     private static void selectBestWeapon(PlayerEntity player) {
-        int best = -1;
+        int bestSlot = -1;
+        int bestScore = 0;
         for (int slot = 0; slot < 9; slot++) {
             var stack = player.getInventory().getStack(slot);
-            if (stack.isOf(Items.NETHERITE_SWORD) || stack.isOf(Items.DIAMOND_SWORD)
-                    || stack.isOf(Items.IRON_SWORD) || stack.isOf(Items.GOLDEN_SWORD)
-                    || stack.isOf(Items.STONE_SWORD) || stack.isOf(Items.WOODEN_SWORD)) {
-                best = slot;
-                break;
+            int score = stack.isOf(Items.NETHERITE_SWORD) ? 8
+                    : stack.isOf(Items.DIAMOND_SWORD) ? 7
+                    : stack.isOf(Items.IRON_SWORD) ? 6
+                    : stack.isOf(Items.NETHERITE_AXE) ? 5
+                    : stack.isOf(Items.DIAMOND_AXE) ? 4
+                    : stack.isOf(Items.GOLDEN_SWORD) ? 3
+                    : stack.isOf(Items.IRON_AXE) ? 3
+                    : stack.isOf(Items.STONE_SWORD) ? 2
+                    : stack.isOf(Items.STONE_AXE) ? 2
+                    : stack.isOf(Items.WOODEN_SWORD) || stack.isOf(Items.WOODEN_AXE)
+                    || stack.isOf(Items.GOLDEN_AXE) ? 1 : 0;
+            if (score > bestScore) {
+                bestScore = score;
+                bestSlot = slot;
             }
-            if (best < 0 && (stack.isOf(Items.NETHERITE_AXE) || stack.isOf(Items.DIAMOND_AXE)
-                    || stack.isOf(Items.IRON_AXE) || stack.isOf(Items.GOLDEN_AXE)
-                    || stack.isOf(Items.STONE_AXE) || stack.isOf(Items.WOODEN_AXE))) best = slot;
         }
-        if (best >= 0) player.getInventory().setSelectedSlot(best);
+        if (bestSlot >= 0) player.getInventory().setSelectedSlot(bestSlot);
     }
 
     private static void syncMovementKey(MinecraftClient client, KeyBinding key) {
         int code = InputUtil.fromTranslationKey(key.getBoundKeyTranslationKey()).getCode();
         key.setPressed(code >= 0 && InputUtil.isKeyPressed(client.getWindow(), code));
+    }
+
+    private static LivingEntity findCrosshairTarget(MinecraftClient client, PlayerEntity self) {
+        if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity candidate
+                && candidate != self && candidate.isAlive() && candidate.isAttackable()
+                && !candidate.isRemoved() && !candidate.isSpectator()
+                && !(candidate instanceof ArmorStandEntity)
+                && !(candidate instanceof PlayerEntity player && player.isCreative())
+                && self.distanceTo(candidate) <= AIM_RANGE) {
+            return candidate;
+        }
+        return findNextTarget(client, self, null);
     }
 
     private static LivingEntity findNextTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
