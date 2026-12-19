@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
@@ -26,13 +27,14 @@ public final class RedlineHitSounds {
 
     private static final SoundEvent[] SOUNDS = new SoundEvent[SOUND_IDS.length];
 
-    static {
+    private RedlineHitSounds() {}
+
+    public static void register() {
         for (int i = 0; i < SOUND_IDS.length; i++) {
-            SOUNDS[i] = SoundEvent.of(Identifier.of("redlineclient", "hit." + SOUND_IDS[i]));
+            Identifier id = Identifier.of("redlineclient", "hit." + SOUND_IDS[i]);
+            SOUNDS[i] = Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
         }
     }
-
-    private RedlineHitSounds() {}
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null || client.world == null || !RedlineConfig.hitSounds) {
@@ -77,7 +79,7 @@ public final class RedlineHitSounds {
 
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
-        if (volume <= 0.0F) return;
+        if (volume <= 0.0F || SOUNDS[index] == null) return;
         client.getSoundManager().play(PositionedSoundInstance.ui(SOUNDS[index], 1.0F, volume));
     }
 }
