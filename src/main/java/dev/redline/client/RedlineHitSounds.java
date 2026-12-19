@@ -8,20 +8,19 @@ import net.minecraft.util.Identifier;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Custom REDLINE hit sounds generated and packaged by the build. */
+/** Original hit sound effects downloaded and packaged by the build. */
 public final class RedlineHitSounds {
     private static final Map<Integer, Float> LAST_HEALTH = new HashMap<>();
     private static final Map<Integer, Integer> LAST_HURT_TIME = new HashMap<>();
 
     private static final String[] STYLE_NAMES = {
-            "Apple Pay", "UwU", "Metal Hit", "Vine Boom", "Bruh",
-            "Metal Pipe", "Windows Error", "Oof", "Discord", "Alarm"
+            "UwU", "Metal Hit", "Vine Boom", "Bruh",
+            "Metal Pipe", "Windows XP Error", "Roblox Oof", "Discord Ping"
     };
 
     private static final SoundEvent[] SOUNDS = {
-            sound("apple_pay"), sound("uwu"), sound("metal_hit"), sound("vine_boom"),
-            sound("bruh"), sound("metal_pipe"), sound("windows_error"), sound("oof"),
-            sound("discord"), sound("alarm")
+            sound("uwu"), sound("metal_hit"), sound("vine_boom"), sound("bruh"),
+            sound("metal_pipe"), sound("windows_error"), sound("oof"), sound("discord")
     };
 
     private static SoundEvent sound(String name) {
