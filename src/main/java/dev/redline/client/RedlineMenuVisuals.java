@@ -21,12 +21,14 @@ public final class RedlineMenuVisuals {
     private RedlineMenuVisuals() {}
 
     public static void renderBackdrop(DrawContext context, int width, int height) {
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, MENU_BACKGROUND,
-                0, 0, 0.0F, 0.0F, width, height, 224, 126, 224, 126);
-        // Keep menu text readable without hiding the selected illustration.
-        context.fill(0, 0, width, height, 0x35020A1B);
-        int glow = 0x2439A9FF;
-        context.fill(0, height - 3, width, height, glow);
+        context.fill(0, 0, width, height, 0xFF050608);
+    }
+
+    public static void renderTitleMask(DrawContext context, int width, int height) {
+        int left = Math.max(0, width / 2 - 190);
+        int right = Math.min(width, width / 2 + 190);
+        int bottom = Math.min(height, Math.max(96, height / 2 - 8));
+        context.fill(left, 0, right, bottom, 0xFF050608);
     }
 
     public static void renderOverlay(DrawContext context, int width, int height) {
@@ -34,11 +36,6 @@ public final class RedlineMenuVisuals {
         int left = Math.max(12, width * 7 / 100);
         int top = Math.max(12, height * 7 / 100);
         context.drawTextWithShadow(renderer, "ISRAEL CLIENT", left, top, BLUE);
-        context.drawTextWithShadow(renderer, "FABRIC 1.21.11  /  ISRAEL EDITION", left, top + 15, WHITE);
-        String tagline = "Made in blue and white";
-        int taglineWidth = renderer.getWidth(tagline);
-        context.drawTextWithShadow(renderer, tagline, width - taglineWidth - 18, height - 24, WHITE);
-        context.fill(width - taglineWidth - 20, height - 9, width - 18, height - 7, BLUE_DARK);
     }
 
     public static void renderModernButtons(DrawContext context, List<? extends ClickableWidget> buttons, int mouseX, int mouseY) {
