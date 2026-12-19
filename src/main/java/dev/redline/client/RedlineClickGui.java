@@ -81,7 +81,7 @@ public final class RedlineClickGui extends Screen {
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
-            case 5 -> list.add(s("Киллаура", "Наводит взгляд на ближайших мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 5 -> list.add(s("Киллаура", "Наводится на ближайшего игрока и атакует его", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
                 list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
