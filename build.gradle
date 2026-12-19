@@ -34,7 +34,18 @@ tasks.register("buildRedlineResourcePack", Exec) {
     inputs.file("resource-packs/REDLINE_Resource_Pack/build_pack.py")
     outputs.file("dist/Israel_Flag_Resource_Pack.zip")
 }
+tasks.register("generateIsraelMenuBackground") {
+    def encodedImage = file("resource-packs/REDLINE_Resource_Pack/israel_menu_background.png.b64")
+    def outputImage = file("src/main/resources/assets/redlineclient/textures/gui/israel_menu_background.png")
+    inputs.file(encodedImage)
+    outputs.file(outputImage)
+    doLast {
+        outputImage.parentFile.mkdirs()
+        outputImage.bytes = java.util.Base64.decoder.decode(encodedImage.getText("UTF-8").trim())
+    }
+}
 processResources {
+    dependsOn tasks.named("generateIsraelMenuBackground")
     dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
     from("build/generated/sky-mods")
     from("dist/Israel_Flag_Resource_Pack.zip") {
