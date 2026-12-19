@@ -28,6 +28,8 @@ public final class RedlineClient implements ClientModInitializer {
     private static final Set<String> REPORTED_FAILURES = new HashSet<>();
     private static boolean lastHitboxEspState = false;
     private static boolean hitboxEspSynced = false;
+    private static boolean lastXrayState = false;
+    private static boolean xraySynced = false;
 
     private KeyBinding openMenuKey;
     private KeyBinding killAuraKey;
@@ -64,15 +66,17 @@ public final class RedlineClient implements ClientModInitializer {
             if (screen instanceof TitleScreen) {
                 safe("title menu button layout", () ->
                         RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight));
-                ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) -> {
-                    safe("title menu anime background", () ->
-                            RedlineMenuVisuals.renderBackdrop(context, scaledWidth, scaledHeight));
+                ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
+                        safe("black title background", () ->
+                                RedlineMenuVisuals.renderBackdrop(context, scaledWidth, scaledHeight)));
+                ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, tickDelta) -> {
+                    safe("hide vanilla title logo", () ->
+                            RedlineMenuVisuals.renderTitleMask(context, scaledWidth, scaledHeight));
                     safe("title menu overlay", () ->
                             RedlineMenuVisuals.renderOverlay(context, scaledWidth, scaledHeight));
+                    safe("title menu buttons", () ->
+                            RedlineMenuVisuals.renderModernButtons(context, Screens.getButtons(screen), mouseX, mouseY));
                 });
-                ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, tickDelta) ->
-                        safe("title menu buttons", () ->
-                                RedlineMenuVisuals.renderModernButtons(context, Screens.getButtons(screen), mouseX, mouseY)));
             }
         });
 
@@ -81,6 +85,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("HUD tick", () -> RedlineHud.tick(client));
             safe("module tick", () -> RedlineModules.tick(client));
             safe("through-wall player hitboxes", RedlineClient::syncPlayerHitboxes);
+            safe("X-Ray state sync", RedlineClient::syncXray);
             safe("hit sounds", () -> RedlineHitSounds.tick(client));
 
             while (openMenuKey.wasPressed()) {
@@ -111,6 +116,15 @@ public final class RedlineClient implements ClientModInitializer {
                 safe("HUD rendering", () -> RedlineHud.render(drawContext)));
         WorldRenderEvents.AFTER_ENTITIES.register(context ->
                 safe("X-Ray and player hitbox rendering", () -> RedlineWorldRender.render(context)));
+    }
+
+    private static void syncXray() {
+        boolean enabled = RedlineConfig.xray;
+        if (xraySynced && lastXrayState == enabled) return;
+        XRayConfigManager.get().enabled = enabled;
+        XRayConfigManager.save();
+        lastXrayState = enabled;
+        xraySynced = true;
     }
 
     private static void syncPlayerHitboxes() {
