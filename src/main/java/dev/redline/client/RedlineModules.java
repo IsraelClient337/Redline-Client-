@@ -129,11 +129,14 @@ public final class RedlineModules {
         java.util.List<LivingEntity> targets = client.world.getEntitiesByClass(
                 LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), candidate ->
                         candidate != self && !(candidate instanceof ArmorStandEntity)
-                                && candidate.isAlive() && !candidate.isRemoved()
+                                && candidate.isAlive() && candidate.isAttackable() && !candidate.isRemoved()
                                 && !candidate.isSpectator()
                                 && !(candidate instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(candidate) <= AIM_RANGE);
         if (targets.isEmpty()) return null;
+        // Prefer the nearest attackable living entity; hologram/nameplate entities
+        // that cannot be attacked are filtered before this point.
+        targets.sort(java.util.Comparator.comparingDouble(self::squaredDistanceTo));
         if (currentUuid == null) return targets.get(0);
         for (int i = 0; i < targets.size(); i++) {
             if (targets.get(i).getUuid().equals(currentUuid)) {
@@ -148,7 +151,7 @@ public final class RedlineModules {
         for (LivingEntity candidate : client.world.getEntitiesByClass(
                 LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), entity ->
                         entity.getUuid().equals(uuid) && entity != self
-                                && !(entity instanceof ArmorStandEntity) && entity.isAlive()
+                                && !(entity instanceof ArmorStandEntity) && entity.isAlive() && entity.isAttackable()
                                 && !entity.isRemoved() && !entity.isSpectator()
                                 && !(entity instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(entity) <= AIM_RANGE)) return candidate;
