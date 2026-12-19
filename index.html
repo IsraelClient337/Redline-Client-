@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="description" content="Redline Client — Fabric client for Minecraft Java Edition.">
+<title>REDLINE CLIENT</title>
+<style>
+:root{color-scheme:dark;--red:#ff3038;--bg:#09090b;--panel:#121216;--muted:#a5a5ad}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#351014 0,transparent 42%),var(--bg);color:#f5f5f6;font:16px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;padding:24px 0}.brand{font-weight:950;letter-spacing:.16em}.brand b{color:var(--red)}.tag{color:var(--muted);font-size:13px}
+.hero{min-height:67vh;display:grid;place-items:center;text-align:center;padding:70px 0 80px}.eyebrow{color:var(--red);font-weight:800;letter-spacing:.24em;font-size:12px}.hero h1{font-size:clamp(48px,10vw,104px);line-height:.95;letter-spacing:-.07em;margin:18px 0}.hero h1 span{color:var(--red);text-shadow:0 0 35px #ff303844}.lead{color:#c2c2c9;max-width:590px;margin:0 auto 30px}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #3b3b43;border-radius:10px;padding:14px 22px;color:#fff;font-weight:800;transition:.2s}.btn.primary{background:var(--red);border-color:var(--red);box-shadow:0 8px 35px #ff303833}.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.status{font-size:12px;color:var(--muted);margin-top:14px;min-height:18px}
+.section{padding:40px 0 70px}.section h2{text-align:center;font-size:28px;margin:0 0 24px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(145deg,#17171d,#101014);border:1px solid #292930;border-radius:14px;padding:22px}.card strong{display:block;margin-bottom:6px}.card p{margin:0;color:var(--muted);font-size:14px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#57db86;margin-right:8px;box-shadow:0 0 10px #57db86}
+.online{margin:10px auto 70px;max-width:620px;text-align:center;background:linear-gradient(145deg,#191216,#111115);border:1px solid #492126;border-radius:18px;padding:28px}.online .label{font-size:12px;letter-spacing:.18em;color:#c2a6a8;font-weight:800}.number{font-size:clamp(54px,10vw,76px);font-weight:950;letter-spacing:-.06em;color:var(--red);font-variant-numeric:tabular-nums;text-shadow:0 0 28px #ff303833}.sub{font-size:12px;color:var(--muted)}footer{border-top:1px solid #25252b;padding:24px 0 34px;color:#777780;font-size:12px;text-align:center}
+@media(max-width:700px){.cards{grid-template-columns:1fr}.hero{min-height:60vh}.nav{padding:18px 0}}
+</style>
+</head>
+<body>
+<header class="wrap nav"><div class="brand">REDLINE <b>CLIENT</b></div><div class="tag">MINECRAFT JAVA · FABRIC</div></header>
+<main>
+<section class="wrap hero"><div><div class="eyebrow">BUILT FOR PERFORMANCE</div><h1>REDLINE<br><span>CLIENT</span></h1><p class="lead">Клиентский Fabric-мод для Minecraft Java Edition. Функции, настройки и производительность — в одном клиенте.</p><div class="actions"><a class="btn primary" id="download" href="https://github.com/silonazar05-arch/Redline-Client-/releases" target="_blank" rel="noopener">СКАЧАТЬ КЛИЕНТ</a><a class="btn" href="https://github.com/silonazar05-arch/Redline-Client-" target="_blank" rel="noopener">GITHUB REPOSITORY</a></div><div class="status" id="version">Проверяем последнюю версию…</div></div></section>
+<section class="wrap section"><h2>ВОЗМОЖНОСТИ</h2><div class="cards">
+<div class="card"><strong>Combat</strong><p>Гибкие боевые настройки и управление функциями.</p></div>
+<div class="card"><strong>Visuals</strong><p>Настраиваемое отображение и визуальные эффекты.</p></div>
+<div class="card"><strong>Performance</strong><p>Оптимизации клиента и настройки производительности.</p></div>
+</div></section>
+<section class="wrap online"><div class="label">COMMUNITY COUNTER</div><div class="number" id="players">1,042</div><div class="sub">Игроков · демонстрационный счётчик, не данные с игровых серверов</div></section>
+</main>
+<footer>REDLINE CLIENT · Неофициальный клиентский мод. Minecraft — товарный знак Mojang Studios.</footer>
+<script>
+(()=>{const n=document.getElementById('players');let value=1042;function tick(){const target=1000+Math.floor(Math.random()*101);const start=value,begin=performance.now(),duration=1100+Math.random()*900;function frame(now){const p=Math.min(1,(now-begin)/duration);value=Math.round(start+(target-start)*(p*p*(3-2*p)));n.textContent=value.toLocaleString('en-US');if(p<1)requestAnimationFrame(frame);else setTimeout(tick,900+Math.random()*1700)}requestAnimationFrame(frame)}setTimeout(tick,1800);
+fetch('https://api.github.com/repos/silonazar05-arch/Redline-Client-/releases/latest').then(r=>{if(!r.ok)throw 0;return r.json()}).then(release=>{const asset=(release.assets||[]).find(a=>a.name.toLowerCase().endsWith('.jar'));if(asset){document.getElementById('download').href=asset.browser_download_url;document.getElementById('download').textContent='СКАЧАТЬ '+release.tag_name.toUpperCase();document.getElementById('version').textContent='Последняя версия: '+release.tag_name+' · '+asset.name}else{document.getElementById('version').textContent='Релиз JAR появится здесь после публикации сборки.'}}).catch(()=>{document.getElementById('version').textContent='Список релизов временно недоступен.'});
+})();
+</script>
+</body></html>
