@@ -364,17 +364,17 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(px, py, px + pw, py + 3, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
-            int cols = pw < 250 ? 1 : 2;
+            int cols = pw < 190 ? 1 : (pw < 270 ? 2 : 3);
             int cellW = (pw - 28) / cols;
-            int cellH = 34;
+            int cellH = 25;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
                 int row = n / cols;
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
-                ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF174B78 : CARD);
-                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 10, chosen ? TEXT : MUTED);
+                ctx.fill(cx, cy, cx + cellW - 6, cy + 21, chosen ? 0xFF174B78 : CARD);
+                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 7, chosen ? TEXT : MUTED);
                 if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, accentColor());
             }
         }
