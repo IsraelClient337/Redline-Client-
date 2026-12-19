@@ -43,6 +43,13 @@ public final class RedlineModules {
         if (client == null) return;
         // Restore the user's frame-rate cap even after disconnecting or leaving a world.
         if (client.player == null || client.world == null) {
+            // A death/respawn or world transition resets the player's age counter.
+            // Clear KillAura's lock and attack timer so the negative age delta cannot
+            // freeze automatic attacks after the player respawns.
+            currentAuraTarget = null;
+            lastAuraAttackTick = -1;
+            respawnRequested = false;
+            OTHER_PLAYER_GROUND.clear();
             if (dynamicFpsLimited) {
                 if (savedMaxFps != null) client.options.getMaxFps().setValue(savedMaxFps);
                 client.options.write();
