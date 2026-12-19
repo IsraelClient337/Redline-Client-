@@ -16,6 +16,16 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     include(modImplementation("curse.maven:better-xray-1713176:10137864"))
+
+    // Bundled, version-pinned performance stack for Minecraft 1.21.11 / Fabric.
+    include(modImplementation("maven.modrinth:AANobbMI:YDluZZCl")) // Sodium: terrain renderer
+    include(modImplementation("maven.modrinth:gvQqBUqZ:Ow7wA0kG")) // Lithium: game logic
+    include(modImplementation("maven.modrinth:uXXizFIs:Ii0gP3D8")) // FerriteCore: memory use
+    include(modImplementation("maven.modrinth:5ZwdcRci:H6kGSQ5g")) // ImmediatelyFast: GUI/entity rendering
+    include(modImplementation("maven.modrinth:NNAgCjsB:TEVSrwME")) // Entity Culling: hidden entities
+    include(modImplementation("maven.modrinth:51shyZVL:kWU8mVq5")) // More Culling: hidden block faces
+    include(modImplementation("maven.modrinth:9s6osm5g:H5PKdRcX")) // Cloth Config: More Culling config
+    include(modImplementation("curse.maven:badoptimizations-949555:7338756")) // BadOptimizations: client-side fixes
 }
 tasks.register("downloadSkyMods", Exec) {
     workingDir projectDir
