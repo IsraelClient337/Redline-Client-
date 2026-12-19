@@ -261,7 +261,7 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("optimizationDefaultMigrated", optimizationDefaultMigrated);
         json.addProperty("killAura", killAura);
-        json.addProperty("playerEsp", false);
+        json.addProperty("playerEsp", playerEsp);
         json.addProperty("xray", xray);
         json.addProperty("fulbright", fulbright);
         json.addProperty("playerHitboxes", playerHitboxes);
