@@ -41,6 +41,7 @@ public final class RedlineConfig {
     public static boolean cpsDisplay = false;
     public static boolean pingDisplay = false;
     public static boolean entityCulling = true;
+    public static boolean playerOptimization = true;
     public static boolean particleLimiter = false;
     public static boolean dynamicFps = false;
     public static boolean lowGraphicsProfile = false;
@@ -132,6 +133,7 @@ public final class RedlineConfig {
             cpsDisplay = readBoolean(json, "cpsDisplay", false);
             pingDisplay = readBoolean(json, "pingDisplay", false);
             entityCulling = readBoolean(json, "entityCulling", true);
+            playerOptimization = readBoolean(json, "playerOptimization", true);
             particleLimiter = readBoolean(json, "particleLimiter", false);
             dynamicFps = readBoolean(json, "dynamicFps", false);
             lowGraphicsProfile = readBoolean(json, "lowGraphicsProfile", false);
@@ -231,6 +233,7 @@ public final class RedlineConfig {
         json.addProperty("cpsDisplay", cpsDisplay);
         json.addProperty("pingDisplay", pingDisplay);
         json.addProperty("entityCulling", entityCulling);
+        json.addProperty("playerOptimization", playerOptimization);
         json.addProperty("particleLimiter", particleLimiter);
         json.addProperty("dynamicFps", dynamicFps);
         json.addProperty("lowGraphicsProfile", lowGraphicsProfile);
