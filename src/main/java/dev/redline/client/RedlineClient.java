@@ -32,6 +32,8 @@ public final class RedlineClient implements ClientModInitializer {
     private static int lastEspColor = 0;
     private static boolean lastXrayState = false;
     private static boolean xraySynced = false;
+    private static net.minecraft.entity.Entity targetEspEntity;
+    private static boolean targetEspOriginalGlow;
 
     private KeyBinding openMenuKey;
     private KeyBinding killAuraKey;
@@ -88,6 +90,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("HUD tick", () -> RedlineHud.tick(client));
             safe("module tick", () -> RedlineModules.tick(client));
             safe("through-wall player hitboxes", RedlineClient::syncPlayerHitboxes);
+            safe("target ESP outline", () -> syncTargetEsp(client));
             safe("X-Ray state sync", RedlineClient::syncXray);
             safe("Fulbright state sync", () -> RedlineFulbright.sync(client));
             safe("hit sounds", () -> RedlineHitSounds.tick(client));
@@ -131,10 +134,29 @@ public final class RedlineClient implements ClientModInitializer {
         xraySynced = true;
     }
 
+    private static void syncTargetEsp(MinecraftClient client) {
+        net.minecraft.entity.Entity next = null;
+        if (RedlineConfig.targetEsp && client != null && client.player != null
+                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() != client.player && !hit.getEntity().isRemoved()) {
+            next = hit.getEntity();
+        }
+        if (targetEspEntity != next) {
+            if (targetEspEntity != null && !targetEspOriginalGlow) {
+                targetEspEntity.setGlowing(false);
+            }
+            targetEspEntity = next;
+            targetEspOriginalGlow = next != null && next.isGlowing();
+        }
+        if (targetEspEntity != null) targetEspEntity.setGlowing(true);
+    }
+
     private static void syncPlayerHitboxes() {
-        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.targetEsp || RedlineConfig.playerEsp || RedlineConfig.playerChams;
-        boolean tracer = RedlineConfig.tracers;
-        int color = RedlineConfig.playerChams ? 0xFF35D6C2 : (RedlineConfig.targetEsp ? 0xFFFF4DAE : 0xFF26B8FF);
+        // Player ESP, hitboxes and Chams use Better X-Ray's through-wall player pass.
+        // Target ESP is handled separately so it highlights only the selected entity.
+        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.playerEsp || RedlineConfig.playerChams;
+        boolean tracer = RedlineConfig.tracers || RedlineConfig.playerTrail;
+        int color = RedlineConfig.playerChams ? 0xFF35D6C2 : 0xFF26B8FF;
         if (hitboxEspSynced && lastHitboxEspState == enabled && lastTracerState == tracer && lastEspColor == color) return;
         var group = XRayConfigManager.get().espGroup(MobEspGroup.PLAYERS);
         group.enabled = enabled;
