@@ -56,6 +56,12 @@ public final class RedlineModules {
             }
         }
 
+        // Spider: climb while pushing horizontally into a wall; the server still controls collision.
+        if (RedlineConfig.spider && self.horizontalCollision && !self.isOnGround() && !self.isTouchingWater()) {
+            self.setVelocity(self.getVelocity().x, Math.max(self.getVelocity().y, RedlineConfig.spiderSpeed), self.getVelocity().z);
+            self.fallDistance = 0.0F;
+        }
+
         // Client-side fall protection: clear accumulated fall distance and mark the
         // next movement update grounded once the configured threshold is reached.
         if (!RedlineConfig.noFall) {
