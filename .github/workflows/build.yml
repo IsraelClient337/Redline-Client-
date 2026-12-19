@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build universal JAR (Java 21+)
