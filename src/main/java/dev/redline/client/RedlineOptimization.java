@@ -12,20 +12,19 @@ public final class RedlineOptimization {
     public static void applyOnStartup(MinecraftClient client) {
         if (startupApplied || client == null || client.options == null) return;
         startupApplied = true;
-        if (RedlineConfig.redlineOptimization) applyEnabled(client);
+        if (RedlineConfig.redlineOptimization) {
+            // Capture the user's real settings before applying the profile. Without this,
+            // disabling an optimization enabled by default restores hard-coded defaults.
+            captureSettings(client);
+            RedlineConfig.save();
+            applyEnabled(client);
+        }
     }
 
     public static void setEnabled(MinecraftClient client, boolean enabled) {
         if (client == null || client.options == null) return;
         if (enabled && !RedlineConfig.redlineOptimization) {
-            // Capture the player's actual settings once, so disabling the profile restores them.
-            RedlineConfig.savedParticlesMode = client.options.getParticles().getValue().name();
-            RedlineConfig.savedEntityShadows = client.options.getEntityShadows().getValue();
-            RedlineConfig.savedEntityDistance = client.options.getEntityDistanceScaling().getValue();
-            RedlineConfig.savedViewDistance = client.options.getViewDistance().getValue();
-            RedlineConfig.savedSimulationDistance = client.options.getSimulationDistance().getValue();
-            RedlineConfig.savedBiomeBlendRadius = client.options.getBiomeBlendRadius().getValue();
-            RedlineConfig.savedCloudRenderMode = client.options.getCloudRenderMode().getValue().name();
+            captureSettings(client);
         }
         RedlineConfig.redlineOptimization = enabled;
         if (enabled) applyEnabled(client);
@@ -33,10 +32,21 @@ public final class RedlineOptimization {
         RedlineConfig.save();
     }
 
+    private static void captureSettings(MinecraftClient client) {
+        RedlineConfig.savedParticlesMode = client.options.getParticles().getValue().name();
+        RedlineConfig.savedEntityShadows = client.options.getEntityShadows().getValue();
+        RedlineConfig.savedEntityDistance = client.options.getEntityDistanceScaling().getValue();
+        RedlineConfig.savedViewDistance = client.options.getViewDistance().getValue();
+        RedlineConfig.savedSimulationDistance = client.options.getSimulationDistance().getValue();
+        RedlineConfig.savedBiomeBlendRadius = client.options.getBiomeBlendRadius().getValue();
+        RedlineConfig.savedCloudRenderMode = client.options.getCloudRenderMode().getValue().name();
+    }
+
     private static void applyEnabled(MinecraftClient client) {
-        // Extreme FPS profile: use the lowest practical vanilla client settings.
+        // Lowest practical vanilla client settings. Minecraft enforces a minimum
+        // simulation distance of two chunks on supported versions.
         client.options.getViewDistance().setValue(2);
-        client.options.getSimulationDistance().setValue(5);
+        client.options.getSimulationDistance().setValue(2);
         client.options.getBiomeBlendRadius().setValue(0);
         client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
         client.options.getParticles().setValue(ParticlesMode.MINIMAL);
