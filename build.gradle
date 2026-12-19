@@ -58,7 +58,28 @@ tasks.register("generateIsraelMenuBackground") {
     doLast {
         outputImage.parentFile.mkdirs()
         def encoded = encodedParts.collect { it.getText("UTF-8").trim() }.join("")
-        outputImage.bytes = java.util.Base64.decoder.decode(encoded)
+        def originalBytes = java.util.Base64.decoder.decode(encoded)
+        def source = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(originalBytes))
+        if (source == null) throw new GradleException("Could not decode Israel Client menu background")
+        // Keep the existing artwork, but resample it to a true 1080p texture.
+        // Multi-step bicubic scaling avoids the harsh nearest-neighbour pixel blocks.
+        def target = new java.awt.image.BufferedImage(1920, 1080, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        def graphics = target.createGraphics()
+        graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+        graphics.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY)
+        graphics.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+        graphics.setRenderingHint(java.awt.RenderingHints.KEY_ALPHA_INTERPOLATION, java.awt.RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY)
+        // Fill the 16:9 canvas by scaling to cover, preserving the original composition.
+        double scale = Math.max(1920.0 / source.width, 1080.0 / source.height)
+        int drawWidth = (int)Math.ceil(source.width * scale)
+        int drawHeight = (int)Math.ceil(source.height * scale)
+        int offsetX = (1920 - drawWidth) / 2
+        int offsetY = (1080 - drawHeight) / 2
+        graphics.drawImage(source, offsetX, offsetY, drawWidth, drawHeight, null)
+        graphics.dispose()
+        if (!javax.imageio.ImageIO.write(target, "png", outputImage)) {
+            throw new GradleException("Could not write 1080p Israel Client menu background")
+        }
     }
 }
 processResources {
