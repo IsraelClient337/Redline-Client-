@@ -16,12 +16,17 @@ public final class RedlineHitSounds {
     private static final String[] STYLE_NAMES = {
             "UwU", "Metal Hit", "Vine Boom", "Bruh",
             "Metal Pipe", "Windows XP Error", "Roblox Oof", "Discord Ping",
-            "Minecraft Critical", "Minecraft Anvil"
+            "Among Us", "Emotional Damage", "Airhorn", "Bonk",
+            "GTA Wasted", "Fart", "Anime Wow", "To Be Continued",
+            "Oh Baby A Triple", "Sad Violin", "John Cena", "Minecraft Critical", "Minecraft Anvil"
     };
 
     private static final SoundEvent[] SOUNDS = {
             sound("uwu"), sound("metal_hit"), sound("vine_boom"), sound("bruh"),
             sound("metal_pipe"), sound("windows_error"), sound("oof"), sound("discord"),
+            sound("amongus"), sound("emotional_damage"), sound("airhorn"), sound("bonk"),
+            sound("gta_wasted"), sound("fart"), sound("anime_wow"), sound("to_be_continued"),
+            sound("triple"), sound("sad_violin"), sound("john_cena"),
             SoundEvent.of(Identifier.of("minecraft", "entity.player.attack.crit")),
             SoundEvent.of(Identifier.of("minecraft", "block.anvil.land"))
     };
