@@ -1,4 +1,4 @@
-name: Deploy Redline website
+name: Deploy Israel Client website
 
 on:
   push:
