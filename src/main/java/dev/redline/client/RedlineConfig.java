@@ -50,6 +50,7 @@ public final class RedlineConfig {
     public static boolean guiThemes = false;
     public static boolean guiTransparency = false;
     public static boolean guiSmoothAnimations = false;
+    public static String favoriteModules = "";
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
@@ -140,6 +141,7 @@ public final class RedlineConfig {
             guiThemes = readBoolean(json, "guiThemes", false);
             guiTransparency = readBoolean(json, "guiTransparency", false);
             guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", false);
+            favoriteModules = json.has("favoriteModules") ? json.get("favoriteModules").getAsString() : "";
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
@@ -238,6 +240,7 @@ public final class RedlineConfig {
         json.addProperty("guiThemes", guiThemes);
         json.addProperty("guiTransparency", guiTransparency);
         json.addProperty("guiSmoothAnimations", guiSmoothAnimations);
+        json.addProperty("favoriteModules", favoriteModules);
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
