@@ -121,8 +121,7 @@ public final class RedlineClient implements ClientModInitializer {
     private static void syncXray() {
         boolean enabled = RedlineConfig.xray;
         if (xraySynced && lastXrayState == enabled) return;
-        XRayConfigManager.get().enabled = enabled;
-        XRayConfigManager.save();
+        dev.betterxray.Switches.setXRay(enabled);
         lastXrayState = enabled;
         xraySynced = true;
     }
