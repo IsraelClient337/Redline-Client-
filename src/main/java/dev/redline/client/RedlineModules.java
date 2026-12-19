@@ -51,6 +51,14 @@ public final class RedlineModules {
         }
         PlayerEntity self = client.player;
 
+        // Auto Weapon also works for ordinary manual attacks, not only when
+        // KillAura or TriggerBot are enabled.
+        if (RedlineConfig.autoWeapon && client.options.attackKey.isPressed()
+                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult
+                && self.getAttackCooldownProgress(1.0F) >= 0.9F) {
+            selectBestWeapon(self);
+        }
+
         if (RedlineConfig.dynamicFps && !client.isWindowFocused()) {
             if (!dynamicFpsLimited) {
                 savedMaxFps = client.options.getMaxFps().getValue();
