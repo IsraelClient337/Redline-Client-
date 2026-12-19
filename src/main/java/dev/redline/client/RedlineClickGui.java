@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
-    // REDLINE custom-drawn controls use Minecraft 1.21.11 Click input events.
+    // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFF39A9FF;
     private static final int RED_SOFT = 0xFF15558A;
     private static final int BG = 0xF00A0B11;
@@ -42,7 +42,7 @@ public final class RedlineClickGui extends Screen {
     private List<Setting> current = List.of();
 
     public RedlineClickGui() {
-        super(Text.literal("SKYLINE"));
+        super(Text.literal("ISRAEL CLIENT"));
     }
 
     private List<Setting> settings() {
@@ -79,7 +79,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             }
             case 4 -> {
-                list.add(s("Оптимизация SKYLINE", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
+                list.add(s("Оптимизация ISRAEL CLIENT", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
@@ -151,7 +151,7 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF303340);
 
         ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
-        ctx.drawTextWithShadow(textRenderer, "SKYLINE", panelX + 31, panelY + 16, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 31, panelY + 16, TEXT);
         if (!compactLayout) {
             ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 112, panelY + 19, RED);
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
@@ -266,7 +266,7 @@ public final class RedlineClickGui extends Screen {
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF303340);
-        ctx.drawTextWithShadow(textRenderer, "SKYLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, RED);
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, RED);
