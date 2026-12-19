@@ -18,6 +18,7 @@ public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
     private static final float MAX_AIM_STEP = 24.0F;
     private static int lastMobAttackTick = -1000;
+    private static UUID currentAuraTarget;
     private static int lastTrailTick = -1;
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
@@ -95,20 +96,34 @@ public final class RedlineModules {
         // Player-only KillAura: never selects mobs, the local player, spectators or creative players.
         if (RedlineConfig.killAura) {
             try {
-                PlayerEntity target = findPlayerTarget(client, self);
+                // Cycle through every eligible player in range instead of holding one
+                // target until it leaves the radius.
+                PlayerEntity target = findNextPlayerTarget(client, self, currentAuraTarget);
                 if (target != null) {
-                    aimAt(self, target);
-                    if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
-                            && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
-                        client.interactionManager.attackEntity(self, target);
-                        self.swingHand(Hand.MAIN_HAND);
-                        lastMobAttackTick = self.age;
+                    if (currentAuraTarget == null || !currentAuraTarget.equals(target.getUuid())
+                            || self.age - lastMobAttackTick >= 10) {
+                        currentAuraTarget = target.getUuid();
                     }
+                    target = findPlayerByUuid(client, self, currentAuraTarget);
+                    if (target != null) {
+                        aimAt(self, target);
+                        if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
+                                && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
+                            client.interactionManager.attackEntity(self, target);
+                            self.swingHand(Hand.MAIN_HAND);
+                            lastMobAttackTick = self.age;
+                        }
+                    }
+                } else {
+                    currentAuraTarget = null;
                 }
             } catch (RuntimeException exception) {
+                currentAuraTarget = null;
                 RedlineConfig.killAura = false;
                 RedlineConfig.save();
             }
+        } else {
+            currentAuraTarget = null;
         }
     }
 
@@ -139,19 +154,32 @@ public final class RedlineModules {
         ORIGINAL_GLOW.clear();
     }
 
-    private static PlayerEntity findPlayerTarget(MinecraftClient client, PlayerEntity self) {
-        PlayerEntity target = null;
-        double bestDistance = AIM_RANGE;
+    private static PlayerEntity findNextPlayerTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
+        java.util.List<PlayerEntity> targets = new java.util.ArrayList<>();
         for (PlayerEntity candidate : client.world.getPlayers()) {
             if (candidate == self || !candidate.isAlive() || candidate.isRemoved()
-                    || candidate.isSpectator() || candidate.isCreative()) continue;
-            double distance = self.distanceTo(candidate);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                target = candidate;
+                    || candidate.isSpectator() || candidate.isCreative()
+                    || self.distanceTo(candidate) > AIM_RANGE) continue;
+            targets.add(candidate);
+        }
+        if (targets.isEmpty()) return null;
+        if (currentUuid == null) return targets.get(0);
+        for (int i = 0; i < targets.size(); i++) {
+            if (targets.get(i).getUuid().equals(currentUuid)) {
+                return targets.get((i + 1) % targets.size());
             }
         }
-        return target;
+        return targets.get(0);
+    }
+
+    private static PlayerEntity findPlayerByUuid(MinecraftClient client, PlayerEntity self, UUID uuid) {
+        if (uuid == null) return null;
+        for (PlayerEntity candidate : client.world.getPlayers()) {
+            if (candidate.getUuid().equals(uuid) && candidate != self && candidate.isAlive()
+                    && !candidate.isRemoved() && !candidate.isSpectator() && !candidate.isCreative()
+                    && self.distanceTo(candidate) <= AIM_RANGE) return candidate;
+        }
+        return null;
     }
 
     private static void aimAt(PlayerEntity self, PlayerEntity target) {
