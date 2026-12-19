@@ -34,9 +34,9 @@ public final class RedlineOptimization {
     }
 
     private static void applyEnabled(MinecraftClient client) {
-        // Balanced FPS profile: reduce chunk, entity, cloud, biome-blending and particle cost.
-        client.options.getViewDistance().setValue(Math.min(8, client.options.getViewDistance().getValue()));
-        client.options.getSimulationDistance().setValue(Math.min(5, client.options.getSimulationDistance().getValue()));
+        // Extreme FPS profile: use the lowest practical vanilla client settings.
+        client.options.getViewDistance().setValue(2);
+        client.options.getSimulationDistance().setValue(5);
         client.options.getBiomeBlendRadius().setValue(0);
         client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
         client.options.getParticles().setValue(ParticlesMode.MINIMAL);
