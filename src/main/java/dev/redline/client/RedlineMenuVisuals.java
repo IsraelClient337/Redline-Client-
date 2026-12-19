@@ -21,14 +21,21 @@ public final class RedlineMenuVisuals {
     private RedlineMenuVisuals() {}
 
     public static void renderBackdrop(DrawContext context, int width, int height) {
+        // The previous implementation painted the whole title screen black and
+        // never drew MENU_BACKGROUND, even though the texture was generated at build time.
         context.fill(0, 0, width, height, 0xFF050608);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, MENU_BACKGROUND,
+                0, 0, 0.0F, 0.0F, width, height, 1920, 1080);
+        // Keep the image visible while slightly reducing glare behind the menu buttons.
+        context.fill(0, 0, width, height, 0x26050608);
     }
 
     public static void renderTitleMask(DrawContext context, int width, int height) {
         int left = Math.max(0, width / 2 - 190);
         int right = Math.min(width, width / 2 + 190);
         int bottom = Math.min(height, Math.max(96, height / 2 - 8));
-        context.fill(left, 0, right, bottom, 0xFF050608);
+        // Tint the logo area instead of covering the background with an opaque black box.
+        context.fill(left, 0, right, bottom, 0x55050608);
     }
 
     public static void renderOverlay(DrawContext context, int width, int height) {
