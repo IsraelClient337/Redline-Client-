@@ -170,7 +170,7 @@ public final class RedlineModules {
         if (RedlineConfig.triggerBot && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
                 && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                && canCriticalAttack(self) && client.interactionManager != null) {
+                && prepareCriticalAttack(self, target) && client.interactionManager != null) {
             if (RedlineConfig.autoWeapon) selectBestWeapon(self);
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
@@ -261,7 +261,7 @@ public final class RedlineModules {
                             && self.distanceTo(target) <= AIM_RANGE
                             && self.canSee(target)
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                            && canCriticalAttack(self)) {
+                            && prepareCriticalAttack(self, target)) {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
@@ -279,9 +279,19 @@ public final class RedlineModules {
         }
     }
 
-    private static boolean canCriticalAttack(PlayerEntity player) {
-        return !RedlineConfig.criticals || (!player.isOnGround() && player.getVelocity().y < -0.08
-                && !player.isTouchingWater() && !player.isClimbing());
+    private static boolean prepareCriticalAttack(PlayerEntity player, LivingEntity target) {
+        if (!RedlineConfig.criticals) return true;
+        if (player.isTouchingWater() || player.isClimbing() || player.isInLava()) return false;
+        // Start a jump when the weapon is ready, then wait for the falling phase
+        // so automated attacks can actually land as critical hits.
+        if (player.isOnGround()) {
+            if (player.getAttackCooldownProgress(0.5F) >= 0.9F
+                    && player.distanceTo(target) <= AIM_RANGE && player.canSee(target)) {
+                player.jump();
+            }
+            return false;
+        }
+        return player.getVelocity().y < -0.08;
     }
 
     private static void selectBestWeapon(PlayerEntity player) {
