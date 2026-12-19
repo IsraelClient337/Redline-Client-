@@ -26,6 +26,8 @@ public final class RedlineModules {
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
     private static boolean noFallActive;
+    private static boolean wasOnGround = true;
+    private static int lastVisualTick = -1;
 
     private RedlineModules() {}
 
@@ -34,6 +36,47 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        if (self.age != lastVisualTick) {
+            lastVisualTick = self.age;
+            boolean onGround = self.isOnGround();
+            if (wasOnGround && !onGround) {
+                if (RedlineConfig.jumpCircle || RedlineConfig.jumpEffect) {
+                    for (int i = 0; i < 20; i++) {
+                        double angle = Math.PI * 2.0 * i / 20.0;
+                        double px = self.getX() + Math.cos(angle) * 0.72;
+                        double pz = self.getZ() + Math.sin(angle) * 0.72;
+                        if (RedlineConfig.jumpCircle) client.particleManager.addParticle(ParticleTypes.END_ROD, px, self.getY() + 0.04, pz, 0, 0.01, 0);
+                        if (RedlineConfig.jumpEffect && i % 2 == 0) client.particleManager.addParticle(ParticleTypes.CRIT, px, self.getY() + 0.12, pz, 0, 0.04, 0);
+                    }
+                }
+            }
+            wasOnGround = onGround;
+        }
+
+        if (RedlineConfig.playerTrail && !RedlineConfig.lowEffects && self.age % 3 == 0) {
+            for (PlayerEntity other : client.world.getPlayers()) {
+                if (other != self && other.isAlive() && self.distanceTo(other) <= 25.0F) {
+                    client.particleManager.addParticle(ParticleTypes.END_ROD,
+                            other.getX(), other.getY() + 0.08, other.getZ(), 0.0, 0.015, 0.0);
+                }
+            }
+        }
+
+        if (RedlineConfig.parkour && self.isOnGround() && self.forwardSpeed > 0.05F) {
+            net.minecraft.util.math.BlockPos ahead = self.getBlockPos().offset(self.getHorizontalFacing());
+            if (client.world.getBlockState(ahead.down()).isAir() && !client.world.getBlockState(ahead).isSolidBlock(client.world, ahead)) {
+                self.jump();
+            }
+        }
+
+        if (RedlineConfig.triggerBot && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
+                && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                && client.interactionManager != null) {
+            client.interactionManager.attackEntity(self, target);
+            self.swingHand(Hand.MAIN_HAND);
+        }
 
         // Respawn only after the death screen is actually open; retry if the screen
         // remains open and the server has not accepted the request yet.
