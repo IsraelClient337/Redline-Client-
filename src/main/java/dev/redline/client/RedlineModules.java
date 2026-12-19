@@ -38,7 +38,15 @@ public final class RedlineModules {
     private RedlineModules() {}
 
     public static void tick(MinecraftClient client) {
-        if (client == null || client.player == null || client.world == null) {
+        if (client == null) return;
+        // Restore the user's frame-rate cap even after disconnecting or leaving a world.
+        if (client.player == null || client.world == null) {
+            if (dynamicFpsLimited) {
+                if (savedMaxFps != null) client.options.getMaxFps().setValue(savedMaxFps);
+                client.options.write();
+                savedMaxFps = null;
+                dynamicFpsLimited = false;
+            }
             return;
         }
         PlayerEntity self = client.player;
@@ -194,12 +202,12 @@ public final class RedlineModules {
         // Living-entity KillAura: supports hostile/passive mobs and players, excluding self, spectators and creative players.
         if (RedlineConfig.killAura) {
             try {
-                // Keep a valid target locked; do not cycle targets on every attack.
-                // This avoids snapping toward nearby nameplates/decoys while fighting one bot.
-                LivingEntity target = RedlineConfig.targetSelector
-                        ? findNextTarget(client, self, null) : findTargetByUuid(client, self, currentAuraTarget);
+                // Keep the selected target locked. Target Selector chooses the nearest
+                // valid living entity when acquiring a target, but must not reselect it
+                // every tick (which caused the aura to flick between nearby entities).
+                LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
                 if (target == null) {
-                    target = findNextTarget(client, self, currentAuraTarget);
+                    target = findNextTarget(client, self, null);
                     currentAuraTarget = target == null ? null : target.getUuid();
                 }
                 if (target != null) {
