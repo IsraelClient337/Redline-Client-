@@ -13,8 +13,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.AxeItem;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.HashMap;
@@ -241,17 +240,21 @@ public final class RedlineModules {
         int best = -1;
         for (int slot = 0; slot < 9; slot++) {
             var stack = player.getInventory().getStack(slot);
-            if (stack.getItem() instanceof SwordItem) {
+            if (stack.isOf(Items.NETHERITE_SWORD) || stack.isOf(Items.DIAMOND_SWORD)
+                    || stack.isOf(Items.IRON_SWORD) || stack.isOf(Items.GOLDEN_SWORD)
+                    || stack.isOf(Items.STONE_SWORD) || stack.isOf(Items.WOODEN_SWORD)) {
                 best = slot;
                 break;
             }
-            if (best < 0 && stack.getItem() instanceof AxeItem) best = slot;
+            if (best < 0 && (stack.isOf(Items.NETHERITE_AXE) || stack.isOf(Items.DIAMOND_AXE)
+                    || stack.isOf(Items.IRON_AXE) || stack.isOf(Items.GOLDEN_AXE)
+                    || stack.isOf(Items.STONE_AXE) || stack.isOf(Items.WOODEN_AXE))) best = slot;
         }
-        if (best >= 0) player.getInventory().selectedSlot = best;
+        if (best >= 0) player.getInventory().setSelectedSlot(best);
     }
 
     private static void syncMovementKey(MinecraftClient client, KeyBinding key) {
-        int code = key.getBoundKey().getCode();
+        int code = InputUtil.fromTranslationKey(key.getBoundKeyTranslationKey()).getCode();
         key.setPressed(code >= 0 && InputUtil.isKeyPressed(client.getWindow(), code));
     }
 
