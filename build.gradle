@@ -5,13 +5,9 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
-
 repositories {
     mavenCentral()
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-    }
+    maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
 }
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -19,14 +15,12 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
-
 tasks.register("downloadSkyMods", Exec) {
     workingDir projectDir
     commandLine "python3", "tools/download_sky_mods.py"
     inputs.file("tools/download_sky_mods.py")
     outputs.dir("build/generated/sky-mods")
 }
-
 tasks.register("generateHitSounds", Exec) {
     workingDir projectDir
     commandLine "python3", "tools/generate_sounds.py"
@@ -34,29 +28,21 @@ tasks.register("generateHitSounds", Exec) {
     outputs.dir("src/main/resources/assets/redlineclient/sounds")
     outputs.file("src/main/resources/assets/redlineclient/sounds.json")
 }
-
 tasks.register("buildRedlineResourcePack", Exec) {
     workingDir projectDir
     commandLine "python3", "resource-packs/REDLINE_Resource_Pack/build_pack.py"
     inputs.file("resource-packs/REDLINE_Resource_Pack/build_pack.py")
-    outputs.file("dist/REDLINE_Resource_Pack.zip")
+    outputs.file("dist/Israel_Flag_Resource_Pack.zip")
 }
-
 processResources {
     dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
     from("build/generated/sky-mods")
-    from("dist/REDLINE_Resource_Pack.zip") {
+    from("dist/Israel_Flag_Resource_Pack.zip") {
         into "assets/redline"
-        rename { "REDLINE_Resource_Pack.zip" }
+        rename { "Israel_Flag_Resource_Pack.zip" }
     }
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
 }
-tasks.withType(JavaCompile).configureEach {
-    options.release = 21
-    options.encoding = "UTF-8"
-}
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = "UTF-8" }
+java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }

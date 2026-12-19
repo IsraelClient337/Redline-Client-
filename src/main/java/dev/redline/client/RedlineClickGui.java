@@ -14,7 +14,7 @@ public final class RedlineClickGui extends Screen {
     // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFF4DAEFF;
     private static final int RED_SOFT = 0xFF174B78;
-    private static final int BG = 0xF00B1420;
+    private static final int BG = 0xB80B1420;
     private static final int PANEL = 0xF0121E2C;
     private static final int CARD = 0xFF142235;
     private static final int CARD_HOVER = 0xFF1B3048;
@@ -67,7 +67,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
                 list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
-                list.add(s("Miku Nakano Pack", "Аниме-меню, инвентарь, предметы и небо", () -> RedlineConfig.resourcePackEnabled, () -> {
+                list.add(s("Israel Flag Pack", "Израильский флаг в главном меню и небе", () -> RedlineConfig.resourcePackEnabled, () -> {
                     boolean next = !RedlineConfig.resourcePackEnabled;
                     RedlineConfig.resourcePackEnabled = next;
                     RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
