@@ -14,6 +14,8 @@ public final class RedlineHud {
     private static int attackTicks;
     private static int combo;
     private static int comboTicks;
+    private static float lastDamage;
+    private static int damageTicks;
     private static final int RED = 0xFFF20D3A;
     private RedlineHud() {}
 
@@ -25,6 +27,7 @@ public final class RedlineHud {
         }
         if (comboTicks > 0) comboTicks--;
         else combo = 0;
+        if (damageTicks > 0) damageTicks--;
     }
 
     public static void recordAttack() {
@@ -32,9 +35,13 @@ public final class RedlineHud {
         comboTicks = 40;
     }
 
-    public static void recordConfirmedHit() {
+    public static void recordConfirmedHit(float damage) {
         combo++;
         comboTicks = 40;
+        if (damage > 0.0F) {
+            lastDamage = damage;
+            damageTicks = 40;
+        }
     }
 
     public static void render(DrawContext context) {
@@ -47,7 +54,8 @@ public final class RedlineHud {
                 + (RedlineConfig.directionHud ? 1 : 0) + (RedlineConfig.speedHud ? 1 : 0)
                 + (RedlineConfig.biomeHud ? 1 : 0) + (RedlineConfig.worldTimeHud ? 1 : 0)
                 + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
-                + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0);
+                + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
+                + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
         boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
         if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
@@ -97,6 +105,9 @@ public final class RedlineHud {
         }
         if (RedlineConfig.fpsMonitor) {
             draw(context, client, "FPS MONITOR  " + client.getCurrentFps(), x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.damageIndicator && damageTicks > 0) {
+            draw(context, client, String.format(Locale.ROOT, "DAMAGE  -%.1f", lastDamage), x, ty); ty += lineHeight;
         }
         if (RedlineConfig.keystrokes) {
             int ky = y + height + 8;
