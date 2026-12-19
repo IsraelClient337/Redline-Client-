@@ -226,7 +226,7 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, RedlineConfig.guiTransparency ? 0x50101828 : BG);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF26394D);
@@ -314,7 +314,7 @@ public final class RedlineClickGui extends Screen {
                 int sh = compactLayout ? 20 : 22;
                 float target = enabled ? 1.0F : 0.0F;
                 float progress = switchProgress.getOrDefault(setting.name(), target);
-                progress += (target - progress) * 0.28F;
+                progress = RedlineConfig.guiSmoothAnimations ? progress + (target - progress) * 0.28F : target;
                 if (Math.abs(target - progress) < 0.01F) progress = target;
                 switchProgress.put(setting.name(), progress);
                 ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? RED_SOFT : 0xFF293D52);
