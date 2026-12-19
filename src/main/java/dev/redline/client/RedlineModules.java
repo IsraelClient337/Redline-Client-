@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
@@ -17,7 +18,9 @@ import java.util.UUID;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
-    private static final float MAX_AIM_STEP = 24.0F;
+    private static final float MAX_YAW_STEP = 10.0F;
+    private static final float MAX_PITCH_STEP = 8.0F;
+    private static final float AIM_SMOOTHING = 0.30F;
     private static int lastMobAttackTick = -1000;
     private static UUID currentAuraTarget;
     private static int lastTrailTick = -1;
@@ -94,11 +97,10 @@ public final class RedlineModules {
         // Living-entity KillAura: supports hostile/passive mobs and players, excluding self, spectators and creative players.
         if (RedlineConfig.killAura) {
             try {
-                // Cycle through every eligible player in range instead of holding one
-                // target until it leaves the radius.
+                // Keep a valid target locked; do not cycle targets on every attack.
+                // This avoids snapping toward nearby nameplates/decoys while fighting one bot.
                 LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
-                boolean switchTarget = target == null || self.age - lastMobAttackTick >= 10;
-                if (switchTarget) {
+                if (target == null) {
                     target = findNextTarget(client, self, currentAuraTarget);
                     currentAuraTarget = target == null ? null : target.getUuid();
                 }
@@ -126,7 +128,8 @@ public final class RedlineModules {
     private static LivingEntity findNextTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
         java.util.List<LivingEntity> targets = client.world.getEntitiesByClass(
                 LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), candidate ->
-                        candidate != self && candidate.isAlive() && !candidate.isRemoved()
+                        candidate != self && !(candidate instanceof ArmorStandEntity)
+                                && candidate.isAlive() && !candidate.isRemoved()
                                 && !candidate.isSpectator()
                                 && !(candidate instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(candidate) <= AIM_RANGE);
@@ -144,7 +147,8 @@ public final class RedlineModules {
         if (uuid == null) return null;
         for (LivingEntity candidate : client.world.getEntitiesByClass(
                 LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), entity ->
-                        entity.getUuid().equals(uuid) && entity != self && entity.isAlive()
+                        entity.getUuid().equals(uuid) && entity != self
+                                && !(entity instanceof ArmorStandEntity) && entity.isAlive()
                                 && !entity.isRemoved() && !entity.isSpectator()
                                 && !(entity instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(entity) <= AIM_RANGE)) return candidate;
@@ -154,13 +158,18 @@ public final class RedlineModules {
     private static void aimAt(PlayerEntity self, LivingEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
-        double dy = target.getEyeY() - self.getEyeY();
+        // Aim around the upper torso instead of the entity's eye/nameplate height.
+        double aimY = target.getY() + target.getHeight() * 0.58D;
+        double dy = aimY - self.getEyeY();
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float desiredYaw = (float) (MathHelper.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
         float desiredPitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0D / Math.PI)));
-        float yawDelta = MathHelper.clamp(MathHelper.wrapDegrees(desiredYaw - self.getYaw()), -MAX_AIM_STEP, MAX_AIM_STEP);
-        float pitchDelta = MathHelper.clamp(MathHelper.wrapDegrees(desiredPitch - self.getPitch()), -MAX_AIM_STEP, MAX_AIM_STEP);
-        self.setYaw(self.getYaw() + yawDelta);
-        self.setPitch(MathHelper.clamp(self.getPitch() + pitchDelta, -90.0F, 90.0F));
+        float yawDelta = MathHelper.wrapDegrees(desiredYaw - self.getYaw());
+        float pitchDelta = MathHelper.wrapDegrees(desiredPitch - self.getPitch());
+        // Exponential smoothing with a safety cap prevents abrupt camera snaps.
+        float yawStep = MathHelper.clamp(yawDelta * AIM_SMOOTHING, -MAX_YAW_STEP, MAX_YAW_STEP);
+        float pitchStep = MathHelper.clamp(pitchDelta * AIM_SMOOTHING, -MAX_PITCH_STEP, MAX_PITCH_STEP);
+        self.setYaw(self.getYaw() + yawStep);
+        self.setPitch(MathHelper.clamp(self.getPitch() + pitchStep, -90.0F, 90.0F));
     }
 }
