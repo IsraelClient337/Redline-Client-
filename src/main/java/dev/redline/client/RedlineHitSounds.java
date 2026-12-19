@@ -35,7 +35,8 @@ public final class RedlineHitSounds {
     }
 
     public static void tick(MinecraftClient client) {
-        if (client == null || client.player == null || client.world == null || !RedlineConfig.hitSounds) {
+        if (client == null || client.player == null || client.world == null
+                || !(RedlineConfig.hitSounds || RedlineConfig.hitParticles || RedlineConfig.damageIndicator || RedlineConfig.killEffect)) {
             LAST_HEALTH.clear();
             LAST_HURT_TIME.clear();
             return;
@@ -73,7 +74,7 @@ public final class RedlineHitSounds {
                                 Math.cos(angle) * 0.12, 0.10, Math.sin(angle) * 0.12);
                     }
                 }
-                playSelected(client, false);
+                if (RedlineConfig.hitSounds) playSelected(client, false);
             }
         }
 
