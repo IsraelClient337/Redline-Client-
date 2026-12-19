@@ -47,7 +47,7 @@ public final class RedlineClickGui extends Screen {
     private boolean hasSwitch(String name) {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
-                    "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
+                    "Компактный интерфейс", "Фон ClickGUI", "Подсветка игроков", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
             default -> false;
@@ -119,6 +119,7 @@ public final class RedlineClickGui extends Screen {
                         () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
                 list.add(s("Высота меню: " + RedlineConfig.guiHeightPercent + "%", "Нажмите, чтобы изменить высоту на 5%", () -> true,
                         () -> RedlineConfig.guiHeightPercent = RedlineConfig.guiHeightPercent >= 95 ? 25 : RedlineConfig.guiHeightPercent + 5));
+                list.add(s("Фон ClickGUI", "Включает фоновое оформление; по умолчанию выключено", () -> RedlineConfig.clickGuiBackground, () -> RedlineConfig.clickGuiBackground = !RedlineConfig.clickGuiBackground));
                 list.add(s("Сбросить размер меню", "Вернуть стандартный размер окна", () -> false, () -> {
                     RedlineConfig.guiWidthPercent = 50;
                     RedlineConfig.guiHeightPercent = 50;
@@ -185,7 +186,7 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderIsraelFlagBackdrop(ctx);
+        if (RedlineConfig.clickGuiBackground) renderIsraelFlagBackdrop(ctx);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
