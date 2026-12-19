@@ -1,5 +1,5 @@
 name: Build Israel Client Universal Client
-# Compile once with Java 21: Java 21 bytecode is compatible with Java 21 through 26.
+# Build with Java 25; the selected Fabric Loom version requires a Java 25 runtime.
 on:
   push:
     branches: [ main, redline/rebuild-clean ]
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
