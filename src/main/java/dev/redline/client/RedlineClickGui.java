@@ -126,10 +126,10 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Jump Effect", "Частицы и эффект при прыжке", () -> RedlineConfig.jumpEffect, () -> RedlineConfig.jumpEffect = !RedlineConfig.jumpEffect));
                 list.add(s("Motion Blur", "Смягчение движения камеры", () -> RedlineConfig.motionBlur, () -> RedlineConfig.motionBlur = !RedlineConfig.motionBlur));
                 list.add(s("Target ESP", "Выделение выбранной цели", () -> RedlineConfig.targetEsp, () -> RedlineConfig.targetEsp = !RedlineConfig.targetEsp));
-                list.add(s("Tracers", "Линии к игрокам и мобам", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
+                list.add(s("Tracers", "Линии и рамки к игрокам сквозь стены", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
                 list.add(s("Damage Indicator", "Отображение полученного целью урона", () -> RedlineConfig.damageIndicator, () -> RedlineConfig.damageIndicator = !RedlineConfig.damageIndicator));
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
-                list.add(s("Player Chams", "Дополнительное цветное выделение игроков", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
+                list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
             case 2 -> {
