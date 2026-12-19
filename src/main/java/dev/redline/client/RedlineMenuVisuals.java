@@ -3,7 +3,7 @@ package dev.redline.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Identifier;
 
 import java.util.List;
@@ -21,8 +21,8 @@ public final class RedlineMenuVisuals {
     private RedlineMenuVisuals() {}
 
     public static void renderBackdrop(DrawContext context, int width, int height) {
-        context.drawTexture(RenderLayer::getGuiTextured, MENU_BACKGROUND,
-                0, 0, 0.0F, 0.0F, width, height, width, height);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, MENU_BACKGROUND,
+                0, 0, 0.0F, 0.0F, width, height, 224, 126, 224, 126);
         // Keep menu text readable without hiding the selected illustration.
         context.fill(0, 0, width, height, 0x35020A1B);
         int glow = 0x2439A9FF;
