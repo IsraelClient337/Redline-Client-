@@ -3,8 +3,6 @@ package dev.redline.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -94,10 +92,10 @@ public final class RedlineModules {
             }
         }
 
-        // KillAura can target both mobs and other players.
+        // Player-only KillAura: never selects mobs, the local player, spectators or creative players.
         if (RedlineConfig.killAura) {
             try {
-                LivingEntity target = findLivingTarget(client, self);
+                PlayerEntity target = findPlayerTarget(client, self);
                 if (target != null) {
                     aimAt(self, target);
                     if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
@@ -141,17 +139,12 @@ public final class RedlineModules {
         ORIGINAL_GLOW.clear();
     }
 
-    private static LivingEntity findLivingTarget(MinecraftClient client, PlayerEntity self) {
-        LivingEntity target = null;
+    private static PlayerEntity findPlayerTarget(MinecraftClient client, PlayerEntity self) {
+        PlayerEntity target = null;
         double bestDistance = AIM_RANGE;
-        for (LivingEntity candidate : client.world.getEntitiesByClass(LivingEntity.class,
-                self.getBoundingBox().expand(AIM_RANGE), entity -> {
-                    if (entity == self || !entity.isAlive() || entity.isRemoved()) return false;
-                    if (entity instanceof PlayerEntity player) {
-                        return !player.isSpectator() && !player.isCreative();
-                    }
-                    return entity instanceof MobEntity;
-                })) {
+        for (PlayerEntity candidate : client.world.getPlayers()) {
+            if (candidate == self || !candidate.isAlive() || candidate.isRemoved()
+                    || candidate.isSpectator() || candidate.isCreative()) continue;
             double distance = self.distanceTo(candidate);
             if (distance < bestDistance) {
                 bestDistance = distance;
