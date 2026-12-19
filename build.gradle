@@ -41,12 +41,6 @@ tasks.register("generateHitSounds", Exec) {
     outputs.dir("src/main/resources/assets/redlineclient/sounds")
     outputs.file("src/main/resources/assets/redlineclient/sounds.json")
 }
-tasks.register("buildRedlineResourcePack", Exec) {
-    workingDir projectDir
-    commandLine "python3", "resource-packs/REDLINE_Resource_Pack/build_pack.py"
-    inputs.file("resource-packs/REDLINE_Resource_Pack/build_pack.py")
-    outputs.file("dist/Israel_Flag_Resource_Pack.zip")
-}
 tasks.register("generateIsraelMenuBackground") {
     def encodedParts = [
         file("resource-packs/REDLINE_Resource_Pack/israel_menu_background.png.b64"),
@@ -85,12 +79,8 @@ tasks.register("generateIsraelMenuBackground") {
 }
 processResources {
     dependsOn tasks.named("generateIsraelMenuBackground")
-    dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
+    dependsOn tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
     from("build/generated/sky-mods")
-    from("dist/Israel_Flag_Resource_Pack.zip") {
-        into "assets/redline"
-        rename { "Israel_Flag_Resource_Pack.zip" }
-    }
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
 }
