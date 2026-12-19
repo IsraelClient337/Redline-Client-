@@ -2,6 +2,9 @@ package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -28,6 +31,8 @@ public final class RedlineModules {
     private static boolean noFallActive;
     private static boolean wasOnGround = true;
     private static int lastVisualTick = -1;
+    private static Integer savedMaxFps;
+    private static boolean dynamicFpsLimited;
 
     private RedlineModules() {}
 
@@ -36,6 +41,30 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        if (RedlineConfig.dynamicFps && !client.isWindowFocused()) {
+            if (!dynamicFpsLimited) {
+                savedMaxFps = client.options.getMaxFps().getValue();
+                client.options.getMaxFps().setValue(15);
+                client.options.write();
+                dynamicFpsLimited = true;
+            }
+        } else if (dynamicFpsLimited) {
+            if (savedMaxFps != null) client.options.getMaxFps().setValue(savedMaxFps);
+            client.options.write();
+            savedMaxFps = null;
+            dynamicFpsLimited = false;
+        }
+
+        if (RedlineConfig.inventoryMove && client.currentScreen instanceof InventoryScreen) {
+            syncMovementKey(client, client.options.forwardKey);
+            syncMovementKey(client, client.options.backKey);
+            syncMovementKey(client, client.options.leftKey);
+            syncMovementKey(client, client.options.rightKey);
+            syncMovementKey(client, client.options.jumpKey);
+            syncMovementKey(client, client.options.sprintKey);
+            syncMovementKey(client, client.options.sneakKey);
+        }
 
         if (self.age != lastVisualTick) {
             lastVisualTick = self.age;
@@ -195,6 +224,11 @@ public final class RedlineModules {
         } else {
             currentAuraTarget = null;
         }
+    }
+
+    private static void syncMovementKey(MinecraftClient client, KeyBinding key) {
+        int code = key.getBoundKey().getCode();
+        key.setPressed(code >= 0 && InputUtil.isKeyPressed(client.getWindow(), code));
     }
 
     private static LivingEntity findNextTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
