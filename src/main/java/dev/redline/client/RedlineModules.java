@@ -238,7 +238,6 @@ public final class RedlineModules {
     }
 
     private static void selectBestWeapon(PlayerEntity player) {
-        int selected = player.getInventory().selectedSlot;
         int best = -1;
         for (int slot = 0; slot < 9; slot++) {
             var stack = player.getInventory().getStack(slot);
