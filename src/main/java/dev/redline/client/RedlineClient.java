@@ -129,12 +129,12 @@ public final class RedlineClient implements ClientModInitializer {
     }
 
     private static void syncPlayerHitboxes() {
-        boolean enabled = RedlineConfig.playerHitboxes;
+        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.targetEsp || RedlineConfig.playerEsp;
         if (hitboxEspSynced && lastHitboxEspState == enabled) return;
         var group = XRayConfigManager.get().espGroup(MobEspGroup.PLAYERS);
         group.enabled = enabled;
         group.style = XRayConfig.EspStyle.BOX;
-        group.color = 0xFF26B8FF;
+        group.color = RedlineConfig.targetEsp ? 0xFFFF4DAE : 0xFF26B8FF;
         group.tracer = false;
         XRayConfigManager.get().mobEspEnabled = true;
         XRayConfigManager.save();
