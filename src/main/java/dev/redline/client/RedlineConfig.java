@@ -50,6 +50,9 @@ public final class RedlineConfig {
     public static boolean guiThemes = false;
     public static boolean guiTransparency = false;
     public static boolean guiSmoothAnimations = false;
+    public static boolean zoom = false;
+    public static boolean customCrosshair = false;
+    public static boolean inventoryPreview = false;
     public static boolean reachDisplay = false;
     public static boolean totemCounter = false;
     public static boolean arrowCounter = false;
@@ -145,6 +148,9 @@ public final class RedlineConfig {
             guiThemes = readBoolean(json, "guiThemes", false);
             guiTransparency = readBoolean(json, "guiTransparency", false);
             guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", false);
+            zoom = readBoolean(json, "zoom", false);
+            customCrosshair = readBoolean(json, "customCrosshair", false);
+            inventoryPreview = readBoolean(json, "inventoryPreview", false);
             reachDisplay = readBoolean(json, "reachDisplay", false);
             totemCounter = readBoolean(json, "totemCounter", false);
             arrowCounter = readBoolean(json, "arrowCounter", false);
@@ -248,6 +254,9 @@ public final class RedlineConfig {
         json.addProperty("guiThemes", guiThemes);
         json.addProperty("guiTransparency", guiTransparency);
         json.addProperty("guiSmoothAnimations", guiSmoothAnimations);
+        json.addProperty("zoom", zoom);
+        json.addProperty("customCrosshair", customCrosshair);
+        json.addProperty("inventoryPreview", inventoryPreview);
         json.addProperty("reachDisplay", reachDisplay);
         json.addProperty("totemCounter", totemCounter);
         json.addProperty("arrowCounter", arrowCounter);
