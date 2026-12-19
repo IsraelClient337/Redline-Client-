@@ -101,7 +101,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             }
             case 4 -> {
-                list.add(s("Оптимизация ISRAEL CLIENT", "Включает встроенный FPS-профиль; дополнительные оптимизаторы уже загружены", () -> RedlineConfig.redlineOptimization,
+                list.add(s("Оптимизация ISRAEL CLIENT", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
