@@ -26,6 +26,7 @@ dependencies {
     include(modImplementation("maven.modrinth:51shyZVL:kWU8mVq5")) // More Culling: hidden block faces
     include(modImplementation("maven.modrinth:9s6osm5g:H5PKdRcX")) // Cloth Config: More Culling config
     include(modImplementation("curse.maven:badoptimizations-949555:7338756")) // BadOptimizations: client-side fixes
+    include(modImplementation("maven.modrinth:kVn42gAW:jcZkX8qu")) // Motion Blur X: real 1.21.11 temporal blur
 }
 tasks.register("downloadSkyMods", Exec) {
     workingDir projectDir
