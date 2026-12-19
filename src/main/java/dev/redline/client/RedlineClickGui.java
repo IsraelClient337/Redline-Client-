@@ -50,7 +50,7 @@ public final class RedlineClickGui extends Screen {
 
     private boolean hasSwitch(String name) {
         return switch (name) {
-            case "Zoom", "Custom Crosshair", "Inventory Preview", "Reach Display", "Totem Counter", "Arrow Counter", "Death Coordinates", "Block Info", "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
+            case "Zoom", "Custom Crosshair", "Inventory Preview", "Reach Display", "Totem Counter", "Auto Totem", "Arrow Counter", "Death Coordinates", "Block Info", "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
@@ -103,6 +103,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Inventory Preview", "Показывает содержимое хотбара в компактном окне", () -> RedlineConfig.inventoryPreview, () -> RedlineConfig.inventoryPreview = !RedlineConfig.inventoryPreview));
                 list.add(s("Reach Display", "Показывает расстояние до сущности под прицелом", () -> RedlineConfig.reachDisplay, () -> RedlineConfig.reachDisplay = !RedlineConfig.reachDisplay));
                 list.add(s("Totem Counter", "Считает тотемы бессмертия в инвентаре", () -> RedlineConfig.totemCounter, () -> RedlineConfig.totemCounter = !RedlineConfig.totemCounter));
+                list.add(s("Auto Totem", "Автоматически переносит тотем из инвентаря в левую руку, если там нет тотема", () -> RedlineConfig.autoTotem, () -> RedlineConfig.autoTotem = !RedlineConfig.autoTotem));
                 list.add(s("Arrow Counter", "Считает обычные, спектральные и зачарованные стрелы", () -> RedlineConfig.arrowCounter, () -> RedlineConfig.arrowCounter = !RedlineConfig.arrowCounter));
                 list.add(s("Death Coordinates", "Показывает координаты последней смерти до следующей смерти", () -> RedlineConfig.deathCoordinates, () -> RedlineConfig.deathCoordinates = !RedlineConfig.deathCoordinates));
                 list.add(s("Block Info", "Показывает название блока под прицелом", () -> RedlineConfig.blockInfo, () -> RedlineConfig.blockInfo = !RedlineConfig.blockInfo));
