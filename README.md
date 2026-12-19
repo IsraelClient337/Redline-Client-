@@ -1,28 +1,17 @@
-# SKYLINE Client
+# Israel Client
 
-Fabric client-side visual/interface mod for Minecraft Java 1.21.11.
+Fabric client-side mod for Minecraft Java 1.21.11.
 
 ## Requirements
-- Java 21
+- Java 21+
 - Fabric Loader 0.18+
 - Fabric API
 
-## Implemented in source
-- Enter opens/closes the SKYLINE ClickGUI.
-- Dark navy/blue responsive interface with HUD, Render, Effects, Interface and Performance categories.
-- Toggleable FPS, coordinates and armor-count HUD elements.
-- HUD is drawn in-game and can be individually toggled in ClickGUI.
-- Settings persist as JSON in config/redline-client.json.
-- The GUI does not pause single-player gameplay.
-
-## Not implemented yet
-Projectile path rendering, custom sky, anime artwork, main-menu replacement, notifications,
-full module/keybind/configuration managers, and actual runtime performance profiles remain
-future work and must be tested before being described as complete.
-
-The project intentionally contains no combat automation, movement automation,
-anti-cheat bypass, or gameplay-advantage functions. The existing Minecraft sky is not replaced.
+## Included
+- Compact movable and resizable ClickGUI.
+- HUD, visual, movement, player, combat, sound and performance settings.
+- Miku Nakano + Anime Sky resource pack bundled in the client.
+- Custom Skies is bundled as a nested Fabric mod to provide selectable animated skies.
 
 ## Build
-Use Java 21 and Gradle. Output JARs are written to build/libs/.
-The output JAR is named `skyline-client-<version>.jar`.
+Use Java 21 and Gradle. Output JARs are written to build/libs/ as `israel-client-<version>.jar`.
