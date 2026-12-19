@@ -320,7 +320,12 @@ public final class RedlineClickGui extends Screen {
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             if (favorites.contains(setting.name())) {
-                ctx.drawTextWithShadow(textRenderer, "★", contentX + contentW - 82, y + (compactLayout ? 7 : 11), accentColor());
+                ctx.drawTextWithShadow(textRenderer, "★", contentX + contentW - (RedlineConfig.guiFavorites ? 57 : 82), y + (compactLayout ? 7 : 11), accentColor());
+            }
+            if (RedlineConfig.guiFavorites && favorites.contains(setting.name())) {
+                int closeX = contentX + contentW - 34;
+                ctx.fill(closeX - 5, y + 5, closeX + 13, y + 23, 0xFF452632);
+                ctx.drawTextWithShadow(textRenderer, "×", closeX, y + (compactLayout ? 6 : 10), 0xFFFF8292);
             }
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
@@ -424,6 +429,22 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (RedlineConfig.guiFavorites) {
+            int visibleFavoriteRows = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+            for (int i = scroll; i < Math.min(current.size(), scroll + visibleFavoriteRows); i++) {
+                int rowY = listTop + (i - scroll) * rowHeight;
+                int closeX = contentX + contentW - 34;
+                if (mouseX >= closeX - 5 && mouseX <= closeX + 13 && mouseY >= rowY + 5 && mouseY <= rowY + 23) {
+                    favorites.remove(current.get(i).name());
+                    RedlineConfig.favoriteModules = String.join("|", favorites);
+                    RedlineConfig.save();
+                    refreshCurrent();
+                    scroll = Math.max(0, Math.min(scroll, maxScroll));
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+            }
+        }
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
