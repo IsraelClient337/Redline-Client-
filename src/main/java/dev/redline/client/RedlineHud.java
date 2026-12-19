@@ -17,11 +17,21 @@ public final class RedlineHud {
     private static float lastAttackCooldown = 1.0F;
     private static float lastDamage;
     private static int damageTicks;
+    private static boolean deathRecorded;
+    private static int deathX, deathY, deathZ;
     private static final int RED = 0xFFF20D3A;
     private RedlineHud() {}
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null) return;
+        if (client.player.getHealth() <= 0.0F && !deathRecorded) {
+            deathX = client.player.getBlockX();
+            deathY = client.player.getBlockY();
+            deathZ = client.player.getBlockZ();
+            deathRecorded = true;
+        } else if (client.player.getHealth() > 0.0F) {
+            deathRecorded = false;
+        }
         float cooldown = client.player.getAttackCooldownProgress(1.0F);
         if (lastAttackCooldown >= 0.99F && cooldown < 0.99F) attackCps++;
         lastAttackCooldown = cooldown;
@@ -54,7 +64,11 @@ public final class RedlineHud {
                 + (RedlineConfig.biomeHud ? 1 : 0) + (RedlineConfig.worldTimeHud ? 1 : 0)
                 + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
                 + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
-                + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
+                + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0)
+                + (RedlineConfig.reachDisplay && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult ? 1 : 0)
+                + (RedlineConfig.totemCounter ? 1 : 0) + (RedlineConfig.arrowCounter ? 1 : 0)
+                + (RedlineConfig.deathCoordinates && deathRecorded ? 1 : 0)
+                + (RedlineConfig.blockInfo && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult ? 1 : 0);
         boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
         if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
@@ -107,6 +121,34 @@ public final class RedlineHud {
         }
         if (RedlineConfig.damageIndicator && damageTicks > 0) {
             draw(context, client, String.format(Locale.ROOT, "DAMAGE  -%.1f", lastDamage), x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.reachDisplay && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
+            draw(context, client, String.format(Locale.ROOT, "REACH  %.2f m", player.distanceTo(hit.getEntity())), x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.totemCounter) {
+            int count = 0;
+            for (int slot = 0; slot < player.getInventory().size(); slot++) {
+                var stack = player.getInventory().getStack(slot);
+                if (stack.isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            }
+            draw(context, client, "TOTEMS  " + count, x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.arrowCounter) {
+            int count = 0;
+            for (int slot = 0; slot < player.getInventory().size(); slot++) {
+                var stack = player.getInventory().getStack(slot);
+                if (stack.isOf(net.minecraft.item.Items.ARROW) || stack.isOf(net.minecraft.item.Items.SPECTRAL_ARROW)
+                        || stack.isOf(net.minecraft.item.Items.TIPPED_ARROW)) count += stack.getCount();
+            }
+            draw(context, client, "ARROWS  " + count, x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.deathCoordinates && deathRecorded) {
+            draw(context, client, "DEATH  " + deathX + " / " + deathY + " / " + deathZ, x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.blockInfo && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit
+                && client.world != null) {
+            String block = client.world.getBlockState(hit.getBlockPos()).getBlock().getName().getString();
+            draw(context, client, "BLOCK  " + block, x, ty); ty += lineHeight;
         }
         if (RedlineConfig.keystrokes) {
             int ky = y + height + 8;
