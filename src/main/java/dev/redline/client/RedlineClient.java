@@ -14,6 +14,9 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
+import dev.betterxray.config.MobEspGroup;
+import dev.betterxray.config.XRayConfig;
+import dev.betterxray.config.XRayConfigManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +26,8 @@ import java.util.Set;
 public final class RedlineClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("ISRAEL_CLIENT");
     private static final Set<String> REPORTED_FAILURES = new HashSet<>();
+    private static boolean lastHitboxEspState = false;
+    private static boolean hitboxEspSynced = false;
 
     private KeyBinding openMenuKey;
     private KeyBinding killAuraKey;
@@ -75,6 +80,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("startup options", () -> RedlineOptimization.applyOnStartup(client));
             safe("HUD tick", () -> RedlineHud.tick(client));
             safe("module tick", () -> RedlineModules.tick(client));
+            safe("through-wall player hitboxes", RedlineClient::syncPlayerHitboxes);
             safe("hit sounds", () -> RedlineHitSounds.tick(client));
 
             while (openMenuKey.wasPressed()) {
@@ -105,6 +111,20 @@ public final class RedlineClient implements ClientModInitializer {
                 safe("HUD rendering", () -> RedlineHud.render(drawContext)));
         WorldRenderEvents.AFTER_ENTITIES.register(context ->
                 safe("X-Ray and player hitbox rendering", () -> RedlineWorldRender.render(context)));
+    }
+
+    private static void syncPlayerHitboxes() {
+        boolean enabled = RedlineConfig.playerHitboxes;
+        if (hitboxEspSynced && lastHitboxEspState == enabled) return;
+        var group = XRayConfigManager.get().espGroup(MobEspGroup.PLAYERS);
+        group.enabled = enabled;
+        group.style = XRayConfig.EspStyle.BOX;
+        group.color = 0xFF26B8FF;
+        group.tracer = false;
+        XRayConfigManager.get().mobEspEnabled = true;
+        XRayConfigManager.save();
+        lastHitboxEspState = enabled;
+        hitboxEspSynced = true;
     }
 
     private static void safe(String feature, Runnable action) {
