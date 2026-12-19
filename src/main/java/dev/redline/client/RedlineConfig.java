@@ -55,6 +55,7 @@ public final class RedlineConfig {
     public static boolean inventoryPreview = false;
     public static boolean reachDisplay = false;
     public static boolean totemCounter = false;
+    public static boolean autoTotem = false;
     public static boolean arrowCounter = false;
     public static boolean deathCoordinates = false;
     public static boolean blockInfo = false;
@@ -153,6 +154,7 @@ public final class RedlineConfig {
             inventoryPreview = readBoolean(json, "inventoryPreview", false);
             reachDisplay = readBoolean(json, "reachDisplay", false);
             totemCounter = readBoolean(json, "totemCounter", false);
+            autoTotem = readBoolean(json, "autoTotem", false);
             arrowCounter = readBoolean(json, "arrowCounter", false);
             deathCoordinates = readBoolean(json, "deathCoordinates", false);
             blockInfo = readBoolean(json, "blockInfo", false);
@@ -259,6 +261,7 @@ public final class RedlineConfig {
         json.addProperty("inventoryPreview", inventoryPreview);
         json.addProperty("reachDisplay", reachDisplay);
         json.addProperty("totemCounter", totemCounter);
+        json.addProperty("autoTotem", autoTotem);
         json.addProperty("arrowCounter", arrowCounter);
         json.addProperty("deathCoordinates", deathCoordinates);
         json.addProperty("blockInfo", blockInfo);
