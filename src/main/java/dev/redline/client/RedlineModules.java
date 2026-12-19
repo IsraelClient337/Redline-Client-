@@ -26,6 +26,7 @@ public final class RedlineModules {
     private static final float MAX_PITCH_STEP = 8.0F;
     private static final float AIM_SMOOTHING = 0.30F;
     private static UUID currentAuraTarget;
+    private static int lastAuraAttackTick = -1;
     private static int lastTrailTick = -1;
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
@@ -261,10 +262,12 @@ public final class RedlineModules {
                             && self.distanceTo(target) <= AIM_RANGE
                             && self.canSee(target)
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                            && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(20, RedlineConfig.killAuraCps)))
                             && prepareCriticalAttack(self, target)) {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
+                        lastAuraAttackTick = self.age;
                     }
                 } else {
                     currentAuraTarget = null;
