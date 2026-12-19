@@ -1,59 +1,76 @@
 #!/usr/bin/env python3
-"""Generate small original REDLINE hit sounds for the client JAR."""
-import json, math, os, struct, subprocess, wave
+"""Download and package the eight approved original hit sounds for Israel Client."""
+import io
+import json
+import shutil
+import subprocess
+import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path("src/main/resources/assets/redlineclient")
 OUT = ROOT / "sounds" / "hit"
 OUT.mkdir(parents=True, exist_ok=True)
-SR = 44100
-DURATION = 0.72
-N = int(SR * DURATION)
-TAU = 2.0 * math.pi
 
-def render(name, fn):
-    path_wav = OUT / (name + ".wav")
-    path_ogg = OUT / (name + ".ogg")
-    frames = bytearray()
-    for i in range(N):
-        t = i / SR
-        sample = max(-1.0, min(1.0, fn(t)))
-        sample = math.tanh(sample * 1.7) * 0.82
-        frames.extend(struct.pack("<h", int(sample * 32767)))
-    with wave.open(str(path_wav), "wb") as wav:
-        wav.setnchannels(1)
-        wav.setsampwidth(2)
-        wav.setframerate(SR)
-        wav.writeframes(frames)
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                    "-i", str(path_wav), "-c:a", "libvorbis", "-q:a", "3", str(path_ogg)],
-                   check=True)
-    path_wav.unlink()
+# Original meme/UI sound effects from the 3kh0 soundboard repository.
+# The repository is distributed under Apache-2.0; its license is bundled below.
+SOUNDBOARD = "https://raw.githubusercontent.com/3kh0/soundboard/main/sounds/"
+DOWNLOADS = {
+    "uwu": SOUNDBOARD + "uwu.mp3",
+    "vine_boom": SOUNDBOARD + "vine-boom.mp3",
+    "bruh": SOUNDBOARD + "bruh.mp3",
+    "metal_pipe": SOUNDBOARD + "metalpipe.mp3",
+    "windows_error": SOUNDBOARD + "WinError.mp3",
+    "oof": SOUNDBOARD + "oof.mp3",
+    "discord": SOUNDBOARD + "discord-notification.mp3",
+}
 
-def env(t, decay):
-    return math.exp(-t / decay)
+def download(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "IsraelClient-SoundAssets/1.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
 
-def tone(t, freqs, amps, decay):
-    return sum(a * math.sin(TAU * f * t) for f, a in zip(freqs, amps)) * env(t, decay)
+def convert_mp3(name, url):
+    mp3_path = OUT / (name + ".mp3")
+    ogg_path = OUT / (name + ".ogg")
+    mp3_path.write_bytes(download(url))
+    subprocess.run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(mp3_path), "-vn", "-c:a", "libvorbis", "-q:a", "4",
+        str(ogg_path)
+    ], check=True)
+    mp3_path.unlink()
 
-render("apple_pay", lambda t: (tone(t, [880, 1320, 1760], [.34,.4,.26], .23)
-       + tone(max(0,t-.17), [1175,1760,2349], [.2,.45,.35], .25) * math.exp(-((t-.17)/.12)**2)) * min(1,t/.01))
-render("uwu", lambda t: (math.sin(TAU*(620+520*t)*t)+.35*math.sin(TAU*(1240+900*t)*t))*env(t,.42))
-render("metal_hit", lambda t: tone(t,[185,421,713,1080],[.42,.28,.18,.12],.56))
-render("vine_boom", lambda t: tone(t,[52,78,104],[.6,.28,.12],.48))
-render("bruh", lambda t: math.sin(TAU*(180-95*t)*t)*env(t,.48)+.2*math.sin(TAU*90*t)*env(t,.3))
-render("metal_pipe", lambda t: tone(t,[330,660,990,1480],[.3,.25,.25,.2],.62))
-render("windows_error", lambda t: (math.sin(TAU*440*t) if t<.22 else (math.sin(TAU*330*t) if .27<t<.55 else 0))*env(t,.6))
-render("oof", lambda t: tone(t,[95,145,210],[.55,.3,.15],.38))
-render("discord", lambda t: tone(t,[784,988,1175],[.35,.35,.3],.3)
-       + .4*math.sin(TAU*1568*t)*math.exp(-((t-.23)/.16)**2))
-render("alarm", lambda t: math.sin(TAU*(740+180*math.sin(TAU*3*t))*t)
-       * (.5+.5*math.sin(TAU*3*t))*env(t,.8))
+for name, url in DOWNLOADS.items():
+    convert_mp3(name, url)
 
-events = ["apple_pay","uwu","metal_hit","vine_boom","bruh","metal_pipe",
-          "windows_error","oof","discord","alarm"]
-sounds = {}
-for event in events:
-    sounds["hit." + event] = {"sounds":[{"name":"redlineclient:hit/" + event, "volume":1.0}]}
-(ROOT / "sounds.json").write_text(json.dumps(sounds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print("Generated 10 REDLINE OGG hit sounds.")
+# Metal Hit: Kenney Impact Sounds, CC0 1.0.
+kenney_url = "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
+archive = zipfile.ZipFile(io.BytesIO(download(kenney_url)))
+metal_member = next((n for n in archive.namelist()
+                     if n.lower().endswith("impactmetal_light_000.ogg")), None)
+if metal_member is None:
+    raise RuntimeError("Kenney Impact Sounds archive did not contain impactMetal_light_000.ogg")
+(OUT / "metal_hit.ogg").write_bytes(archive.read(metal_member))
+
+# Keep the source license and provenance alongside the bundled audio.
+license_text = download("https://raw.githubusercontent.com/3kh0/soundboard/main/LICENSE").decode("utf-8")
+(ROOT / "sounds" / "THIRD_PARTY_NOTICES.txt").write_text(
+    "Israel Client hit sounds\n\n"
+    "UwU, Vine Boom, Bruh, Metal Pipe, Windows XP Error, Roblox Oof, and Discord Ping: "
+    "3kh0/soundboard, distributed under the Apache License 2.0.\n\n"
+    "Metal Hit: Kenney Impact Sounds, CC0 1.0 (public domain dedication).\n\n"
+    "Apache License 2.0 text follows:\n\n" + license_text,
+    encoding="utf-8"
+)
+
+events = ["uwu", "metal_hit", "vine_boom", "bruh",
+          "metal_pipe", "windows_error", "oof", "discord"]
+sounds = {
+    "hit." + event: {"sounds": [{"name": "redlineclient:hit/" + event, "volume": 1.0}]}
+    for event in events
+}
+(ROOT / "sounds.json").write_text(
+    json.dumps(sounds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+)
+print("Downloaded and packaged 8 original Israel Client hit sounds.")
