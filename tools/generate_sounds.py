@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Download and package the eight approved original hit sounds for Israel Client."""
-import io
 import json
 import shutil
 import subprocess
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ROOT = Path("src/main/resources/assets/redlineclient")
@@ -44,14 +42,18 @@ def convert_mp3(name, url):
 for name, url in DOWNLOADS.items():
     convert_mp3(name, url)
 
-# Metal Hit: Kenney Impact Sounds, CC0 1.0.
-kenney_url = "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
-archive = zipfile.ZipFile(io.BytesIO(download(kenney_url)))
-metal_member = next((n for n in archive.namelist()
-                     if n.lower().endswith("impactmetal_light_000.ogg")), None)
-if metal_member is None:
-    raise RuntimeError("Kenney Impact Sounds archive did not contain impactMetal_light_000.ogg")
-(OUT / "metal_hit.ogg").write_bytes(archive.read(metal_member))
+# Metal Hit: original Kenney Impact Sounds OGG mirrored in an open-source
+# project. The source pack is CC0 1.0; download the OGG directly rather than
+# relying on Kenney's ZIP endpoint (which may return an HTML challenge page).
+kenney_metal_url = (
+    "https://raw.githubusercontent.com/drwhut/tabletop-club/"
+    "84bf0000798312ae1a88cca91cdf97b3688c05f9/"
+    "game/Sounds/MetalLight/impactMetal_light_000.ogg"
+)
+metal_data = download(kenney_metal_url)
+if not metal_data.startswith(b"OggS"):
+    raise RuntimeError("Metal Hit download is not a valid OGG file")
+(OUT / "metal_hit.ogg").write_bytes(metal_data)
 
 # Keep the source license and provenance alongside the bundled audio.
 license_text = download("https://raw.githubusercontent.com/3kh0/soundboard/main/LICENSE").decode("utf-8")
@@ -59,7 +61,7 @@ license_text = download("https://raw.githubusercontent.com/3kh0/soundboard/main/
     "Israel Client hit sounds\n\n"
     "UwU, Vine Boom, Bruh, Metal Pipe, Windows XP Error, Roblox Oof, and Discord Ping: "
     "3kh0/soundboard, distributed under the Apache License 2.0.\n\n"
-    "Metal Hit: Kenney Impact Sounds, CC0 1.0 (public domain dedication).\n\n"
+    "Metal Hit: Kenney Impact Sounds (original OGG mirrored by drwhut/tabletop-club), CC0 1.0.\n\n"
     "Apache License 2.0 text follows:\n\n" + license_text,
     encoding="utf-8"
 )
