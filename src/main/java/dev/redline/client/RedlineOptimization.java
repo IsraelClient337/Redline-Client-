@@ -21,6 +21,25 @@ public final class RedlineOptimization {
         }
     }
 
+    public static void setParticleLimiter(MinecraftClient client, boolean enabled) {
+        if (client == null || client.options == null) return;
+        if (enabled && !RedlineConfig.redlineOptimization && !RedlineConfig.particleLimiter) {
+            RedlineConfig.savedParticlesMode = client.options.getParticles().getValue().name();
+        }
+        RedlineConfig.particleLimiter = enabled;
+        if (enabled || RedlineConfig.redlineOptimization) {
+            client.options.getParticles().setValue(ParticlesMode.MINIMAL);
+        } else {
+            try {
+                client.options.getParticles().setValue(ParticlesMode.valueOf(RedlineConfig.savedParticlesMode));
+            } catch (IllegalArgumentException ignored) {
+                client.options.getParticles().setValue(ParticlesMode.ALL);
+            }
+        }
+        client.options.write();
+        RedlineConfig.save();
+    }
+
     public static void setEnabled(MinecraftClient client, boolean enabled) {
         if (client == null || client.options == null) return;
         if (enabled && !RedlineConfig.redlineOptimization) {
