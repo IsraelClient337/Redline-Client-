@@ -10,10 +10,26 @@ import java.util.Locale;
 
 public final class RedlineHud {
     private static final int PANEL = 0x9908080C;
+    private static int attackCps;
+    private static int attackTicks;
+    private static boolean attackWasDown;
+    private static int combo;
+    private static int comboTicks;
     private static final int RED = 0xFFF20D3A;
     private RedlineHud() {}
 
-    public static void tick(MinecraftClient client) { }
+    public static void tick(MinecraftClient client) {
+        if (client == null || client.player == null) return;
+        boolean down = client.options.attackKey.isPressed();
+        if (down && !attackWasDown) attackCps++;
+        attackWasDown = down;
+        if (++attackTicks >= 20) {
+            attackTicks = 0;
+            attackCps = 0;
+        }
+        if (comboTicks > 0) comboTicks--;
+        else combo = 0;
+    }
 
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -62,8 +78,54 @@ public final class RedlineHud {
             draw(context, client, "БИОМ  " + biome, x, ty); ty += lineHeight;
         }
         if (RedlineConfig.worldTimeHud && client.world != null) {
-            draw(context, client, "ВРЕМЯ  " + (client.world.getTimeOfDay() % 24000L), x, ty);
+            draw(context, client, "ВРЕМЯ  " + (client.world.getTimeOfDay() % 24000L), x, ty); ty += lineHeight;
         }
+        if (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter) {
+            draw(context, client, "CPS  " + attackCps, x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.comboCounter) {
+            draw(context, client, "COMBO  " + combo, x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.fpsMonitor) {
+            draw(context, client, "FPS MONITOR  " + client.getCurrentFps(), x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.keystrokes) {
+            int ky = y + height + 8;
+            context.fill(x, ky, x + 82, ky + 48, PANEL);
+            drawKey(context, client, "W", x + 31, ky + 3, client.options.forwardKey.isPressed());
+            drawKey(context, client, "A", x + 8, ky + 23, client.options.leftKey.isPressed());
+            drawKey(context, client, "S", x + 31, ky + 23, client.options.backKey.isPressed());
+            drawKey(context, client, "D", x + 54, ky + 23, client.options.rightKey.isPressed());
+        }
+        if (RedlineConfig.targetHud && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() instanceof net.minecraft.entity.LivingEntity target) {
+            int tx = client.getWindow().getScaledWidth() / 2 + 12;
+            int tyHud = client.getWindow().getScaledHeight() / 2 + 12;
+            context.fill(tx, tyHud, tx + 132, tyHud + 34, PANEL);
+            context.fill(tx, tyHud, tx + 2, tyHud + 34, RED);
+            draw(context, client, target.getName().getString(), tx, tyHud + 5);
+            draw(context, client, String.format(Locale.ROOT, "%.1f / %.1f HP", target.getHealth(), target.getMaxHealth()), tx, tyHud + 19);
+        }
+        if (RedlineConfig.arrayList) {
+            String[] active = {
+                    RedlineConfig.killAura ? "KillAura" : null, RedlineConfig.spider ? "Spider" : null,
+                    RedlineConfig.noFall ? "NoFall" : null, RedlineConfig.autoSprint ? "AutoSprint" : null,
+                    RedlineConfig.playerTrail ? "Player Trail" : null, RedlineConfig.jumpCircle ? "Jump Circle" : null,
+                    RedlineConfig.targetEsp ? "Target ESP" : null, RedlineConfig.redlineOptimization ? "Optimization" : null
+            };
+            int ay = 8;
+            for (String module : active) if (module != null) {
+                int w = client.textRenderer.getWidth(module);
+                context.fill(client.getWindow().getScaledWidth() - w - 18, ay - 2, client.getWindow().getScaledWidth() - 6, ay + 10, PANEL);
+                context.drawTextWithShadow(client.textRenderer, module, client.getWindow().getScaledWidth() - w - 12, ay, RED);
+                ay += 13;
+            }
+        }
+    }
+
+    private static void drawKey(DrawContext context, MinecraftClient client, String key, int x, int y, boolean pressed) {
+        context.fill(x, y, x + 19, y + 18, pressed ? 0xFF174B78 : PANEL);
+        context.drawCenteredTextWithShadow(client.textRenderer, key, x + 9, y + 5, 0xFFF5E8EC);
     }
 
     private static void draw(DrawContext context, MinecraftClient client, String text, int x, int y) {
