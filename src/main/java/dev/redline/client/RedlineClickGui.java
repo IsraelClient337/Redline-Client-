@@ -28,7 +28,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF91A7BC;
     private static final int GREEN = 0xFF69BFFF;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI", "World", "Render"
+            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -129,7 +129,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Tracers", "Линии к игрокам и мобам", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
                 list.add(s("Damage Indicator", "Отображение полученного целью урона", () -> RedlineConfig.damageIndicator, () -> RedlineConfig.damageIndicator = !RedlineConfig.damageIndicator));
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
-                list.add(s("Player Chams", "Цветное отображение моделей игроков", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
+                list.add(s("Player Chams", "Дополнительное цветное выделение игроков", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
+                list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
             case 2 -> {
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
@@ -193,12 +194,6 @@ public final class RedlineClickGui extends Screen {
                     RedlineConfig.guiWidthPercent = 50;
                     RedlineConfig.guiHeightPercent = 50;
                 }));
-            }
-            case 8 -> {
-                list.add(s("World Time", "Показывает время мира в HUD", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
-            }
-            case 9 -> {
-                list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
         }
         return list;
