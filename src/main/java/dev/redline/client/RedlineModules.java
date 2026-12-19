@@ -105,18 +105,26 @@ public final class RedlineModules {
             self.jump();
         }
 
-        if (RedlineConfig.aimAssist && !RedlineConfig.killAura
-                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult aimHit
-                && aimHit.getEntity() instanceof LivingEntity aimTarget && aimTarget != self
-                && aimTarget.isAlive() && self.distanceTo(aimTarget) <= AIM_RANGE) {
-            double ax = aimTarget.getX() - self.getX();
-            double az = aimTarget.getZ() - self.getZ();
-            double ay = aimTarget.getY() + aimTarget.getHeight() * 0.55D - self.getEyeY();
-            double ah = Math.sqrt(ax * ax + az * az);
-            float targetYaw = (float)(MathHelper.atan2(az, ax) * (180.0D / Math.PI)) - 90.0F;
-            float targetPitch = (float)(-(MathHelper.atan2(ay, ah) * (180.0D / Math.PI)));
-            self.setYaw(self.getYaw() + MathHelper.clamp(MathHelper.wrapDegrees(targetYaw - self.getYaw()) * 0.08F, -2.0F, 2.0F));
-            self.setPitch(MathHelper.clamp(self.getPitch() + MathHelper.clamp(MathHelper.wrapDegrees(targetPitch - self.getPitch()) * 0.08F, -1.5F, 1.5F), -90.0F, 90.0F));
+        if (RedlineConfig.aimAssist && !RedlineConfig.killAura) {
+            // Prefer the entity under the crosshair; otherwise acquire the nearest
+            // valid living target in range. A small aim cone prevents camera snapping
+            // toward entities far outside the player's current view.
+            LivingEntity aimTarget = findCrosshairTarget(client, self);
+            if (aimTarget != null && self.canSee(aimTarget)) {
+                double ax = aimTarget.getX() - self.getX();
+                double az = aimTarget.getZ() - self.getZ();
+                double ay = aimTarget.getY() + aimTarget.getHeight() * 0.55D - self.getEyeY();
+                double ah = Math.sqrt(ax * ax + az * az);
+                float targetYaw = (float)(MathHelper.atan2(az, ax) * (180.0D / Math.PI)) - 90.0F;
+                float targetPitch = (float)(-(MathHelper.atan2(ay, ah) * (180.0D / Math.PI)));
+                float yawDelta = MathHelper.wrapDegrees(targetYaw - self.getYaw());
+                float pitchDelta = MathHelper.wrapDegrees(targetPitch - self.getPitch());
+                if (Math.abs(yawDelta) <= 35.0F && Math.abs(pitchDelta) <= 30.0F) {
+                    self.setYaw(self.getYaw() + MathHelper.clamp(yawDelta * 0.08F, -2.0F, 2.0F));
+                    self.setPitch(MathHelper.clamp(self.getPitch()
+                            + MathHelper.clamp(pitchDelta * 0.08F, -1.5F, 1.5F), -90.0F, 90.0F));
+                }
+            }
         }
 
         if (RedlineConfig.parkour && self.isOnGround() && self.forwardSpeed > 0.05F) {
