@@ -130,7 +130,22 @@ public final class RedlineHud {
                     RedlineConfig.killAura ? "KillAura" : null, RedlineConfig.spider ? "Spider" : null,
                     RedlineConfig.noFall ? "NoFall" : null, RedlineConfig.autoSprint ? "AutoSprint" : null,
                     RedlineConfig.playerTrail ? "Player Trail" : null, RedlineConfig.jumpCircle ? "Jump Circle" : null,
-                    RedlineConfig.targetEsp ? "Target ESP" : null, RedlineConfig.redlineOptimization ? "Optimization" : null
+                    RedlineConfig.jumpEffect ? "Jump Effect" : null, RedlineConfig.motionBlur ? "Motion Blur" : null,
+                    RedlineConfig.targetEsp ? "Target ESP" : null, RedlineConfig.tracers ? "Tracers" : null,
+                    RedlineConfig.damageIndicator ? "Damage Indicator" : null, RedlineConfig.killEffect ? "Kill Effect" : null,
+                    RedlineConfig.playerChams ? "Player Chams" : null, RedlineConfig.cpsCounter ? "CPS Counter" : null,
+                    RedlineConfig.aimAssist ? "Aim Assist" : null, RedlineConfig.triggerBot ? "TriggerBot" : null,
+                    RedlineConfig.criticals ? "Criticals" : null, RedlineConfig.autoWeapon ? "Auto Weapon" : null,
+                    RedlineConfig.targetSelector ? "Target Selector" : null, RedlineConfig.comboCounter ? "Combo Counter" : null,
+                    RedlineConfig.hitParticles ? "Hit Particles" : null, RedlineConfig.step ? "Step" : null,
+                    RedlineConfig.parkour ? "Parkour" : null, RedlineConfig.inventoryMove ? "Inventory Move" : null,
+                    RedlineConfig.targetHud ? "Target HUD" : null, RedlineConfig.keystrokes ? "Keystrokes" : null,
+                    RedlineConfig.cpsDisplay ? "CPS Display" : null, RedlineConfig.pingDisplay ? "Ping Display" : null,
+                    RedlineConfig.entityCulling ? "Entity Culling" : null, RedlineConfig.particleLimiter ? "Particle Limiter" : null,
+                    RedlineConfig.dynamicFps ? "Dynamic FPS" : null, RedlineConfig.redlineOptimization ? "Optimization" : null,
+                    RedlineConfig.fpsMonitor ? "FPS Monitor" : null, RedlineConfig.fulbright ? "Fulbright" : null,
+                    RedlineConfig.xray ? "X-Ray" : null, RedlineConfig.playerHitboxes ? "Hitboxes" : null,
+                    RedlineConfig.chinaHat ? "China Hat" : null, RedlineConfig.projectileTrails ? "Projectile Trails" : null
             };
             int ay = 8;
             for (String module : active) if (module != null) {
