@@ -39,6 +39,8 @@ public final class RedlineClickGui extends Screen {
     private int rowHeight = 56;
     private boolean compactLayout;
     private boolean soundPickerOpen;
+    private boolean searchActive;
+    private String searchQuery = "";
     private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
@@ -190,6 +192,20 @@ public final class RedlineClickGui extends Screen {
         return list;
     }
 
+    private void refreshCurrent() {
+        List<Setting> all = settings();
+        if (RedlineConfig.guiSearch && !searchQuery.isBlank()) {
+            String query = searchQuery.toLowerCase(java.util.Locale.ROOT);
+            current = all.stream().filter(setting -> setting.name().toLowerCase(java.util.Locale.ROOT).contains(query)
+                    || setting.description().toLowerCase(java.util.Locale.ROOT).contains(query)).toList();
+        } else {
+            current = all;
+        }
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+        maxScroll = Math.max(0, current.size() - visible);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+    }
+
     private Setting s(String name, String description, BooleanSupplier enabled, Runnable toggle) {
         return new Setting(name, description, enabled, toggle);
     }
@@ -219,9 +235,9 @@ public final class RedlineClickGui extends Screen {
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + (compactLayout ? 60 : 96);
+        listTop = panelY + (compactLayout ? (RedlineConfig.guiSearch ? 82 : 60) : (RedlineConfig.guiSearch ? 116 : 96));
         listBottom = panelY + panelH - (compactLayout ? 24 : 48);
-        current = settings();
+        refreshCurrent();
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
@@ -270,7 +286,12 @@ public final class RedlineClickGui extends Screen {
         }
 
         ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
-        if (!compactLayout) {
+        if (RedlineConfig.guiSearch) {
+            int searchY = panelY + (compactLayout ? 62 : 80);
+            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xFF0C1724);
+            ctx.drawTextWithShadow(textRenderer, "⌕ " + (searchQuery.isEmpty() ? "Поиск функций..." : searchQuery), contentX + 8, searchY + 6,
+                    searchActive ? accentColor() : MUTED);
+        } else if (!compactLayout) {
             ctx.drawTextWithShadow(textRenderer, "Нажмите на функцию, чтобы включить или выключить её.", contentX, panelY + 80, MUTED);
         }
 
@@ -420,12 +441,16 @@ public final class RedlineClickGui extends Screen {
             if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
                 selected = i;
                 scroll = 0;
-                current = settings();
-                int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
-                maxScroll = Math.max(0, current.size() - visible);
+                refreshCurrent();
                 RedlineUiSound.play(false);
                 return true;
             }
+        }
+        int searchY = panelY + (compactLayout ? 62 : 80);
+        if (RedlineConfig.guiSearch && mouseX >= contentX && mouseX <= contentX + contentW - 14
+                && mouseY >= searchY && mouseY <= searchY + 20) {
+            searchActive = true;
+            return true;
         }
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         int settingsTrackX = panelX + panelW - 25;
@@ -499,6 +524,34 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         return super.mouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (RedlineConfig.guiSearch && searchActive && !Character.isISOControl(chr) && searchQuery.length() < 32) {
+            searchQuery += chr;
+            scroll = 0;
+            refreshCurrent();
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchActive) {
+            if (keyCode == 259) {
+                if (!searchQuery.isEmpty()) searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
+                scroll = 0;
+                refreshCurrent();
+                return true;
+            }
+            if (keyCode == 256 || keyCode == 257) {
+                searchActive = false;
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
