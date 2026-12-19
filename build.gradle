@@ -27,6 +27,8 @@ dependencies {
     include(modImplementation("maven.modrinth:9s6osm5g:H5PKdRcX")) // Cloth Config: More Culling config
     include(modImplementation("curse.maven:badoptimizations-949555:7338756")) // BadOptimizations: client-side fixes
     include(modImplementation("maven.modrinth:kVn42gAW:jcZkX8qu")) // Motion Blur X: real 1.21.11 temporal blur
+    include(modImplementation("maven.modrinth:ONZm0H7Y:VTUyYQyY")) // Better Block Entities: optimized chest/sign/banner rendering for Sodium 0.8.x
+    include(modImplementation("maven.modrinth:Ps1zyz6x:PV9KcrYQ")) // ScalableLux: faster lighting updates for 1.21.9-1.21.11
 }
 tasks.register("downloadSkyMods", Exec) {
     workingDir projectDir
