@@ -30,7 +30,6 @@ public final class RedlineConfig {
     public static boolean menuMotion = true;
     public static boolean lowEffects = false;
     public static boolean redlineOptimization = false;
-    public static boolean rustEngineEnabled = false;
     public static boolean killAura = false;
     public static boolean playerEsp = false;
     public static boolean autoSprint = false;
@@ -70,7 +69,6 @@ public final class RedlineConfig {
             menuMotion = readBoolean(json, "menuMotion", true);
             lowEffects = readBoolean(json, "lowEffects", false);
             redlineOptimization = readBoolean(json, "redlineOptimization", false);
-            rustEngineEnabled = readBoolean(json, "rustEngineEnabled", false);
             killAura = readBoolean(json, "killAura", false);
             playerEsp = readBoolean(json, "playerEsp", false);
             autoSprint = readBoolean(json, "autoSprint", false);
@@ -119,7 +117,6 @@ public final class RedlineConfig {
         json.addProperty("menuMotion", menuMotion);
         json.addProperty("lowEffects", lowEffects);
         json.addProperty("redlineOptimization", redlineOptimization);
-        json.addProperty("rustEngineEnabled", rustEngineEnabled);
         json.addProperty("killAura", killAura);
         json.addProperty("playerEsp", playerEsp);
         json.addProperty("autoSprint", autoSprint);
