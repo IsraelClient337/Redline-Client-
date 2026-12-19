@@ -12,7 +12,6 @@ public final class RedlineHud {
     private static final int PANEL = 0x9908080C;
     private static int attackCps;
     private static int attackTicks;
-    private static boolean attackWasDown;
     private static int combo;
     private static int comboTicks;
     private static final int RED = 0xFFF20D3A;
@@ -20,9 +19,6 @@ public final class RedlineHud {
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null) return;
-        boolean down = client.options.attackKey.isPressed();
-        if (down && !attackWasDown) attackCps++;
-        attackWasDown = down;
         if (++attackTicks >= 20) {
             attackTicks = 0;
             attackCps = 0;
@@ -31,18 +27,31 @@ public final class RedlineHud {
         else combo = 0;
     }
 
+    public static void recordAttack() {
+        attackCps++;
+        comboTicks = 40;
+    }
+
+    public static void recordConfirmedHit() {
+        combo++;
+        comboTicks = 40;
+    }
+
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
         if (client.options.hudHidden || client.currentScreen instanceof RedlineClickGui || player == null) return;
 
         int rows = (RedlineConfig.fps ? 1 : 0) + (RedlineConfig.coordinates ? 1 : 0)
-                + (RedlineConfig.armor ? 1 : 0) + (RedlineConfig.pingHud ? 1 : 0)
+                + (RedlineConfig.armor ? 1 : 0) + (RedlineConfig.pingHud || RedlineConfig.pingDisplay ? 1 : 0)
                 + (RedlineConfig.directionHud ? 1 : 0) + (RedlineConfig.speedHud ? 1 : 0)
-                + (RedlineConfig.biomeHud ? 1 : 0) + (RedlineConfig.worldTimeHud ? 1 : 0);
-        if (rows == 0) return;
+                + (RedlineConfig.biomeHud ? 1 : 0) + (RedlineConfig.worldTimeHud ? 1 : 0)
+                + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
+                + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0);
+        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
+        if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
-        int height = rows * lineHeight + 8, width = 190;
+        int height = Math.max(8, rows * lineHeight + 8), width = 190;
         context.fill(x, y, x + width, y + height, PANEL);
         context.fill(x, y, x + 2, y + height, RED);
         int ty = y + 5;
@@ -59,7 +68,7 @@ public final class RedlineHud {
                 if (!player.getEquippedStack(slot).isEmpty()) pieces++;
             draw(context, client, "БРОНЯ  " + pieces + "/4", x, ty); ty += lineHeight;
         }
-        if (RedlineConfig.pingHud) {
+        if (RedlineConfig.pingHud || RedlineConfig.pingDisplay) {
             PlayerListEntry entry = client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(player.getUuid());
             draw(context, client, "ПИНГ  " + (entry == null ? "--" : entry.getLatency() + " ms"), x, ty); ty += lineHeight;
         }
