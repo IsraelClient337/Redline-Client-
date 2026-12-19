@@ -23,13 +23,11 @@ public final class RedlineModules {
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
     private static boolean noFallActive;
-    private static final Map<UUID, Boolean> ORIGINAL_GLOW = new HashMap<>();
 
     private RedlineModules() {}
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null || client.world == null) {
-            restorePlayerGlow();
             return;
         }
         PlayerEntity self = client.player;
