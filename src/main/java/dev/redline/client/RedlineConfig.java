@@ -49,6 +49,10 @@ public final class RedlineConfig {
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
+    public static int savedViewDistance = 12;
+    public static int savedSimulationDistance = 8;
+    public static int savedBiomeBlendRadius = 2;
+    public static String savedCloudRenderMode = "FANCY";
     public static int watermarkX = -1;
     public static int watermarkY = -1;
 
@@ -95,6 +99,11 @@ public final class RedlineConfig {
             savedEntityShadows = readBoolean(json, "savedEntityShadows", true);
             if (json.has("savedEntityDistance") && json.get("savedEntityDistance").isJsonPrimitive())
                 savedEntityDistance = json.get("savedEntityDistance").getAsDouble();
+            if (json.has("savedViewDistance")) savedViewDistance = Math.max(2, json.get("savedViewDistance").getAsInt());
+            if (json.has("savedSimulationDistance")) savedSimulationDistance = Math.max(2, json.get("savedSimulationDistance").getAsInt());
+            if (json.has("savedBiomeBlendRadius")) savedBiomeBlendRadius = Math.max(0, json.get("savedBiomeBlendRadius").getAsInt());
+            if (json.has("savedCloudRenderMode") && json.get("savedCloudRenderMode").isJsonPrimitive())
+                savedCloudRenderMode = json.get("savedCloudRenderMode").getAsString();
             if (json.has("watermarkX")) watermarkX = json.get("watermarkX").getAsInt();
             if (json.has("watermarkY")) watermarkY = json.get("watermarkY").getAsInt();
         } catch (Exception ignored) {
@@ -144,6 +153,10 @@ public final class RedlineConfig {
         json.addProperty("savedParticlesMode", savedParticlesMode);
         json.addProperty("savedEntityShadows", savedEntityShadows);
         json.addProperty("savedEntityDistance", savedEntityDistance);
+        json.addProperty("savedViewDistance", savedViewDistance);
+        json.addProperty("savedSimulationDistance", savedSimulationDistance);
+        json.addProperty("savedBiomeBlendRadius", savedBiomeBlendRadius);
+        json.addProperty("savedCloudRenderMode", savedCloudRenderMode);
         json.addProperty("watermarkX", watermarkX);
         json.addProperty("watermarkY", watermarkY);
         try {
