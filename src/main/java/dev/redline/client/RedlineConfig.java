@@ -47,11 +47,9 @@ public final class RedlineConfig {
     public static boolean lowGraphicsProfile = false;
     public static boolean fpsMonitor = false;
     public static boolean guiSearch = false;
-    public static boolean guiFavorites = false;
     public static boolean guiThemes = false;
     public static boolean guiTransparency = false;
     public static boolean guiSmoothAnimations = false;
-    public static String favoriteModules = "";
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
@@ -139,11 +137,9 @@ public final class RedlineConfig {
             lowGraphicsProfile = readBoolean(json, "lowGraphicsProfile", false);
             fpsMonitor = readBoolean(json, "fpsMonitor", false);
             guiSearch = readBoolean(json, "guiSearch", false);
-            guiFavorites = readBoolean(json, "guiFavorites", false);
             guiThemes = readBoolean(json, "guiThemes", false);
             guiTransparency = readBoolean(json, "guiTransparency", false);
             guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", false);
-            favoriteModules = json.has("favoriteModules") ? json.get("favoriteModules").getAsString() : "";
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
@@ -239,11 +235,9 @@ public final class RedlineConfig {
         json.addProperty("lowGraphicsProfile", lowGraphicsProfile);
         json.addProperty("fpsMonitor", fpsMonitor);
         json.addProperty("guiSearch", guiSearch);
-        json.addProperty("guiFavorites", guiFavorites);
         json.addProperty("guiThemes", guiThemes);
         json.addProperty("guiTransparency", guiTransparency);
         json.addProperty("guiSmoothAnimations", guiSmoothAnimations);
-        json.addProperty("favoriteModules", favoriteModules);
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
