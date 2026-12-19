@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and package the eight approved original hit sounds for Israel Client."""
+"""Download and package the nineteen approved original hit sounds for Israel Client."""
 import json
 import shutil
 import subprocess
@@ -21,6 +21,17 @@ DOWNLOADS = {
     "windows_error": SOUNDBOARD + "WinError.mp3",
     "oof": SOUNDBOARD + "oof.mp3",
     "discord": SOUNDBOARD + "discord-notification.mp3",
+    "amongus": SOUNDBOARD + "amongus.mp3",
+    "emotional_damage": SOUNDBOARD + "emotional-damage.mp3",
+    "airhorn": SOUNDBOARD + "airhorn.mp3",
+    "bonk": SOUNDBOARD + "bonk.mp3",
+    "gta_wasted": SOUNDBOARD + "gta5-wasted.mp3",
+    "fart": SOUNDBOARD + "fart.mp3",
+    "anime_wow": SOUNDBOARD + "anime-wow.mp3",
+    "to_be_continued": SOUNDBOARD + "to-be-continued.mp3",
+    "triple": SOUNDBOARD + "oh-baby-a-triple.mp3",
+    "sad_violin": SOUNDBOARD + "sad-violin.mp3",
+    "john_cena": SOUNDBOARD + "john-cena-intro.mp3",
 }
 
 def download(url):
@@ -67,7 +78,9 @@ license_text = download("https://raw.githubusercontent.com/3kh0/soundboard/main/
 )
 
 events = ["uwu", "metal_hit", "vine_boom", "bruh",
-          "metal_pipe", "windows_error", "oof", "discord"]
+          "metal_pipe", "windows_error", "oof", "discord", "amongus",
+          "emotional_damage", "airhorn", "bonk", "gta_wasted", "fart",
+          "anime_wow", "to_be_continued", "triple", "sad_violin", "john_cena"]
 sounds = {
     "hit." + event: {"sounds": [{"name": "redlineclient:hit/" + event, "volume": 1.0}]}
     for event in events
@@ -75,4 +88,4 @@ sounds = {
 (ROOT / "sounds.json").write_text(
     json.dumps(sounds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
 )
-print("Downloaded and packaged 8 original Israel Client hit sounds.")
+print("Downloaded and packaged 19 original REDLINE Client hit sounds.")
