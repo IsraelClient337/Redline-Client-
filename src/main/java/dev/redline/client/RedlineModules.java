@@ -13,6 +13,8 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.AxeItem;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.HashMap;
@@ -120,7 +122,8 @@ public final class RedlineModules {
         if (RedlineConfig.triggerBot && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
                 && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                && client.interactionManager != null) {
+                && canCriticalAttack(self) && client.interactionManager != null) {
+            if (RedlineConfig.autoWeapon) selectBestWeapon(self);
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
             RedlineHud.recordAttack();
@@ -195,7 +198,8 @@ public final class RedlineModules {
             try {
                 // Keep a valid target locked; do not cycle targets on every attack.
                 // This avoids snapping toward nearby nameplates/decoys while fighting one bot.
-                LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
+                LivingEntity target = RedlineConfig.targetSelector
+                        ? findNextTarget(client, self, null) : findTargetByUuid(client, self, currentAuraTarget);
                 if (target == null) {
                     target = findNextTarget(client, self, currentAuraTarget);
                     currentAuraTarget = target == null ? null : target.getUuid();
@@ -208,7 +212,9 @@ public final class RedlineModules {
                     if (client.interactionManager != null
                             && self.distanceTo(target) <= AIM_RANGE
                             && self.canSee(target)
-                            && self.getAttackCooldownProgress(0.5F) >= 1.0F) {
+                            && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                            && canCriticalAttack(self)) {
+                        if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
                         RedlineHud.recordAttack();
@@ -224,6 +230,25 @@ public final class RedlineModules {
         } else {
             currentAuraTarget = null;
         }
+    }
+
+    private static boolean canCriticalAttack(PlayerEntity player) {
+        return !RedlineConfig.criticals || (!player.isOnGround() && player.getVelocity().y < -0.08
+                && !player.isTouchingWater() && !player.isClimbing());
+    }
+
+    private static void selectBestWeapon(PlayerEntity player) {
+        int selected = player.getInventory().selectedSlot;
+        int best = -1;
+        for (int slot = 0; slot < 9; slot++) {
+            var stack = player.getInventory().getStack(slot);
+            if (stack.getItem() instanceof SwordItem) {
+                best = slot;
+                break;
+            }
+            if (best < 0 && stack.getItem() instanceof AxeItem) best = slot;
+        }
+        if (best >= 0) player.getInventory().selectedSlot = best;
     }
 
     private static void syncMovementKey(MinecraftClient client, KeyBinding key) {
