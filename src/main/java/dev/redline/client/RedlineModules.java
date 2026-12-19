@@ -34,12 +34,14 @@ public final class RedlineModules {
     private static int lastVisualTick = -1;
     private static Integer savedMaxFps;
     private static boolean dynamicFpsLimited;
+    private static Integer savedFov;
     private static final Map<UUID, Boolean> OTHER_PLAYER_GROUND = new HashMap<>();
 
     private RedlineModules() {}
 
     public static void tick(MinecraftClient client) {
         if (client == null) return;
+        syncZoom(client);
         // Restore the user's frame-rate cap even after disconnecting or leaving a world.
         if (client.player == null || client.world == null) {
             if (dynamicFpsLimited) {
@@ -276,6 +278,18 @@ public final class RedlineModules {
             }
         } else {
             currentAuraTarget = null;
+        }
+    }
+
+    private static void syncZoom(MinecraftClient client) {
+        if (RedlineConfig.zoom) {
+            if (savedFov == null) {
+                savedFov = client.options.getFov().getValue();
+                client.options.getFov().setValue(30);
+            }
+        } else if (savedFov != null) {
+            client.options.getFov().setValue(savedFov);
+            savedFov = null;
         }
     }
 
