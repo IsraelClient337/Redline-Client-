@@ -14,6 +14,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.item.Items;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.HashMap;
@@ -53,6 +54,24 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        // Auto Totem: move the first available totem into the offhand using the
+        // vanilla inventory SWAP action. The action is sent only when needed.
+        if (RedlineConfig.autoTotem && client.interactionManager != null
+                && !self.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
+            int inventoryIndex = -1;
+            for (int i = 0; i < self.getInventory().size(); i++) {
+                if (self.getInventory().getStack(i).isOf(Items.TOTEM_OF_UNDYING)) {
+                    inventoryIndex = i;
+                    break;
+                }
+            }
+            if (inventoryIndex >= 0) {
+                int handlerSlot = inventoryIndex < 9 ? 36 + inventoryIndex : inventoryIndex;
+                client.interactionManager.clickSlot(self.currentScreenHandler.syncId,
+                        handlerSlot, 40, SlotActionType.SWAP, self);
+            }
+        }
 
         // Auto Weapon also works for ordinary manual attacks, not only when
         // KillAura or TriggerBot are enabled.
