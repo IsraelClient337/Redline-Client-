@@ -124,7 +124,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Player Trail", "Плавный след за игроками в радиусе до 25 блоков", () -> RedlineConfig.playerTrail, () -> RedlineConfig.playerTrail = !RedlineConfig.playerTrail));
                 list.add(s("Jump Circle", "Кольцо в момент прыжка", () -> RedlineConfig.jumpCircle, () -> RedlineConfig.jumpCircle = !RedlineConfig.jumpCircle));
                 list.add(s("Jump Effect", "Частицы и эффект при прыжке", () -> RedlineConfig.jumpEffect, () -> RedlineConfig.jumpEffect = !RedlineConfig.jumpEffect));
-                list.add(s("Motion Blur", "Смягчение движения камеры", () -> RedlineConfig.motionBlur, () -> RedlineConfig.motionBlur = !RedlineConfig.motionBlur));
+                list.add(s("Motion Blur", "Настоящее размытие движения камеры", () -> RedlineConfig.motionBlur,
+                        () -> RedlineMotionBlur.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.motionBlur)));
                 list.add(s("Target ESP", "Выделение выбранной цели", () -> RedlineConfig.targetEsp, () -> RedlineConfig.targetEsp = !RedlineConfig.targetEsp));
                 list.add(s("Tracers", "Линии и рамки к игрокам сквозь стены", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
                 list.add(s("Damage Indicator", "Отображение полученного целью урона", () -> RedlineConfig.damageIndicator, () -> RedlineConfig.damageIndicator = !RedlineConfig.damageIndicator));
