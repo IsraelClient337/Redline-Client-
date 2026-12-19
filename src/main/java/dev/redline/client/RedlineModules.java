@@ -125,7 +125,6 @@ public final class RedlineModules {
             if (RedlineConfig.autoWeapon) selectBestWeapon(self);
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
-            RedlineHud.recordAttack();
         }
 
         // Respawn only after the death screen is actually open; retry if the screen
@@ -216,7 +215,6 @@ public final class RedlineModules {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
-                        RedlineHud.recordAttack();
                     }
                 } else {
                     currentAuraTarget = null;
