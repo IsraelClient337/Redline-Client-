@@ -34,6 +34,7 @@ public final class RedlineModules {
     private static int lastVisualTick = -1;
     private static Integer savedMaxFps;
     private static boolean dynamicFpsLimited;
+    private static final Map<UUID, Boolean> OTHER_PLAYER_GROUND = new HashMap<>();
 
     private RedlineModules() {}
 
@@ -98,6 +99,30 @@ public final class RedlineModules {
                 }
             }
             wasOnGround = onGround;
+
+            // Track remote players too, so Jump Circle/Jump Effect trigger on
+            // nearby players rather than only on the local player.
+            if (RedlineConfig.jumpCircle || RedlineConfig.jumpEffect) {
+                for (PlayerEntity other : client.world.getPlayers()) {
+                    if (other == self || !other.isAlive() || self.distanceTo(other) > 25.0F) continue;
+                    boolean otherOnGround = other.isOnGround();
+                    Boolean previousGround = OTHER_PLAYER_GROUND.put(other.getUuid(), otherOnGround);
+                    if (previousGround != null && previousGround && !otherOnGround) {
+                        for (int i = 0; i < 20; i++) {
+                            double angle = Math.PI * 2.0 * i / 20.0;
+                            double px = other.getX() + Math.cos(angle) * 0.72;
+                            double pz = other.getZ() + Math.sin(angle) * 0.72;
+                            if (RedlineConfig.jumpCircle) client.particleManager.addParticle(
+                                    ParticleTypes.END_ROD, px, other.getY() + 0.04, pz, 0, 0.01, 0);
+                            if (RedlineConfig.jumpEffect && i % 2 == 0) client.particleManager.addParticle(
+                                    ParticleTypes.CRIT, px, other.getY() + 0.12, pz, 0, 0.04, 0);
+                        }
+                    }
+                }
+                if (OTHER_PLAYER_GROUND.size() > 256) OTHER_PLAYER_GROUND.clear();
+            } else {
+                OTHER_PLAYER_GROUND.clear();
+            }
         }
 
         if (RedlineConfig.playerTrail && !RedlineConfig.lowEffects && self.age % 3 == 0) {
