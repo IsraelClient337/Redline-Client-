@@ -154,8 +154,9 @@ public final class RedlineClient implements ClientModInitializer {
     private static void syncPlayerHitboxes() {
         // Player ESP, hitboxes and Chams use Better X-Ray's through-wall player pass.
         // Target ESP is handled separately so it highlights only the selected entity.
-        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.playerEsp || RedlineConfig.playerChams;
-        boolean tracer = RedlineConfig.tracers || RedlineConfig.playerTrail;
+        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.playerEsp
+                || RedlineConfig.playerChams || RedlineConfig.tracers;
+        boolean tracer = RedlineConfig.tracers;
         int color = RedlineConfig.playerChams ? 0xFF35D6C2 : 0xFF26B8FF;
         if (hitboxEspSynced && lastHitboxEspState == enabled && lastTracerState == tracer && lastEspColor == color) return;
         var group = XRayConfigManager.get().espGroup(MobEspGroup.PLAYERS);
