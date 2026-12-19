@@ -98,21 +98,19 @@ public final class RedlineModules {
             try {
                 // Cycle through every eligible player in range instead of holding one
                 // target until it leaves the radius.
-                PlayerEntity target = findNextPlayerTarget(client, self, currentAuraTarget);
+                PlayerEntity target = findPlayerByUuid(client, self, currentAuraTarget);
+                boolean switchTarget = target == null || self.age - lastMobAttackTick >= 10;
+                if (switchTarget) {
+                    target = findNextPlayerTarget(client, self, currentAuraTarget);
+                    currentAuraTarget = target == null ? null : target.getUuid();
+                }
                 if (target != null) {
-                    if (currentAuraTarget == null || !currentAuraTarget.equals(target.getUuid())
-                            || self.age - lastMobAttackTick >= 10) {
-                        currentAuraTarget = target.getUuid();
-                    }
-                    target = findPlayerByUuid(client, self, currentAuraTarget);
-                    if (target != null) {
-                        aimAt(self, target);
-                        if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
-                                && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
-                            client.interactionManager.attackEntity(self, target);
-                            self.swingHand(Hand.MAIN_HAND);
-                            lastMobAttackTick = self.age;
-                        }
+                    aimAt(self, target);
+                    if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
+                            && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
+                        client.interactionManager.attackEntity(self, target);
+                        self.swingHand(Hand.MAIN_HAND);
+                        lastMobAttackTick = self.age;
                     }
                 } else {
                     currentAuraTarget = null;
