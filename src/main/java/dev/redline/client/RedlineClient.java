@@ -86,6 +86,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("module tick", () -> RedlineModules.tick(client));
             safe("through-wall player hitboxes", RedlineClient::syncPlayerHitboxes);
             safe("X-Ray state sync", RedlineClient::syncXray);
+            safe("Fulbright state sync", () -> RedlineFulbright.sync(client));
             safe("hit sounds", () -> RedlineHitSounds.tick(client));
 
             while (openMenuKey.wasPressed()) {
