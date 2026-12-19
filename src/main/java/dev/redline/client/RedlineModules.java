@@ -3,6 +3,7 @@ package dev.redline.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -90,15 +91,15 @@ public final class RedlineModules {
             }
         }
 
-        // Player-only KillAura: never selects mobs, the local player, spectators or creative players.
+        // Living-entity KillAura: supports hostile/passive mobs and players, excluding self, spectators and creative players.
         if (RedlineConfig.killAura) {
             try {
                 // Cycle through every eligible player in range instead of holding one
                 // target until it leaves the radius.
-                PlayerEntity target = findPlayerByUuid(client, self, currentAuraTarget);
+                LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
                 boolean switchTarget = target == null || self.age - lastMobAttackTick >= 10;
                 if (switchTarget) {
-                    target = findNextPlayerTarget(client, self, currentAuraTarget);
+                    target = findNextTarget(client, self, currentAuraTarget);
                     currentAuraTarget = target == null ? null : target.getUuid();
                 }
                 if (target != null) {
@@ -122,14 +123,13 @@ public final class RedlineModules {
         }
     }
 
-    private static PlayerEntity findNextPlayerTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
-        java.util.List<PlayerEntity> targets = new java.util.ArrayList<>();
-        for (PlayerEntity candidate : client.world.getPlayers()) {
-            if (candidate == self || !candidate.isAlive() || candidate.isRemoved()
-                    || candidate.isSpectator() || candidate.isCreative()
-                    || self.distanceTo(candidate) > AIM_RANGE) continue;
-            targets.add(candidate);
-        }
+    private static LivingEntity findNextTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
+        java.util.List<LivingEntity> targets = client.world.getEntitiesByClass(
+                LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), candidate ->
+                        candidate != self && candidate.isAlive() && !candidate.isRemoved()
+                                && !candidate.isSpectator()
+                                && !(candidate instanceof PlayerEntity player && player.isCreative())
+                                && self.distanceTo(candidate) <= AIM_RANGE);
         if (targets.isEmpty()) return null;
         if (currentUuid == null) return targets.get(0);
         for (int i = 0; i < targets.size(); i++) {
@@ -140,17 +140,18 @@ public final class RedlineModules {
         return targets.get(0);
     }
 
-    private static PlayerEntity findPlayerByUuid(MinecraftClient client, PlayerEntity self, UUID uuid) {
+    private static LivingEntity findTargetByUuid(MinecraftClient client, PlayerEntity self, UUID uuid) {
         if (uuid == null) return null;
-        for (PlayerEntity candidate : client.world.getPlayers()) {
-            if (candidate.getUuid().equals(uuid) && candidate != self && candidate.isAlive()
-                    && !candidate.isRemoved() && !candidate.isSpectator() && !candidate.isCreative()
-                    && self.distanceTo(candidate) <= AIM_RANGE) return candidate;
-        }
+        for (LivingEntity candidate : client.world.getEntitiesByClass(
+                LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), entity ->
+                        entity.getUuid().equals(uuid) && entity != self && entity.isAlive()
+                                && !entity.isRemoved() && !entity.isSpectator()
+                                && !(entity instanceof PlayerEntity player && player.isCreative())
+                                && self.distanceTo(entity) <= AIM_RANGE)) return candidate;
         return null;
     }
 
-    private static void aimAt(PlayerEntity self, PlayerEntity target) {
+    private static void aimAt(PlayerEntity self, LivingEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
         double dy = target.getEyeY() - self.getEyeY();
