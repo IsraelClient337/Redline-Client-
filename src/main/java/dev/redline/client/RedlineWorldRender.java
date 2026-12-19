@@ -35,7 +35,7 @@ public final class RedlineWorldRender {
             ORE_CACHE.clear();
         }
 
-        if (!RedlineConfig.xray && !RedlineConfig.playerHitboxes) return;
+        if (!RedlineConfig.xray && !RedlineConfig.playerHitboxes && !RedlineConfig.playerEsp) return;
 
         MatrixStack matrices = context.matrices();
         Vec3d camera = context.gameRenderer().getCamera().getCameraPos();
@@ -46,20 +46,22 @@ public final class RedlineWorldRender {
             for (BlockPos pos : ORE_CACHE) {
                 BlockState state = client.world.getBlockState(pos);
                 if (state.isAir() || !isOre(state)) continue;
-                float[] color = oreColor(state);
+                int color = oreColor(state);
                 VoxelShape shape = state.getOutlineShape(client.world, pos);
+                if (shape.isEmpty()) continue;
                 VertexRendering.drawOutline(matrices, lines, shape,
                         pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z,
-                        0xFFFFFFFF, 1.5F);
+                        color, 2.0F);
             }
         }
 
-        if (RedlineConfig.playerHitboxes) {
+        if (RedlineConfig.playerHitboxes || RedlineConfig.playerEsp) {
             for (PlayerEntity player : client.world.getPlayers()) {
                 if (player == client.player || !player.isAlive() || player.isRemoved()) continue;
                 Box box = player.getBoundingBox().expand(0.025).offset(-camera.x, -camera.y, -camera.z);
+                int color = RedlineConfig.playerEsp ? 0xFF42D9FF : 0xFF26B8FF;
                 VertexRendering.drawOutline(matrices, lines, net.minecraft.util.shape.VoxelShapes.cuboid(box),
-                        0.0, 0.0, 0.0, 0xFF26B8FF, 2.0F);
+                        0.0, 0.0, 0.0, color, 2.0F);
             }
         }
         matrices.pop();
@@ -98,16 +100,16 @@ public final class RedlineWorldRender {
                 || state.isOf(Blocks.ANCIENT_DEBRIS);
     }
 
-    private static float[] oreColor(BlockState state) {
-        if (state.isOf(Blocks.DIAMOND_ORE) || state.isOf(Blocks.DEEPSLATE_DIAMOND_ORE)) return new float[]{0.2F, 0.9F, 1.0F};
-        if (state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE)) return new float[]{0.2F, 1.0F, 0.35F};
-        if (state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE) || state.isOf(Blocks.NETHER_GOLD_ORE)) return new float[]{1.0F, 0.8F, 0.15F};
-        if (state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE)) return new float[]{0.85F, 0.85F, 0.9F};
-        if (state.isOf(Blocks.COPPER_ORE) || state.isOf(Blocks.DEEPSLATE_COPPER_ORE)) return new float[]{1.0F, 0.45F, 0.2F};
-        if (state.isOf(Blocks.REDSTONE_ORE) || state.isOf(Blocks.DEEPSLATE_REDSTONE_ORE)) return new float[]{1.0F, 0.15F, 0.15F};
-        if (state.isOf(Blocks.LAPIS_ORE) || state.isOf(Blocks.DEEPSLATE_LAPIS_ORE)) return new float[]{0.2F, 0.35F, 1.0F};
-        if (state.isOf(Blocks.COAL_ORE) || state.isOf(Blocks.DEEPSLATE_COAL_ORE)) return new float[]{0.35F, 0.35F, 0.4F};
-        if (state.isOf(Blocks.ANCIENT_DEBRIS)) return new float[]{0.75F, 0.35F, 0.15F};
-        return new float[]{0.9F, 0.9F, 0.9F};
+    private static int oreColor(BlockState state) {
+        if (state.isOf(Blocks.DIAMOND_ORE) || state.isOf(Blocks.DEEPSLATE_DIAMOND_ORE)) return 0xFF35E8FF;
+        if (state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE)) return 0xFF35FF70;
+        if (state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE) || state.isOf(Blocks.NETHER_GOLD_ORE)) return 0xFFFFD447;
+        if (state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE)) return 0xFFE5EAF0;
+        if (state.isOf(Blocks.COPPER_ORE) || state.isOf(Blocks.DEEPSLATE_COPPER_ORE)) return 0xFFFF884D;
+        if (state.isOf(Blocks.REDSTONE_ORE) || state.isOf(Blocks.DEEPSLATE_REDSTONE_ORE)) return 0xFFFF4545;
+        if (state.isOf(Blocks.LAPIS_ORE) || state.isOf(Blocks.DEEPSLATE_LAPIS_ORE)) return 0xFF477BFF;
+        if (state.isOf(Blocks.COAL_ORE) || state.isOf(Blocks.DEEPSLATE_COAL_ORE)) return 0xFFB5C1CE;
+        if (state.isOf(Blocks.ANCIENT_DEBRIS)) return 0xFFDB8A55;
+        return 0xFFFFFFFF;
     }
 }
