@@ -62,7 +62,7 @@ public final class RedlineClickGui extends Screen {
                     "Criticals", "Auto Weapon", "Target Selector", "Combo Counter", "Hit Particles",
                     "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
-                    "Low Graphics Profile", "FPS Monitor", "Поиск функций", "Избранное", "Темы",
+                    "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Избранное", "Темы",
                     "Прозрачность", "Плавные анимации", "Автосбор", "World Time", "Render Effects" -> true;
             default -> false;
         };
@@ -152,6 +152,8 @@ public final class RedlineClickGui extends Screen {
                     RedlineConfig.entityCulling = !RedlineConfig.entityCulling;
                     dev.tr7zw.entityculling.versionless.EntityCullingVersionlessBase.enabled = RedlineConfig.entityCulling;
                 }));
+                list.add(s("Оптимизация игроков", "Снижает дальность отрисовки дальних игроков и сущностей; ближние остаются видимыми", () -> RedlineConfig.playerOptimization,
+                        () -> RedlineOptimization.setPlayerOptimization(MinecraftClient.getInstance(), !RedlineConfig.playerOptimization)));
                 list.add(s("Particle Limiter", "Ограничивает частицы на уровне настроек Minecraft", () -> RedlineConfig.particleLimiter,
                         () -> RedlineOptimization.setParticleLimiter(MinecraftClient.getInstance(), !RedlineConfig.particleLimiter)));
                 list.add(s("Dynamic FPS", "Снижает нагрузку в фоне", () -> RedlineConfig.dynamicFps, () -> RedlineConfig.dynamicFps = !RedlineConfig.dynamicFps));
