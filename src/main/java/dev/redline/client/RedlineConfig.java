@@ -30,6 +30,7 @@ public final class RedlineConfig {
     public static boolean menuMotion = true;
     public static boolean lowEffects = false;
     public static boolean redlineOptimization = true;
+    private static boolean optimizationDefaultMigrated = false;
     public static boolean killAura = false;
     public static boolean playerEsp = false;
     public static boolean xray = false;
@@ -59,7 +60,11 @@ public final class RedlineConfig {
     private RedlineConfig() {}
 
     public static void load() {
-        if (!Files.isRegularFile(FILE)) return;
+        if (!Files.isRegularFile(FILE)) {
+            redlineOptimization = true;
+            optimizationDefaultMigrated = true;
+            return;
+        }
         try {
             JsonObject json = JsonParser.parseString(Files.readString(FILE, StandardCharsets.UTF_8)).getAsJsonObject();
             fps = readBoolean(json, "fps", true);
@@ -77,6 +82,9 @@ public final class RedlineConfig {
             menuMotion = readBoolean(json, "menuMotion", true);
             lowEffects = readBoolean(json, "lowEffects", false);
             redlineOptimization = readBoolean(json, "redlineOptimization", true);
+            // Older configs stored false as the old default; migrate them to the new enabled-by-default profile once.
+            if (!readBoolean(json, "optimizationDefaultMigrated", false)) redlineOptimization = true;
+            optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
             playerEsp = false;
             xray = readBoolean(json, "xray", false);
@@ -134,6 +142,7 @@ public final class RedlineConfig {
         json.addProperty("menuMotion", menuMotion);
         json.addProperty("lowEffects", lowEffects);
         json.addProperty("redlineOptimization", redlineOptimization);
+        json.addProperty("optimizationDefaultMigrated", optimizationDefaultMigrated);
         json.addProperty("killAura", killAura);
         json.addProperty("playerEsp", false);
         json.addProperty("xray", xray);
