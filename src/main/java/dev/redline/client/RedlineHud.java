@@ -110,11 +110,12 @@ public final class RedlineHud {
         }
         if (RedlineConfig.keystrokes) {
             int ky = y + height + 8;
-            context.fill(x, ky, x + 82, ky + 48, PANEL);
+            context.fill(x, ky, x + 82, ky + 64, PANEL);
             drawKey(context, client, "W", x + 31, ky + 3, client.options.forwardKey.isPressed());
             drawKey(context, client, "A", x + 8, ky + 23, client.options.leftKey.isPressed());
             drawKey(context, client, "S", x + 31, ky + 23, client.options.backKey.isPressed());
             drawKey(context, client, "D", x + 54, ky + 23, client.options.rightKey.isPressed());
+            drawWideKey(context, client, "SPACE", x + 8, ky + 44, 66, client.options.jumpKey.isPressed());
         }
         if (RedlineConfig.targetHud && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof net.minecraft.entity.LivingEntity target) {
@@ -145,7 +146,13 @@ public final class RedlineHud {
                     RedlineConfig.dynamicFps ? "Dynamic FPS" : null, RedlineConfig.redlineOptimization ? "Optimization" : null,
                     RedlineConfig.fpsMonitor ? "FPS Monitor" : null, RedlineConfig.fulbright ? "Fulbright" : null,
                     RedlineConfig.xray ? "X-Ray" : null, RedlineConfig.playerHitboxes ? "Hitboxes" : null,
-                    RedlineConfig.chinaHat ? "China Hat" : null, RedlineConfig.projectileTrails ? "Projectile Trails" : null
+                    RedlineConfig.playerEsp ? "Player ESP" : null, RedlineConfig.playerChams ? "Player Chams" : null,
+                    RedlineConfig.hitSounds ? "Hit Sounds" : null, RedlineConfig.hitParticles ? "Hit Particles" : null,
+                    RedlineConfig.autoRespawn ? "Auto Respawn" : null, RedlineConfig.inventoryMove ? "Inventory Move" : null,
+                    RedlineConfig.parkour ? "Parkour" : null, RedlineConfig.step ? "Step" : null,
+                    RedlineConfig.playerOptimization ? "Player Optimization" : null,
+                    RedlineConfig.lowGraphicsProfile ? "Low Graphics" : null,
+                    RedlineConfig.projectileTrails ? "Projectile Trails" : null
             };
             int ay = 8;
             for (String module : active) if (module != null) {
@@ -160,6 +167,12 @@ public final class RedlineHud {
     private static void drawKey(DrawContext context, MinecraftClient client, String key, int x, int y, boolean pressed) {
         context.fill(x, y, x + 19, y + 18, pressed ? 0xFF174B78 : PANEL);
         context.drawCenteredTextWithShadow(client.textRenderer, key, x + 9, y + 5, 0xFFF5E8EC);
+    }
+
+    private static void drawWideKey(DrawContext context, MinecraftClient client, String key,
+                                    int x, int y, int width, boolean pressed) {
+        context.fill(x, y, x + width, y + 16, pressed ? 0xFF174B78 : PANEL);
+        context.drawCenteredTextWithShadow(client.textRenderer, key, x + width / 2, y + 4, 0xFFF5E8EC);
     }
 
     private static void draw(DrawContext context, MinecraftClient client, String text, int x, int y) {
