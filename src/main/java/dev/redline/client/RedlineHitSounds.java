@@ -15,12 +15,15 @@ public final class RedlineHitSounds {
 
     private static final String[] STYLE_NAMES = {
             "UwU", "Metal Hit", "Vine Boom", "Bruh",
-            "Metal Pipe", "Windows XP Error", "Roblox Oof", "Discord Ping"
+            "Metal Pipe", "Windows XP Error", "Roblox Oof", "Discord Ping",
+            "Minecraft Critical", "Minecraft Anvil"
     };
 
     private static final SoundEvent[] SOUNDS = {
             sound("uwu"), sound("metal_hit"), sound("vine_boom"), sound("bruh"),
-            sound("metal_pipe"), sound("windows_error"), sound("oof"), sound("discord")
+            sound("metal_pipe"), sound("windows_error"), sound("oof"), sound("discord"),
+            SoundEvent.of(Identifier.of("minecraft", "entity.player.attack.crit")),
+            SoundEvent.of(Identifier.of("minecraft", "block.anvil.land"))
     };
 
     private static SoundEvent sound(String name) {
@@ -36,7 +39,7 @@ public final class RedlineHitSounds {
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null || client.world == null
-                || !(RedlineConfig.hitSounds || RedlineConfig.hitParticles || RedlineConfig.damageIndicator || RedlineConfig.killEffect)) {
+                || !(RedlineConfig.hitSounds || RedlineConfig.hitParticles || RedlineConfig.damageIndicator || RedlineConfig.killEffect || RedlineConfig.comboCounter)) {
             LAST_HEALTH.clear();
             LAST_HURT_TIME.clear();
             return;
