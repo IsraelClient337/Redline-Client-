@@ -61,6 +61,10 @@ public final class RedlineClickGui extends Screen {
         };
     }
 
+    private int accentColor() {
+        return RedlineConfig.guiThemes ? 0xFF35D6C2 : 0xFF4DAEFF;
+    }
+
     private String fitText(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
         if (textRenderer.getWidth(value) <= maxWidth) return value;
@@ -227,14 +231,14 @@ public final class RedlineClickGui extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, RedlineConfig.guiTransparency ? 0x50101828 : BG);
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF26394D);
 
-        ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
+        ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, accentColor());
         ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 31, panelY + 16, TEXT);
         if (!compactLayout && panelW >= 560) {
-            ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, RED);
+            ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
         }
         ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF142C43);
@@ -248,7 +252,7 @@ public final class RedlineClickGui extends Screen {
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
                 ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF123451);
-                ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, RED);
+                ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
             } else if (hover) {
                 ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
             }
@@ -261,7 +265,7 @@ public final class RedlineClickGui extends Screen {
             int categoryThumbH = Math.max(34, categoryTrackH * visibleCategories / CATEGORIES.length);
             int categoryThumbY = categoryListTop + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
             ctx.fill(categoryTrackX, categoryListTop, categoryTrackX + 10, categoryListBottom, 0xFF26394D);
-            ctx.fill(categoryTrackX - 1, categoryThumbY, categoryTrackX + 11, categoryThumbY + categoryThumbH, RED);
+            ctx.fill(categoryTrackX - 1, categoryThumbY, categoryTrackX + 11, categoryThumbY + categoryThumbH, accentColor());
             ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFF9AD8FF);
         }
 
@@ -280,7 +284,7 @@ public final class RedlineClickGui extends Screen {
             boolean toggle = hasSwitch(setting.name());
             int cardH = rowHeight - (compactLayout ? 4 : 6);
             ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
-            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? RED : 0xFF34495E);
+            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF34495E);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
@@ -289,18 +293,18 @@ public final class RedlineClickGui extends Screen {
                 ctx.drawTextWithShadow(textRenderer, fitText(setting.description(), contentW - 28), contentX + 13, y + 31, MUTED);
             }
             if (setting.name().equals("Выбор звука")) {
-                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, RED);
-                ctx.drawTextWithShadow(textRenderer, "▼", contentX + contentW - 24, y + 23, RED);
+                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, accentColor());
+                ctx.drawTextWithShadow(textRenderer, "▼", contentX + contentW - 24, y + 23, accentColor());
             }
             if (setting.name().equals("Размер пикселя")) {
-                ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, RED);
+                ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, accentColor());
             }
             if (setting.name().equals("Громкость звука")) {
                 int vx = contentX + contentW - 115;
                 int vy = y + (compactLayout ? 25 : 42);
                 int vw = 92;
                 ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF34495E);
-                ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, RED);
+                ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, accentColor());
                 ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
             if (setting.name().equals("Прослушать")) {
@@ -319,7 +323,7 @@ public final class RedlineClickGui extends Screen {
                 switchProgress.put(setting.name(), progress);
                 ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? RED_SOFT : 0xFF293D52);
                 int knobX = sx + 3 + Math.round((sw - 22) * progress);
-                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? RED : 0xFF8FA5BA);
+                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFF8FA5BA);
                 ctx.drawTextWithShadow(textRenderer, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
             }
         }
@@ -330,7 +334,7 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(trackX, trackY, trackX + 10, trackY + trackH, 0xFF26394D);
         int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
         int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scroll / maxScroll;
-        ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, RED);
+        ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, accentColor());
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFF9AD4FF);
 
         if (soundPickerOpen) {
@@ -339,7 +343,7 @@ public final class RedlineClickGui extends Screen {
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
             ctx.fill(px, py, px + pw, py + ph, 0xFF171923);
-            ctx.fill(px, py, px + pw, py + 3, RED);
+            ctx.fill(px, py, px + pw, py + 3, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
             int cols = pw < 250 ? 1 : 2;
@@ -353,15 +357,15 @@ public final class RedlineClickGui extends Screen {
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
                 ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF174B78 : CARD);
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 10, chosen ? TEXT : MUTED);
-                if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, RED);
+                if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, accentColor());
             }
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
         ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
-        ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, RED);
-        ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, RED);
+        ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
+        ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
     }
 
     @Override
