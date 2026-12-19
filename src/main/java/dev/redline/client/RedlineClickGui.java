@@ -143,8 +143,27 @@ public final class RedlineClickGui extends Screen {
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
 
+
+    private void renderIsraelFlagBackdrop(DrawContext ctx) {
+        ctx.fill(0, 0, width, height, 0xFF071426);
+        int flagW = Math.max(120, width * 72 / 100);
+        int flagH = Math.max(70, height * 58 / 100);
+        int x = (width - flagW) / 2, y = (height - flagH) / 2;
+        int stripe = Math.max(5, flagH / 11);
+        ctx.fill(x, y, x + flagW, y + flagH, 0xFFF7F9FC);
+        ctx.fill(x, y + stripe, x + flagW, y + stripe * 2, 0xFF2465C5);
+        ctx.fill(x, y + flagH - stripe * 2, x + flagW, y + flagH - stripe, 0xFF2465C5);
+        String[] star = {"......###......",".....#...#.....","....#.....#....","...#.......#...","..#.........#..",".#...........#.","###############",".#...........#.","..#.........#..","...#.......#...","....#.....#....",".....#...#.....","......###......"};
+        int unit = Math.max(2, Math.min(flagW / 100, flagH / 28));
+        int sx = x + (flagW - unit * 15) / 2, sy = y + (flagH - unit * star.length) / 2;
+        for (int row=0; row<star.length; row++) for (int col=0; col<star[row].length(); col++)
+            if (star[row].charAt(col)=='#') ctx.fill(sx+col*unit, sy+row*unit, sx+(col+1)*unit, sy+(row+1)*unit, 0xFF2465C5);
+        ctx.fill(0, 0, width, height, 0x78071120);
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        renderIsraelFlagBackdrop(ctx);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
