@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download a compatible, released Custom Skies Fabric mod and stage it as a nested jar."""
+"""Download a compatible, released Skyboxify Fabric mod and stage it as a nested jar."""
 import json
 import shutil
 import urllib.parse
@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 
 GAME_VERSION = "1.21.11"
-PROJECT = "custom-skies"
-OUTPUT = Path("build/generated/sky-mods/META-INF/jars/custom-skies.jar")
+PROJECT = "skyboxify"
+OUTPUT = Path("build/generated/sky-mods/META-INF/jars/skyboxify.jar")
 USER_AGENT = "IsraelClient/1.0 (Fabric nested mod resolver)"
 
 def get_json(url):
@@ -30,7 +30,7 @@ def main():
     version = versions[0]
     files = [item for item in version.get("files", []) if item.get("primary")] or version.get("files", [])
     if not files:
-        raise RuntimeError("Modrinth returned no downloadable Custom Skies file.")
+        raise RuntimeError("Modrinth returned no downloadable Skyboxify file.")
     selected = files[0]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(selected["url"], headers={"User-Agent": USER_AGENT})
@@ -39,9 +39,9 @@ def main():
         shutil.copyfileobj(response, target)
     with zipfile.ZipFile(temporary) as jar:
         if jar.testzip() is not None or "fabric.mod.json" not in jar.namelist():
-            raise RuntimeError("Downloaded Custom Skies file is not a valid Fabric mod jar.")
+            raise RuntimeError("Downloaded Skyboxify file is not a valid Fabric mod jar.")
     temporary.replace(OUTPUT)
-    print(f"Bundled Custom Skies {version.get('version_number', 'unknown')} for Minecraft {GAME_VERSION}: {OUTPUT}")
+    print(f"Bundled Skyboxify {version.get('version_number', 'unknown')} for Minecraft {GAME_VERSION}: {OUTPUT}")
 
 if __name__ == "__main__":
     main()
