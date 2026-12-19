@@ -163,7 +163,7 @@ public final class RedlineConfig {
             if (!readBoolean(json, "optimizationDefaultMigrated", false)) redlineOptimization = true;
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
-            playerEsp = false;
+            playerEsp = readBoolean(json, "playerEsp", false);
             xray = readBoolean(json, "xray", false);
             fulbright = readBoolean(json, "fulbright", false);
             playerHitboxes = readBoolean(json, "playerHitboxes", false);
