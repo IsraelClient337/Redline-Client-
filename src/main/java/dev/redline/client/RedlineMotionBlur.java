@@ -11,7 +11,12 @@ public final class RedlineMotionBlur {
     private RedlineMotionBlur() {}
 
     public static void sync(boolean enabled) {
-        apply(enabled);
+        try {
+            apply(enabled);
+        } catch (ReflectiveOperationException exception) {
+            RedlineConfig.motionBlur = false;
+            RedlineConfig.save();
+        }
     }
 
     public static void setEnabled(MinecraftClient client, boolean enabled) {
