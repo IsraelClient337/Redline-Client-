@@ -84,7 +84,8 @@ public final class RedlineClickGui extends Screen {
             case 1 -> {
                 list.add(s("X-Ray", "Включает оригинальный Better X-Ray", () -> RedlineConfig.xray, () -> {
                     RedlineConfig.xray = !RedlineConfig.xray;
-                    dev.betterxray.Switches.setXRay(RedlineConfig.xray);
+                    dev.betterxray.config.XRayConfigManager.get().enabled = RedlineConfig.xray;
+                    dev.betterxray.render.XRayRenderController.apply();
                 }));
                 list.add(s("Хитбоксы игроков", "Показывает рамки игроков сквозь стены", () -> RedlineConfig.playerHitboxes, () -> RedlineConfig.playerHitboxes = !RedlineConfig.playerHitboxes));
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
