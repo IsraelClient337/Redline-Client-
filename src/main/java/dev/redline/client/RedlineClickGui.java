@@ -146,7 +146,8 @@ public final class RedlineClickGui extends Screen {
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
                 list.add(s("Entity Culling", "Не рендерит скрытые сущности", () -> RedlineConfig.entityCulling, () -> RedlineConfig.entityCulling = !RedlineConfig.entityCulling));
-                list.add(s("Particle Limiter", "Ограничивает количество частиц", () -> RedlineConfig.particleLimiter, () -> RedlineConfig.particleLimiter = !RedlineConfig.particleLimiter));
+                list.add(s("Particle Limiter", "Ограничивает частицы на уровне настроек Minecraft", () -> RedlineConfig.particleLimiter,
+                        () -> RedlineOptimization.setParticleLimiter(MinecraftClient.getInstance(), !RedlineConfig.particleLimiter)));
                 list.add(s("Dynamic FPS", "Снижает нагрузку в фоне", () -> RedlineConfig.dynamicFps, () -> RedlineConfig.dynamicFps = !RedlineConfig.dynamicFps));
                 list.add(s("Low Graphics Profile", "Минимальные графические настройки", () -> RedlineConfig.lowGraphicsProfile, () -> {
                     RedlineConfig.lowGraphicsProfile = !RedlineConfig.lowGraphicsProfile;
