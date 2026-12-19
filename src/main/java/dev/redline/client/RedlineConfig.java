@@ -67,6 +67,7 @@ public final class RedlineConfig {
     public static boolean redlineOptimization = true;
     private static boolean optimizationDefaultMigrated = false;
     public static boolean killAura = false;
+    public static int killAuraCps = 10;
     public static boolean playerEsp = false;
     public static boolean xray = false;
     public static boolean fulbright = false;
@@ -159,6 +160,7 @@ public final class RedlineConfig {
             if (!readBoolean(json, "optimizationDefaultMigrated", false)) redlineOptimization = true;
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
+            if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(20, json.get("killAuraCps").getAsInt()));
             playerEsp = readBoolean(json, "playerEsp", false);
             xray = readBoolean(json, "xray", false);
             fulbright = readBoolean(json, "fulbright", false);
@@ -255,6 +257,7 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("optimizationDefaultMigrated", optimizationDefaultMigrated);
         json.addProperty("killAura", killAura);
+        json.addProperty("killAuraCps", killAuraCps);
         json.addProperty("playerEsp", playerEsp);
         json.addProperty("xray", xray);
         json.addProperty("fulbright", fulbright);
