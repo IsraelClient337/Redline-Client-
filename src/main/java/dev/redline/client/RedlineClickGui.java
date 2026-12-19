@@ -4,6 +4,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -554,18 +556,19 @@ public final class RedlineClickGui extends Screen {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (RedlineConfig.guiSearch && searchActive && !Character.isISOControl(chr) && searchQuery.length() < 32) {
-            searchQuery += chr;
+    public boolean charTyped(CharInput input) {
+        if (RedlineConfig.guiSearch && searchActive && input.isValidChar() && searchQuery.length() < 32) {
+            searchQuery += input.asString();
             scroll = 0;
             refreshCurrent();
             return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         if (searchActive) {
             if (keyCode == 259) {
                 if (!searchQuery.isEmpty()) searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
@@ -578,7 +581,7 @@ public final class RedlineClickGui extends Screen {
                 return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
