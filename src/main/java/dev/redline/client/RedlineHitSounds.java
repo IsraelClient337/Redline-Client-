@@ -54,7 +54,27 @@ public final class RedlineHitSounds {
             boolean tookHit = previousHurtTime != null && hurtTime > 0
                     && (previousHurtTime == 0 || hurtTime > previousHurtTime);
             boolean lostHealth = previousHealth != null && health < previousHealth - 0.01F;
-            if (tookHit || lostHealth) playSelected(client, false);
+            if (tookHit || lostHealth) {
+                float damage = previousHealth == null ? 0.0F : Math.max(0.0F, previousHealth - health);
+                RedlineHud.recordConfirmedHit(damage);
+                if (RedlineConfig.hitParticles) {
+                    for (int particle = 0; particle < 5; particle++) {
+                        double angle = Math.PI * 2.0 * particle / 5.0;
+                        client.particleManager.addParticle(net.minecraft.particle.ParticleTypes.CRIT,
+                                entity.getX() + Math.cos(angle) * 0.25, entity.getY() + entity.getHeight() * 0.55,
+                                entity.getZ() + Math.sin(angle) * 0.25, Math.cos(angle) * 0.08, 0.06, Math.sin(angle) * 0.08);
+                    }
+                }
+                if (RedlineConfig.killEffect && previousHealth != null && previousHealth > 0.0F && health <= 0.0F) {
+                    for (int particle = 0; particle < 18; particle++) {
+                        double angle = Math.PI * 2.0 * particle / 18.0;
+                        client.particleManager.addParticle(net.minecraft.particle.ParticleTypes.TOTEM_OF_UNDYING,
+                                entity.getX(), entity.getY() + entity.getHeight() * 0.5, entity.getZ(),
+                                Math.cos(angle) * 0.12, 0.10, Math.sin(angle) * 0.12);
+                    }
+                }
+                playSelected(client, false);
+            }
         }
 
         if (LAST_HEALTH.size() > 512) {
