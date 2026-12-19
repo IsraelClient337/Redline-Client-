@@ -1,4 +1,4 @@
-name: Build SKYLINE Universal Client
+name: Build Israel Client Universal Client
 # Compile once with Java 21: Java 21 bytecode is compatible with Java 21 through 26.
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.4.0'
-      - name: Generate SKYLINE sound assets
+      - name: Generate Israel Client sound assets
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -28,6 +28,6 @@ jobs:
         run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: SKYLINE-Universal-JAR-Java-21-and-newer
+          name: Israel Client-Universal-JAR-Java-21-and-newer
           path: build/libs/*.jar
           if-no-files-found: error
