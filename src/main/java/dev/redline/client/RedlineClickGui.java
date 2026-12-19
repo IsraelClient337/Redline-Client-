@@ -47,7 +47,7 @@ public final class RedlineClickGui extends Screen {
     private boolean hasSwitch(String name) {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
-                    "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
+                    "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
             default -> false;
@@ -84,6 +84,7 @@ public final class RedlineClickGui extends Screen {
             case 1 -> {
                 list.add(s("Подсветка игроков", "Подсвечивает других игроков сквозь стены", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
                 list.add(s("X-Ray", "Показывает руды сквозь блоки", () -> RedlineConfig.xray, () -> RedlineConfig.xray = !RedlineConfig.xray));
+                list.add(s("Fulbright", "Максимальная яркость без постоянного изменения настроек", () -> RedlineConfig.fulbright, () -> RedlineFulbright.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.fulbright)));
                 list.add(s("Хитбоксы игроков", "Показывает рамки игроков сквозь стены", () -> RedlineConfig.playerHitboxes, () -> RedlineConfig.playerHitboxes = !RedlineConfig.playerHitboxes));
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
