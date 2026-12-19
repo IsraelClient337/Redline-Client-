@@ -154,7 +154,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("FPS Monitor", "Мониторит текущую частоту кадров", () -> RedlineConfig.fpsMonitor, () -> RedlineConfig.fpsMonitor = !RedlineConfig.fpsMonitor));
             }
             case 5 -> {
-                list.add(s("Киллаура", "Наводится на ближайшего игрока и атакует его", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(s("Киллаура", "Наводится на ближайшую цель и атакует её", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(s("Скорость килки", "Нажми, чтобы выбрать скорость от 1 до 20 CPS", () -> true, () -> RedlineConfig.killAuraCps = RedlineConfig.killAuraCps >= 20 ? 1 : RedlineConfig.killAuraCps + 1));
                 list.add(s("CPS Counter", "Счётчик атак в секунду", () -> RedlineConfig.cpsCounter, () -> RedlineConfig.cpsCounter = !RedlineConfig.cpsCounter));
                 list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
@@ -316,6 +317,9 @@ public final class RedlineClickGui extends Screen {
             }
             if (setting.name().equals("Размер пикселя")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, accentColor());
+            }
+            if (setting.name().equals("Скорость килки")) {
+                ctx.drawTextWithShadow(textRenderer, RedlineConfig.killAuraCps + " CPS  ›", contentX + contentW - 105, y + 23, accentColor());
             }
             if (setting.name().equals("Громкость звука")) {
                 int vx = contentX + contentW - 115;
@@ -486,7 +490,9 @@ public final class RedlineClickGui extends Screen {
                     RedlineUiSound.play(false);
                     return true;
                 }
-                if (setting.name().equals("Громкость звука")) {
+                if (setting.name().equals("Скорость килки")) {
+                    RedlineConfig.killAuraCps = RedlineConfig.killAuraCps >= 20 ? 1 : RedlineConfig.killAuraCps + 1;
+                } else if (setting.name().equals("Громкость звука")) {
                     int vx = contentX + contentW - 115;
                     RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
                 } else {
