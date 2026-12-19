@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.particle.ParticlesMode;
 
 public final class RedlineOptimization {
@@ -17,9 +18,14 @@ public final class RedlineOptimization {
     public static void setEnabled(MinecraftClient client, boolean enabled) {
         if (client == null || client.options == null) return;
         if (enabled && !RedlineConfig.redlineOptimization) {
+            // Capture the player's actual settings once, so disabling the profile restores them.
             RedlineConfig.savedParticlesMode = client.options.getParticles().getValue().name();
             RedlineConfig.savedEntityShadows = client.options.getEntityShadows().getValue();
             RedlineConfig.savedEntityDistance = client.options.getEntityDistanceScaling().getValue();
+            RedlineConfig.savedViewDistance = client.options.getViewDistance().getValue();
+            RedlineConfig.savedSimulationDistance = client.options.getSimulationDistance().getValue();
+            RedlineConfig.savedBiomeBlendRadius = client.options.getBiomeBlendRadius().getValue();
+            RedlineConfig.savedCloudRenderMode = client.options.getCloudRenderMode().getValue().name();
         }
         RedlineConfig.redlineOptimization = enabled;
         if (enabled) applyEnabled(client);
@@ -28,6 +34,11 @@ public final class RedlineOptimization {
     }
 
     private static void applyEnabled(MinecraftClient client) {
+        // Balanced FPS profile: reduce chunk, entity, cloud, biome-blending and particle cost.
+        client.options.getViewDistance().setValue(Math.min(8, client.options.getViewDistance().getValue()));
+        client.options.getSimulationDistance().setValue(Math.min(5, client.options.getSimulationDistance().getValue()));
+        client.options.getBiomeBlendRadius().setValue(0);
+        client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
         client.options.getParticles().setValue(ParticlesMode.MINIMAL);
         client.options.getEntityShadows().setValue(false);
         client.options.getEntityDistanceScaling().setValue(0.5);
@@ -43,6 +54,14 @@ public final class RedlineOptimization {
         client.options.getEntityShadows().setValue(RedlineConfig.savedEntityShadows);
         client.options.getEntityDistanceScaling().setValue(
                 Math.max(0.5, Math.min(10.0, RedlineConfig.savedEntityDistance)));
+        client.options.getViewDistance().setValue(Math.max(2, RedlineConfig.savedViewDistance));
+        client.options.getSimulationDistance().setValue(Math.max(2, RedlineConfig.savedSimulationDistance));
+        client.options.getBiomeBlendRadius().setValue(Math.max(0, RedlineConfig.savedBiomeBlendRadius));
+        try {
+            client.options.getCloudRenderMode().setValue(CloudRenderMode.valueOf(RedlineConfig.savedCloudRenderMode));
+        } catch (IllegalArgumentException ignored) {
+            client.options.getCloudRenderMode().setValue(CloudRenderMode.FANCY);
+        }
         client.options.write();
     }
 }
