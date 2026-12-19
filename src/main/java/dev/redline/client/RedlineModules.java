@@ -21,7 +21,6 @@ public final class RedlineModules {
     private static final float MAX_YAW_STEP = 10.0F;
     private static final float MAX_PITCH_STEP = 8.0F;
     private static final float AIM_SMOOTHING = 0.30F;
-    private static int lastMobAttackTick = -1000;
     private static UUID currentAuraTarget;
     private static int lastTrailTick = -1;
     private static int lastPlayerParticleTick = -1;
@@ -112,11 +111,15 @@ public final class RedlineModules {
                 }
                 if (target != null) {
                     aimAt(self, target);
-                    if (client.interactionManager != null && self.age - lastMobAttackTick >= 10
-                            && self.distanceTo(target) <= AIM_RANGE && self.canSee(target)) {
+                    // Attack automatically as soon as vanilla's weapon cooldown is fully charged.
+                    // Checking the real cooldown each tick avoids both missed windows and weak,
+                    // premature attacks caused by a fixed 10-tick timer.
+                    if (client.interactionManager != null
+                            && self.distanceTo(target) <= AIM_RANGE
+                            && self.canSee(target)
+                            && self.getAttackCooldownProgress(0.5F) >= 1.0F) {
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
-                        lastMobAttackTick = self.age;
                     }
                 } else {
                     currentAuraTarget = null;
