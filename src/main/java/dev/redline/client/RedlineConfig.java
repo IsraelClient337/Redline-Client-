@@ -29,7 +29,7 @@ public final class RedlineConfig {
     public static boolean compactHud = false;
     public static boolean menuMotion = true;
     public static boolean lowEffects = false;
-    public static boolean redlineOptimization = false;
+    public static boolean redlineOptimization = true;
     public static boolean killAura = false;
     public static boolean playerEsp = false;
     public static boolean xray = false;
@@ -76,7 +76,7 @@ public final class RedlineConfig {
             compactHud = readBoolean(json, "compactHud", false);
             menuMotion = readBoolean(json, "menuMotion", true);
             lowEffects = readBoolean(json, "lowEffects", false);
-            redlineOptimization = readBoolean(json, "redlineOptimization", false);
+            redlineOptimization = readBoolean(json, "redlineOptimization", true);
             killAura = readBoolean(json, "killAura", false);
             playerEsp = false;
             xray = readBoolean(json, "xray", false);
