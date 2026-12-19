@@ -74,7 +74,7 @@ public final class RedlineConfig {
             lowEffects = readBoolean(json, "lowEffects", false);
             redlineOptimization = readBoolean(json, "redlineOptimization", false);
             killAura = readBoolean(json, "killAura", false);
-            playerEsp = readBoolean(json, "playerEsp", false);
+            playerEsp = false;
             xray = readBoolean(json, "xray", false);
             playerHitboxes = readBoolean(json, "playerHitboxes", false);
             autoSprint = readBoolean(json, "autoSprint", false);
@@ -126,7 +126,7 @@ public final class RedlineConfig {
         json.addProperty("lowEffects", lowEffects);
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("killAura", killAura);
-        json.addProperty("playerEsp", playerEsp);
+        json.addProperty("playerEsp", false);
         json.addProperty("xray", xray);
         json.addProperty("playerHitboxes", playerHitboxes);
         json.addProperty("autoSprint", autoSprint);

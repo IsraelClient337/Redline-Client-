@@ -47,7 +47,7 @@ public final class RedlineClickGui extends Screen {
     private boolean hasSwitch(String name) {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
-                    "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
+                    "Компактный интерфейс", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
             default -> false;
@@ -82,8 +82,11 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Компактный интерфейс", "Уменьшает размер элементов HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 1 -> {
-                list.add(s("Подсветка игроков", "Подсвечивает других игроков сквозь стены", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
-                list.add(s("X-Ray", "Показывает руды сквозь блоки", () -> RedlineConfig.xray, () -> RedlineConfig.xray = !RedlineConfig.xray));
+                list.add(s("X-Ray", "Включает оригинальный Better X-Ray", () -> RedlineConfig.xray, () -> {
+                    RedlineConfig.xray = !RedlineConfig.xray;
+                    dev.betterxray.Switches.setXRay(RedlineConfig.xray);
+                    dev.betterxray.config.XRayConfigManager.save();
+                }));
                 list.add(s("Хитбоксы игроков", "Показывает рамки игроков сквозь стены", () -> RedlineConfig.playerHitboxes, () -> RedlineConfig.playerHitboxes = !RedlineConfig.playerHitboxes));
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
@@ -143,8 +146,8 @@ public final class RedlineClickGui extends Screen {
                 : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
         panelW = Math.min(panelW, Math.max(1, width - 20));
         panelH = Math.min(panelH, Math.max(1, height - 20));
-        panelX = RedlineConfig.guiX < 0 ? (width - panelW) / 2 : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
-        panelY = RedlineConfig.guiY < 0 ? (height - panelH) / 2 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
+        panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
+        panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
         sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
                 : Math.min(150, Math.max(112, panelW / 4));
         contentX = panelX + sideW + (compactLayout ? 10 : 20);

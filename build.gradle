@@ -7,6 +7,7 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 repositories {
     mavenCentral()
+    maven { name = "CurseMaven"; url = "https://www.cursemaven.com" }
     maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
 }
 dependencies {

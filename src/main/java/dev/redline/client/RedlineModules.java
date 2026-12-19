@@ -69,7 +69,6 @@ public final class RedlineModules {
             if (self.isOnGround()) noFallActive = false;
         }
 
-        updatePlayerEsp(client, self);
 
         if (RedlineConfig.projectileTrails && !RedlineConfig.lowEffects && self.age % 2 == 0
                 && lastTrailTick != self.age) {
@@ -123,33 +122,6 @@ public final class RedlineModules {
         } else {
             currentAuraTarget = null;
         }
-    }
-
-    private static void updatePlayerEsp(MinecraftClient client, PlayerEntity self) {
-        if (!RedlineConfig.playerEsp) {
-            restorePlayerGlow();
-            return;
-        }
-        for (PlayerEntity other : client.world.getPlayers()) {
-            if (other == self) continue;
-            ORIGINAL_GLOW.putIfAbsent(other.getUuid(), other.isGlowing());
-            if (!other.isGlowing()) other.setGlowing(true);
-        }
-        // Restore state for players who left the loaded world.
-        ORIGINAL_GLOW.keySet().removeIf(uuid -> client.world.getPlayers().stream()
-                .noneMatch(player -> player.getUuid().equals(uuid)));
-    }
-
-    private static void restorePlayerGlow() {
-        if (ORIGINAL_GLOW.isEmpty()) return;
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world != null) {
-            for (PlayerEntity player : client.world.getPlayers()) {
-                Boolean wasGlowing = ORIGINAL_GLOW.get(player.getUuid());
-                if (wasGlowing != null) player.setGlowing(wasGlowing);
-            }
-        }
-        ORIGINAL_GLOW.clear();
     }
 
     private static PlayerEntity findNextPlayerTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
