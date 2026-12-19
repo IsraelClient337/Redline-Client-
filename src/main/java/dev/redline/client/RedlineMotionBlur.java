@@ -27,7 +27,7 @@ public final class RedlineMotionBlur {
         } catch (ReflectiveOperationException exception) {
             RedlineConfig.motionBlur = false;
             RedlineConfig.save();
-            throw new IllegalStateException("Could not update the bundled Motion Blur X mod", exception);
+            System.err.println("[ISRAEL CLIENT] Motion Blur X could not be toggled: " + exception.getMessage());
         }
     }
 
