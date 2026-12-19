@@ -37,7 +37,7 @@ public final class RedlineClickGui extends Screen {
     private int rowHeight = 56;
     private boolean compactLayout;
     private boolean soundPickerOpen;
-    private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar;
+    private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
 
@@ -114,13 +114,15 @@ public final class RedlineClickGui extends Screen {
     protected void init() {
         compactLayout = width < 520 || height < 360;
         panelW = compactLayout
-                ? Math.max(1, Math.min(width - 24, width * 49 / 100))
+                ? Math.max(210, Math.min(width - 20, width * RedlineConfig.guiWidthPercent / 100))
                 : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
         panelH = compactLayout
-                ? Math.max(1, Math.min(height - 24, height * 49 / 100))
+                ? Math.max(170, Math.min(height - 20, height * RedlineConfig.guiHeightPercent / 100))
                 : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
-        panelX = (width - panelW) / 2;
-        panelY = (height - panelH) / 2;
+        panelW = Math.min(panelW, Math.max(1, width - 20));
+        panelH = Math.min(panelH, Math.max(1, height - 20));
+        panelX = RedlineConfig.guiX < 0 ? (width - panelW) / 2 : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
+        panelY = RedlineConfig.guiY < 0 ? (height - panelH) / 2 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
         sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
                 : Math.min(150, Math.max(112, panelW / 4));
         contentX = panelX + sideW + (compactLayout ? 10 : 20);
@@ -149,7 +151,7 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF303340);
 
         ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
-        ctx.drawTextWithShadow(textRenderer, "REDLINE", panelX + 31, panelY + 16, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "SKYLINE", panelX + 31, panelY + 16, TEXT);
         if (!compactLayout) {
             ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 112, panelY + 19, RED);
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
@@ -266,6 +268,8 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF303340);
         ctx.drawTextWithShadow(textRenderer, "SKYLINE CLIENT  •  FABRIC 1.21.11", panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
+        ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, RED);
+        ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, RED);
     }
 
     @Override
@@ -297,6 +301,10 @@ public final class RedlineClickGui extends Screen {
                 }
             }
             soundPickerOpen = false;
+            return true;
+        }
+        if (mouseX >= panelX + panelW - 18 && mouseY >= panelY + panelH - 18) {
+            draggingResize = true;
             return true;
         }
         if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
@@ -401,6 +409,16 @@ public final class RedlineClickGui extends Screen {
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseX = click.x();
         double mouseY = click.y();
+        if (draggingResize) {
+            panelW = Math.max(compactLayout ? 210 : 280, Math.min(width - panelX, (int) mouseX - panelX));
+            panelH = Math.max(compactLayout ? 170 : 220, Math.min(height - panelY, (int) mouseY - panelY));
+            RedlineConfig.guiWidthPercent = Math.max(25, Math.min(95, panelW * 100 / Math.max(1, width)));
+            RedlineConfig.guiHeightPercent = Math.max(25, Math.min(95, panelH * 100 / Math.max(1, height)));
+            RedlineConfig.guiX = panelX;
+            RedlineConfig.guiY = panelY;
+            init();
+            return true;
+        }
         if (draggingPanel) {
             panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
             panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
@@ -434,7 +452,13 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
+        if (draggingPanel || draggingResize) {
+            RedlineConfig.guiX = panelX;
+            RedlineConfig.guiY = panelY;
+            RedlineConfig.save();
+        }
         draggingPanel = false;
+        draggingResize = false;
         draggingSettingsScrollbar = false;
         draggingCategoryScrollbar = false;
         return super.mouseReleased(click);
