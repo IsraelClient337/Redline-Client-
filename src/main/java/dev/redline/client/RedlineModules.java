@@ -280,12 +280,14 @@ public final class RedlineModules {
                     currentAuraTarget = null;
                 }
             } catch (RuntimeException exception) {
+                // A transient entity/world state must not permanently switch KillAura off.
+                // Drop the stale target and retry acquisition on the next client tick.
                 currentAuraTarget = null;
-                RedlineConfig.killAura = false;
-                RedlineConfig.save();
+                lastAuraAttackTick = -1;
             }
         } else {
             currentAuraTarget = null;
+            lastAuraAttackTick = -1;
         }
     }
 
