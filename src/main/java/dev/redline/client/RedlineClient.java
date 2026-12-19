@@ -29,6 +29,7 @@ public final class RedlineClient implements ClientModInitializer {
     private static boolean lastHitboxEspState = false;
     private static boolean hitboxEspSynced = false;
     private static boolean lastTracerState = false;
+    private static int lastEspColor = 0;
     private static boolean lastXrayState = false;
     private static boolean xraySynced = false;
 
@@ -131,18 +132,20 @@ public final class RedlineClient implements ClientModInitializer {
     }
 
     private static void syncPlayerHitboxes() {
-        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.targetEsp || RedlineConfig.playerEsp;
+        boolean enabled = RedlineConfig.playerHitboxes || RedlineConfig.targetEsp || RedlineConfig.playerEsp || RedlineConfig.playerChams;
         boolean tracer = RedlineConfig.tracers;
-        if (hitboxEspSynced && lastHitboxEspState == enabled && lastTracerState == tracer) return;
+        int color = RedlineConfig.playerChams ? 0xFF35D6C2 : (RedlineConfig.targetEsp ? 0xFFFF4DAE : 0xFF26B8FF);
+        if (hitboxEspSynced && lastHitboxEspState == enabled && lastTracerState == tracer && lastEspColor == color) return;
         var group = XRayConfigManager.get().espGroup(MobEspGroup.PLAYERS);
         group.enabled = enabled;
         group.style = XRayConfig.EspStyle.BOX;
-        group.color = RedlineConfig.targetEsp ? 0xFFFF4DAE : 0xFF26B8FF;
+        group.color = color;
         group.tracer = tracer;
         XRayConfigManager.get().mobEspEnabled = true;
         XRayConfigManager.save();
         lastHitboxEspState = enabled;
         lastTracerState = tracer;
+        lastEspColor = color;
         hitboxEspSynced = true;
     }
 
