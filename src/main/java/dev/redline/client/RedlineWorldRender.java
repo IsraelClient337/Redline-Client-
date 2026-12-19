@@ -6,7 +6,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.VertexRendering;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -37,9 +38,8 @@ public final class RedlineWorldRender {
         if (!RedlineConfig.xray && !RedlineConfig.playerHitboxes) return;
 
         MatrixStack matrices = context.matrices();
-        Vec3d camera = client.gameRenderer.getCamera().getPos();
+        Vec3d camera = context.gameRenderer().getCamera().getCameraPos();
         matrices.push();
-        matrices.translate(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayers.LINES);
 
         if (RedlineConfig.xray) {
@@ -47,16 +47,19 @@ public final class RedlineWorldRender {
                 BlockState state = client.world.getBlockState(pos);
                 if (state.isAir() || !isOre(state)) continue;
                 float[] color = oreColor(state);
-                WorldRenderer.drawBox(matrices, lines, new Box(pos).expand(0.002),
-                        color[0], color[1], color[2], 1.0F);
+                VoxelShape shape = state.getOutlineShape(client.world, pos);
+                VertexRendering.drawOutline(matrices, lines, shape,
+                        pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z,
+                        0xFFFFFFFF, 1.5F);
             }
         }
 
         if (RedlineConfig.playerHitboxes) {
             for (PlayerEntity player : client.world.getPlayers()) {
                 if (player == client.player || !player.isAlive() || player.isRemoved()) continue;
-                Box box = player.getBoundingBox().expand(0.025);
-                WorldRenderer.drawBox(matrices, lines, box, 0.15F, 0.75F, 1.0F, 1.0F);
+                Box box = player.getBoundingBox().expand(0.025).offset(-camera.x, -camera.y, -camera.z);
+                VertexRendering.drawOutline(matrices, lines, net.minecraft.util.shape.VoxelShapes.cuboid(box),
+                        0.0, 0.0, 0.0, 0xFF26B8FF, 2.0F);
             }
         }
         matrices.pop();
