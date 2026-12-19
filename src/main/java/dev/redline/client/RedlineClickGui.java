@@ -24,7 +24,7 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFF91A7BC;
     private static final int GREEN = 0xFF69BFFF;
     private static final String[] CATEGORIES = {
-            "Интерфейс", "Визуалы", "Движение", "Игрок", "Оптимизация", "Бой", "Звуки", "Настройки"
+            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI", "World", "Render"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -49,7 +49,14 @@ public final class RedlineClickGui extends Screen {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Spider", "Без урона от падения",
-                    "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
+                    "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
+                    "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
+                    "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
+                    "Criticals", "Auto Weapon", "Target Selector", "Combo Counter", "Hit Particles",
+                    "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
+                    "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
+                    "Low Graphics Profile", "FPS Monitor", "Поиск функций", "Избранное", "Темы",
+                    "Прозрачность", "Плавные анимации", "Автосбор", "World Time", "Render Effects" -> true;
             default -> false;
         };
     }
@@ -80,6 +87,11 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Биом", "Показывает название текущего биома", () -> RedlineConfig.biomeHud, () -> RedlineConfig.biomeHud = !RedlineConfig.biomeHud));
                 list.add(s("Время мира", "Показывает игровое время", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
                 list.add(s("Компактный интерфейс", "Уменьшает размер элементов HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+                list.add(s("Target HUD", "Показывает текущую цель и её здоровье", () -> RedlineConfig.targetHud, () -> RedlineConfig.targetHud = !RedlineConfig.targetHud));
+                list.add(s("Array List", "Список включённых функций", () -> RedlineConfig.arrayList, () -> RedlineConfig.arrayList = !RedlineConfig.arrayList));
+                list.add(s("Keystrokes", "Отображает нажатия WASD и прыжок", () -> RedlineConfig.keystrokes, () -> RedlineConfig.keystrokes = !RedlineConfig.keystrokes));
+                list.add(s("CPS Display", "Показывает клики в секунду", () -> RedlineConfig.cpsDisplay, () -> RedlineConfig.cpsDisplay = !RedlineConfig.cpsDisplay));
+                list.add(s("Ping Display", "Показывает сетевую задержку", () -> RedlineConfig.pingDisplay, () -> RedlineConfig.pingDisplay = !RedlineConfig.pingDisplay));
             }
             case 1 -> {
                 list.add(s("Подсветка игроков", "Подсвечивает других игроков сквозь стены", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
@@ -95,11 +107,23 @@ public final class RedlineClickGui extends Screen {
                     RedlineConfig.resourcePackEnabled = next;
                     RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
                 }));
+                list.add(s("Player Trail", "Плавный след за игроками в радиусе до 25 блоков", () -> RedlineConfig.playerTrail, () -> RedlineConfig.playerTrail = !RedlineConfig.playerTrail));
+                list.add(s("Jump Circle", "Кольцо в момент прыжка", () -> RedlineConfig.jumpCircle, () -> RedlineConfig.jumpCircle = !RedlineConfig.jumpCircle));
+                list.add(s("Jump Effect", "Частицы и эффект при прыжке", () -> RedlineConfig.jumpEffect, () -> RedlineConfig.jumpEffect = !RedlineConfig.jumpEffect));
+                list.add(s("Motion Blur", "Смягчение движения камеры", () -> RedlineConfig.motionBlur, () -> RedlineConfig.motionBlur = !RedlineConfig.motionBlur));
+                list.add(s("Target ESP", "Выделение выбранной цели", () -> RedlineConfig.targetEsp, () -> RedlineConfig.targetEsp = !RedlineConfig.targetEsp));
+                list.add(s("Tracers", "Линии к игрокам и мобам", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
+                list.add(s("Damage Indicator", "Отображение полученного целью урона", () -> RedlineConfig.damageIndicator, () -> RedlineConfig.damageIndicator = !RedlineConfig.damageIndicator));
+                list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
+                list.add(s("Player Chams", "Цветное отображение моделей игроков", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
             }
             case 2 -> {
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
                 list.add(s("Spider", "Поднимает игрока вверх при движении в стену", () -> RedlineConfig.spider, () -> RedlineConfig.spider = !RedlineConfig.spider));
                 list.add(s("Скорость Spider", "Меняет скорость подъёма: " + Math.round(RedlineConfig.spiderSpeed * 100) + "%", () -> true, () -> RedlineConfig.spiderSpeed = RedlineConfig.spiderSpeed >= 0.40F ? 0.08F : RedlineConfig.spiderSpeed + 0.04F));
+                list.add(s("Step", "Поднимает небольшие ступени", () -> RedlineConfig.step, () -> RedlineConfig.step = !RedlineConfig.step));
+                list.add(s("Parkour", "Автоматически прыгает на краю блока", () -> RedlineConfig.parkour, () -> RedlineConfig.parkour = !RedlineConfig.parkour));
+                list.add(s("Inventory Move", "Позволяет двигаться с открытым инвентарём", () -> RedlineConfig.inventoryMove, () -> RedlineConfig.inventoryMove = !RedlineConfig.inventoryMove));
             }
             case 3 -> {
                 list.add(s("Без урона от падения", "Сбрасывает расстояние падения", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
@@ -109,8 +133,26 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Оптимизация ISRAEL CLIENT", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                list.add(s("Entity Culling", "Не рендерит скрытые сущности", () -> RedlineConfig.entityCulling, () -> RedlineConfig.entityCulling = !RedlineConfig.entityCulling));
+                list.add(s("Particle Limiter", "Ограничивает количество частиц", () -> RedlineConfig.particleLimiter, () -> RedlineConfig.particleLimiter = !RedlineConfig.particleLimiter));
+                list.add(s("Dynamic FPS", "Снижает нагрузку в фоне", () -> RedlineConfig.dynamicFps, () -> RedlineConfig.dynamicFps = !RedlineConfig.dynamicFps));
+                list.add(s("Low Graphics Profile", "Минимальные графические настройки", () -> RedlineConfig.lowGraphicsProfile, () -> {
+                    RedlineConfig.lowGraphicsProfile = !RedlineConfig.lowGraphicsProfile;
+                    RedlineOptimization.setEnabled(MinecraftClient.getInstance(), RedlineConfig.lowGraphicsProfile);
+                }));
+                list.add(s("FPS Monitor", "Мониторит текущую частоту кадров", () -> RedlineConfig.fpsMonitor, () -> RedlineConfig.fpsMonitor = !RedlineConfig.fpsMonitor));
             }
-            case 5 -> list.add(s("Киллаура", "Наводится на ближайшего игрока и атакует его", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 5 -> {
+                list.add(s("Киллаура", "Наводится на ближайшего игрока и атакует его", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(s("CPS Counter", "Счётчик атак в секунду", () -> RedlineConfig.cpsCounter, () -> RedlineConfig.cpsCounter = !RedlineConfig.cpsCounter));
+                list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
+                list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
+                list.add(s("Criticals", "Помощь с критическими ударами", () -> RedlineConfig.criticals, () -> RedlineConfig.criticals = !RedlineConfig.criticals));
+                list.add(s("Auto Weapon", "Выбор подходящего оружия", () -> RedlineConfig.autoWeapon, () -> RedlineConfig.autoWeapon = !RedlineConfig.autoWeapon));
+                list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
+                list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
+                list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
+            }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
                 list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
@@ -120,6 +162,11 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Прослушать", "Воспроизвести пример выбранного звука", () -> false, () -> {}));
             }
             case 7 -> {
+                list.add(s("Поиск функций", "Включает строку поиска в списке модулей", () -> RedlineConfig.guiSearch, () -> RedlineConfig.guiSearch = !RedlineConfig.guiSearch));
+                list.add(s("Избранное", "Позволяет закреплять часто используемые функции", () -> RedlineConfig.guiFavorites, () -> RedlineConfig.guiFavorites = !RedlineConfig.guiFavorites));
+                list.add(s("Темы", "Переключает доступные цветовые темы", () -> RedlineConfig.guiThemes, () -> RedlineConfig.guiThemes = !RedlineConfig.guiThemes));
+                list.add(s("Прозрачность", "Переключает прозрачный фон ClickGUI", () -> RedlineConfig.guiTransparency, () -> RedlineConfig.guiTransparency = !RedlineConfig.guiTransparency));
+                list.add(s("Плавные анимации", "Включает плавные анимации интерфейса", () -> RedlineConfig.guiSmoothAnimations, () -> RedlineConfig.guiSmoothAnimations = !RedlineConfig.guiSmoothAnimations));
                 list.add(s("Ширина меню: " + RedlineConfig.guiWidthPercent + "%", "Нажмите, чтобы изменить ширину на 5%", () -> true,
                         () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
                 list.add(s("Высота меню: " + RedlineConfig.guiHeightPercent + "%", "Нажмите, чтобы изменить высоту на 5%", () -> true,
@@ -128,6 +175,12 @@ public final class RedlineClickGui extends Screen {
                     RedlineConfig.guiWidthPercent = 50;
                     RedlineConfig.guiHeightPercent = 50;
                 }));
+            }
+            case 8 -> {
+                list.add(s("World Time", "Показывает время мира в HUD", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
+            }
+            case 9 -> {
+                list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
         }
         return list;
