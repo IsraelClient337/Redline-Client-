@@ -37,6 +37,8 @@ public final class RedlineConfig {
     public static boolean fulbright = false;
     public static boolean playerHitboxes = false;
     public static boolean autoSprint = false;
+    public static boolean spider = false;
+    public static float spiderSpeed = 0.20F;
     public static boolean noFall = false;
     public static boolean autoRespawn = false;
     public static boolean resourcePackEnabled = true;
@@ -92,6 +94,8 @@ public final class RedlineConfig {
             fulbright = readBoolean(json, "fulbright", false);
             playerHitboxes = readBoolean(json, "playerHitboxes", false);
             autoSprint = readBoolean(json, "autoSprint", false);
+            spider = readBoolean(json, "spider", false);
+            if (json.has("spiderSpeed")) spiderSpeed = Math.max(0.08F, Math.min(0.42F, json.get("spiderSpeed").getAsFloat()));
             noFall = readBoolean(json, "noFall", false);
             autoRespawn = readBoolean(json, "autoRespawn", false);
             resourcePackEnabled = readBoolean(json, "resourcePackEnabled", true);
@@ -151,6 +155,8 @@ public final class RedlineConfig {
         json.addProperty("fulbright", fulbright);
         json.addProperty("playerHitboxes", playerHitboxes);
         json.addProperty("autoSprint", autoSprint);
+        json.addProperty("spider", spider);
+        json.addProperty("spiderSpeed", spiderSpeed);
         json.addProperty("noFall", noFall);
         json.addProperty("autoRespawn", autoRespawn);
         json.addProperty("resourcePackEnabled", resourcePackEnabled);
