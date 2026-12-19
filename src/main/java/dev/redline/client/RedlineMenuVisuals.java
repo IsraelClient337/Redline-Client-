@@ -24,8 +24,8 @@ public final class RedlineMenuVisuals {
         // The previous implementation painted the whole title screen black and
         // never drew MENU_BACKGROUND, even though the texture was generated at build time.
         context.fill(0, 0, width, height, 0xFF050608);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, MENU_BACKGROUND,
-                0, 0, 0.0F, 0.0F, width, height, 1920, 1080);
+        context.drawTexturedQuad(MENU_BACKGROUND,
+                0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
         // Keep the image visible while slightly reducing glare behind the menu buttons.
         context.fill(0, 0, width, height, 0x26050608);
     }
