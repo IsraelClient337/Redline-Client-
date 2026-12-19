@@ -154,7 +154,7 @@ public final class RedlineModules {
         return target;
     }
 
-    private static void aimAt(PlayerEntity self, LivingEntity target) {
+    private static void aimAt(PlayerEntity self, PlayerEntity target) {
         double dx = target.getX() - self.getX();
         double dz = target.getZ() - self.getZ();
         double dy = target.getEyeY() - self.getEyeY();
