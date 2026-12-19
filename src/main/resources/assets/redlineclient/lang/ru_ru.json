@@ -1,0 +1,14 @@
+{
+  "key.category.redlineclient.modules": "ISRAEL CLIENT — функции",
+  "key.redlineclient.open_menu": "Открыть меню ISRAEL CLIENT",
+  "key.redlineclient.toggle_killaura": "Включить/выключить киллауру",
+  "key.redlineclient.toggle_player_esp": "Включить/выключить подсветку игроков",
+  "key.redlineclient.toggle_auto_sprint": "Включить/выключить автобег",
+  "key.redlineclient.toggle_no_fall": "Включить/выключить защиту от падения",
+  "redlineclient.category.sounds": "Звуки",
+  "redlineclient.hud.ping": "Пинг",
+  "redlineclient.hud.direction": "Направление",
+  "redlineclient.hud.speed": "Скорость",
+  "redlineclient.hud.biome": "Биом",
+  "redlineclient.hud.time": "Время мира"
+}

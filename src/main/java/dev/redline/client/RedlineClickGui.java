@@ -1,0 +1,553 @@
+package dev.redline.client;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+
+public final class RedlineClickGui extends Screen {
+    // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
+    private static final int RED = 0xFF4DAEFF;
+    private static final int RED_SOFT = 0xFF174B78;
+    private static final int BG = 0xB80B1420;
+    private static final int PANEL = 0xF0121E2C;
+    private static final int CARD = 0xFF142235;
+    private static final int CARD_HOVER = 0xFF1B3048;
+    private static final int TEXT = 0xFFF1F6FC;
+    private static final int MUTED = 0xFF91A7BC;
+    private static final int GREEN = 0xFF69BFFF;
+    private static final String[] CATEGORIES = {
+            "Интерфейс", "Визуалы", "Движение", "Игрок", "Оптимизация", "Бой", "Звуки", "Настройки"
+    };
+
+    private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
+
+    private int selected;
+    private int categoryScroll;
+    private int categoryMaxScroll;
+    private int categoryListTop, categoryListBottom;
+    private int scroll;
+    private int panelX, panelY, panelW, panelH, sideW, contentX, contentW;
+    private int listTop, listBottom, maxScroll;
+    private int rowHeight = 56;
+    private boolean compactLayout;
+    private boolean soundPickerOpen;
+    private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
+    private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
+    private List<Setting> current = List.of();
+    private final Map<String, Float> switchProgress = new HashMap<>();
+
+    private boolean hasSwitch(String name) {
+        return switch (name) {
+            case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
+                    "Компактный интерфейс", "X-Ray", "Хитбоксы игроков", "Китайская шляпа",
+                    "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Без урона от падения",
+                    "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
+            default -> false;
+        };
+    }
+
+    private String fitText(String value, int maxWidth) {
+        if (maxWidth <= 0) return "";
+        if (textRenderer.getWidth(value) <= maxWidth) return value;
+        String ellipsis = "…";
+        int end = value.length();
+        while (end > 0 && textRenderer.getWidth(value.substring(0, end) + ellipsis) > maxWidth) end--;
+        return end == 0 ? "" : value.substring(0, end) + ellipsis;
+    }
+
+    public RedlineClickGui() {
+        super(Text.literal("ISRAEL CLIENT"));
+    }
+
+    private List<Setting> settings() {
+        List<Setting> list = new ArrayList<>();
+        switch (selected) {
+            case 0 -> {
+                list.add(s("Счётчик FPS", "Показывает текущую частоту кадров", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
+                list.add(s("Координаты", "Показывает ваши координаты в мире", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
+                list.add(s("Броня", "Показывает надетую броню", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("Пинг", "Показывает задержку до сервера", () -> RedlineConfig.pingHud, () -> RedlineConfig.pingHud = !RedlineConfig.pingHud));
+                list.add(s("Направление", "Показывает направление взгляда", () -> RedlineConfig.directionHud, () -> RedlineConfig.directionHud = !RedlineConfig.directionHud));
+                list.add(s("Скорость", "Показывает скорость передвижения", () -> RedlineConfig.speedHud, () -> RedlineConfig.speedHud = !RedlineConfig.speedHud));
+                list.add(s("Биом", "Показывает название текущего биома", () -> RedlineConfig.biomeHud, () -> RedlineConfig.biomeHud = !RedlineConfig.biomeHud));
+                list.add(s("Время мира", "Показывает игровое время", () -> RedlineConfig.worldTimeHud, () -> RedlineConfig.worldTimeHud = !RedlineConfig.worldTimeHud));
+                list.add(s("Компактный интерфейс", "Уменьшает размер элементов HUD", () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+            }
+            case 1 -> {
+                list.add(s("X-Ray", "Включает оригинальный Better X-Ray", () -> RedlineConfig.xray, () -> {
+                    RedlineConfig.xray = !RedlineConfig.xray;
+                    dev.betterxray.Switches.setXRay(RedlineConfig.xray);
+                    dev.betterxray.config.XRayConfigManager.save();
+                }));
+                list.add(s("Хитбоксы игроков", "Показывает рамки игроков сквозь стены", () -> RedlineConfig.playerHitboxes, () -> RedlineConfig.playerHitboxes = !RedlineConfig.playerHitboxes));
+                list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+                list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
+                list.add(s("Israel Flag Pack", "Израильский флаг в главном меню и небе", () -> RedlineConfig.resourcePackEnabled, () -> {
+                    boolean next = !RedlineConfig.resourcePackEnabled;
+                    RedlineConfig.resourcePackEnabled = next;
+                    RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
+                }));
+            }
+            case 2 -> list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+            case 3 -> {
+                list.add(s("Без урона от падения", "Сбрасывает расстояние падения", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
+                list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
+            }
+            case 4 -> {
+                list.add(s("Оптимизация ISRAEL CLIENT", "Применяет настройки для повышения FPS", () -> RedlineConfig.redlineOptimization,
+                        () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
+                list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+            }
+            case 5 -> list.add(s("Киллаура", "Наводится на ближайшего игрока и атакует его", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+            case 6 -> {
+                list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+                list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
+                list.add(s("Громкость звука", "Настройте громкость от 0% до 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
+                    RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
+                }));
+                list.add(s("Прослушать", "Воспроизвести пример выбранного звука", () -> false, () -> {}));
+            }
+            case 7 -> {
+                list.add(s("Ширина меню: " + RedlineConfig.guiWidthPercent + "%", "Нажмите, чтобы изменить ширину на 5%", () -> true,
+                        () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
+                list.add(s("Высота меню: " + RedlineConfig.guiHeightPercent + "%", "Нажмите, чтобы изменить высоту на 5%", () -> true,
+                        () -> RedlineConfig.guiHeightPercent = RedlineConfig.guiHeightPercent >= 95 ? 25 : RedlineConfig.guiHeightPercent + 5));
+                list.add(s("Сбросить размер меню", "Вернуть стандартный размер окна", () -> false, () -> {
+                    RedlineConfig.guiWidthPercent = 50;
+                    RedlineConfig.guiHeightPercent = 50;
+                }));
+            }
+        }
+        return list;
+    }
+
+    private Setting s(String name, String description, BooleanSupplier enabled, Runnable toggle) {
+        return new Setting(name, description, enabled, toggle);
+    }
+
+    @Override
+    protected void init() {
+        compactLayout = width < 520 || height < 360;
+        panelW = compactLayout
+                ? Math.max(210, Math.min(width - 20, Math.max(width * 88 / 100, width * RedlineConfig.guiWidthPercent / 100)))
+                : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
+        panelH = compactLayout
+                ? Math.max(170, Math.min(height - 20, Math.max(height * 82 / 100, height * RedlineConfig.guiHeightPercent / 100)))
+                : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
+        panelW = Math.min(panelW, Math.max(1, width - 20));
+        panelH = Math.min(panelH, Math.max(1, height - 20));
+        panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
+        panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
+        sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
+                : Math.min(150, Math.max(112, panelW / 4));
+        contentX = panelX + sideW + (compactLayout ? 10 : 20);
+        contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
+        categoryListTop = panelY + (compactLayout ? 48 : 72);
+        categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
+        rowHeight = compactLayout
+                ? Math.max(32, Math.min(38, (panelH - 88) / 4))
+                : 56;
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        categoryMaxScroll = Math.max(0, CATEGORIES.length - visibleCategories);
+        categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
+        listTop = panelY + (compactLayout ? 60 : 96);
+        listBottom = panelY + panelH - (compactLayout ? 24 : 48);
+        current = settings();
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+        maxScroll = Math.max(0, current.size() - visible);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+    }
+
+
+    private void renderIsraelFlagBackdrop(DrawContext ctx) {
+        ctx.fill(0, 0, width, height, 0xFF071426);
+        int flagW = Math.max(120, width * 72 / 100);
+        int flagH = Math.max(70, height * 58 / 100);
+        int x = (width - flagW) / 2, y = (height - flagH) / 2;
+        int stripe = Math.max(5, flagH / 11);
+        ctx.fill(x, y, x + flagW, y + flagH, 0xFFF7F9FC);
+        ctx.fill(x, y + stripe, x + flagW, y + stripe * 2, 0xFF2465C5);
+        ctx.fill(x, y + flagH - stripe * 2, x + flagW, y + flagH - stripe, 0xFF2465C5);
+        String[] star = {"......###......",".....#...#.....","....#.....#....","...#.......#...","..#.........#..",".#...........#.","###############",".#...........#.","..#.........#..","...#.......#...","....#.....#....",".....#...#.....","......###......"};
+        int unit = Math.max(2, Math.min(flagW / 100, flagH / 28));
+        int sx = x + (flagW - unit * 15) / 2, sy = y + (flagH - unit * star.length) / 2;
+        for (int row=0; row<star.length; row++) for (int col=0; col<star[row].length(); col++)
+            if (star[row].charAt(col)=='#') ctx.fill(sx+col*unit, sy+row*unit, sx+(col+1)*unit, sy+(row+1)*unit, 0xFF2465C5);
+        ctx.fill(0, 0, width, height, 0x78071120);
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        renderIsraelFlagBackdrop(ctx);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
+        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF26394D);
+
+        ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, RED);
+        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 31, panelY + 16, TEXT);
+        if (!compactLayout && panelW >= 560) {
+            ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, RED);
+            ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+        }
+        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF142C43);
+        ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
+        ctx.drawTextWithShadow(textRenderer, compactLayout ? "МЕНЮ" : "ФУНКЦИИ", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
+
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
+            int y = categoryListTop + (i - categoryScroll) * 37;
+            boolean active = i == selected;
+            boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
+            if (active) {
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF123451);
+                ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, RED);
+            } else if (hover) {
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
+            }
+            ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[i], sideW - 40), panelX + 22, y + 10, active ? TEXT : MUTED);
+        }
+        // Wide category scrollbar for touch screens.
+        if (categoryMaxScroll > 0) {
+            int categoryTrackX = panelX + sideW - 15;
+            int categoryTrackH = categoryListBottom - categoryListTop;
+            int categoryThumbH = Math.max(34, categoryTrackH * visibleCategories / CATEGORIES.length);
+            int categoryThumbY = categoryListTop + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
+            ctx.fill(categoryTrackX, categoryListTop, categoryTrackX + 10, categoryListBottom, 0xFF26394D);
+            ctx.fill(categoryTrackX - 1, categoryThumbY, categoryTrackX + 11, categoryThumbY + categoryThumbH, RED);
+            ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFF9AD8FF);
+        }
+
+        ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
+        if (!compactLayout) {
+            ctx.drawTextWithShadow(textRenderer, "Нажмите на функцию, чтобы включить или выключить её.", contentX, panelY + 80, MUTED);
+        }
+
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+        int end = Math.min(current.size(), scroll + visible);
+        for (int i = scroll; i < end; i++) {
+            int y = listTop + (i - scroll) * rowHeight;
+            Setting setting = current.get(i);
+            boolean enabled = setting.enabled().getAsBoolean();
+            boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight;
+            boolean toggle = hasSwitch(setting.name());
+            int cardH = rowHeight - (compactLayout ? 4 : 6);
+            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? RED : 0xFF34495E);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
+            int titleX = contentX + (compactLayout ? 7 : 13);
+            int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
+            ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
+            if (!compactLayout) {
+                ctx.drawTextWithShadow(textRenderer, fitText(setting.description(), contentW - 28), contentX + 13, y + 31, MUTED);
+            }
+            if (setting.name().equals("Выбор звука")) {
+                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, RED);
+                ctx.drawTextWithShadow(textRenderer, "▼", contentX + contentW - 24, y + 23, RED);
+            }
+            if (setting.name().equals("Размер пикселя")) {
+                ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, RED);
+            }
+            if (setting.name().equals("Громкость звука")) {
+                int vx = contentX + contentW - 115;
+                int vy = y + (compactLayout ? 25 : 42);
+                int vw = 92;
+                ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF34495E);
+                ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, RED);
+                ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
+            }
+            if (setting.name().equals("Прослушать")) {
+                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, RED_SOFT);
+                ctx.drawTextWithShadow(textRenderer, "▶", contentX + contentW - 60, y + 23, TEXT);
+            }
+            if (toggle) {
+                int sx = contentX + contentW - 61;
+                int sy = y + (compactLayout ? 6 : 14);
+                int sw = 42;
+                int sh = compactLayout ? 20 : 22;
+                float target = enabled ? 1.0F : 0.0F;
+                float progress = switchProgress.getOrDefault(setting.name(), target);
+                progress += (target - progress) * 0.28F;
+                if (Math.abs(target - progress) < 0.01F) progress = target;
+                switchProgress.put(setting.name(), progress);
+                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? RED_SOFT : 0xFF293D52);
+                int knobX = sx + 3 + Math.round((sw - 22) * progress);
+                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? RED : 0xFF8FA5BA);
+                ctx.drawTextWithShadow(textRenderer, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
+            }
+        }
+
+        int trackX = panelX + panelW - 25;
+        int trackY = listTop;
+        int trackH = Math.max(24, listBottom - listTop);
+        ctx.fill(trackX, trackY, trackX + 10, trackY + trackH, 0xFF26394D);
+        int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
+        int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scroll / maxScroll;
+        ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, RED);
+        ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFF9AD4FF);
+
+        if (soundPickerOpen) {
+            int pw = Math.min(300, width - 20);
+            int ph = Math.min(270, height - 20);
+            int px = (width - pw) / 2;
+            int py = (height - ph) / 2;
+            ctx.fill(px, py, px + pw, py + ph, 0xFF171923);
+            ctx.fill(px, py, px + pw, py + 3, RED);
+            ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
+            ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
+            int cols = pw < 250 ? 1 : 2;
+            int cellW = (pw - 28) / cols;
+            int cellH = 34;
+            for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
+                int col = n % cols;
+                int row = n / cols;
+                int cx = px + 14 + col * cellW;
+                int cy = py + 40 + row * cellH;
+                boolean chosen = n == RedlineConfig.hitSoundStyle;
+                ctx.fill(cx, cy, cx + cellW - 6, cy + 29, chosen ? 0xFF174B78 : CARD);
+                ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 10, chosen ? TEXT : MUTED);
+                if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, RED);
+            }
+        }
+
+        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
+        ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
+        ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, RED);
+        ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, RED);
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubleClick) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+        if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (soundPickerOpen) {
+            int pw = Math.min(300, width - 20);
+            int ph = Math.min(270, height - 20);
+            int px = (width - pw) / 2;
+            int py = (height - ph) / 2;
+            int cols = pw < 250 ? 1 : 2;
+            int cellW = (pw - 28) / cols;
+            int cellH = 34;
+            for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
+                int col = n % cols;
+                int row = n / cols;
+                int cx = px + 14 + col * cellW;
+                int cy = py + 40 + row * cellH;
+                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 29) {
+                    RedlineConfig.hitSoundStyle = n;
+                    RedlineConfig.save();
+                    soundPickerOpen = false;
+                    RedlineHitSounds.playPreview();
+                    RedlineUiSound.play(true);
+                    return true;
+                }
+            }
+            soundPickerOpen = false;
+            return true;
+        }
+        if (mouseX >= panelX + panelW - 18 && mouseY >= panelY + panelH - 18) {
+            draggingResize = true;
+            return true;
+        }
+        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
+            draggingPanel = true;
+            dragOffsetX = mouseX - panelX;
+            dragOffsetY = mouseY - panelY;
+            return true;
+        }
+        if (mouseX >= panelX + panelW - 42 && mouseY >= panelY + 8 && mouseY <= panelY + 44) {
+            RedlineUiSound.play(false);
+            close();
+            return true;
+        }
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
+            int y = categoryListTop + (i - categoryScroll) * 37;
+            if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
+                selected = i;
+                scroll = 0;
+                current = settings();
+                int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+                maxScroll = Math.max(0, current.size() - visible);
+                RedlineUiSound.play(false);
+                return true;
+            }
+        }
+        int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+        int settingsTrackX = panelX + panelW - 25;
+        int settingsTrackH = listBottom - listTop;
+        int settingsThumbH = Math.max(28, settingsTrackH * visible / Math.max(1, current.size()));
+        int settingsThumbY = maxScroll == 0 ? listTop : listTop + (settingsTrackH - settingsThumbH) * scroll / maxScroll;
+        if (maxScroll > 0 && mouseX >= settingsTrackX - 4 && mouseX <= settingsTrackX + 15
+                && mouseY >= settingsThumbY && mouseY <= settingsThumbY + settingsThumbH) {
+            draggingSettingsScrollbar = true;
+            settingsThumbGrabOffset = mouseY - settingsThumbY;
+            return true;
+        }
+        int categoryTrackX = panelX + sideW - 15;
+        int categoryTrackH = categoryListBottom - categoryListTop;
+        int visibleCategoriesForDrag = Math.max(1, (categoryTrackH + 7) / 37);
+        int categoryThumbH = Math.max(34, categoryTrackH * visibleCategoriesForDrag / CATEGORIES.length);
+        int categoryThumbY = categoryMaxScroll == 0 ? categoryListTop : categoryListTop
+                + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
+        if (categoryMaxScroll > 0 && mouseX >= categoryTrackX - 4 && mouseX <= categoryTrackX + 15
+                && mouseY >= categoryThumbY && mouseY <= categoryThumbY + categoryThumbH) {
+            draggingCategoryScrollbar = true;
+            categoryThumbGrabOffset = mouseY - categoryThumbY;
+            return true;
+        }
+        for (int i = scroll; i < Math.min(current.size(), scroll + visible); i++) {
+            int y = listTop + (i - scroll) * rowHeight;
+            if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
+                Setting setting = current.get(i);
+                if (setting.name().equals("Выбор звука")) {
+                    soundPickerOpen = true;
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+                if (setting.name().equals("Прослушать")) {
+                    RedlineHitSounds.playPreview();
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+                if (setting.name().equals("Громкость звука")) {
+                    int vx = contentX + contentW - 115;
+                    RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
+                } else {
+                    setting.toggle().run();
+                }
+                RedlineConfig.save();
+                if (selected == 7) init();
+                RedlineUiSound.play(setting.enabled().getAsBoolean());
+                if (setting.name().equals("Киллаура") && client != null && client.player != null) {
+                    client.player.sendMessage(Text.literal(RedlineConfig.killAura ? "§aКиллаура: ВКЛ" : "§cКиллаура: ВЫКЛ"), true);
+                }
+                return true;
+            }
+        }
+        int categoryTrackClickX = panelX + sideW - 17;
+        if (categoryMaxScroll > 0 && mouseX >= categoryTrackClickX - 5 && mouseX <= categoryTrackClickX + 14 && mouseY >= categoryListTop && mouseY <= categoryListBottom) {
+            int trackH = categoryListBottom - categoryListTop;
+            categoryScroll = Math.max(0, Math.min(categoryMaxScroll, (int) ((mouseY - categoryListTop) / Math.max(1, trackH) * (categoryMaxScroll + 1))));
+            RedlineUiSound.play(false);
+            return true;
+        }
+        int trackX = panelX + panelW - 29;
+        if (maxScroll > 0 && mouseX >= trackX - 5 && mouseX <= trackX + 18 && mouseY >= listTop && mouseY <= listBottom) {
+            int trackH = listBottom - listTop;
+            scroll = Math.max(0, Math.min(maxScroll, (int) ((mouseY - listTop) / Math.max(1, trackH) * (maxScroll + 1))));
+            RedlineUiSound.play(false);
+            return true;
+        }
+        if (mouseX >= panelX + panelW - 92 && mouseY >= panelY + panelH - 42 && mouseY <= panelY + panelH - 12) {
+            RedlineConfig.save();
+            RedlineUiSound.play(false);
+            return true;
+        }
+        return super.mouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        if (draggingResize) {
+            panelW = Math.max(compactLayout ? 210 : 280, Math.min(width - panelX, (int) mouseX - panelX));
+            panelH = Math.max(compactLayout ? 170 : 220, Math.min(height - panelY, (int) mouseY - panelY));
+            RedlineConfig.guiWidthPercent = Math.max(25, Math.min(95, panelW * 100 / Math.max(1, width)));
+            RedlineConfig.guiHeightPercent = Math.max(25, Math.min(95, panelH * 100 / Math.max(1, height)));
+            RedlineConfig.guiX = panelX;
+            RedlineConfig.guiY = panelY;
+            init();
+            return true;
+        }
+        if (draggingPanel) {
+            panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
+            panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
+            contentX = panelX + sideW + (compactLayout ? 10 : 20);
+            categoryListTop = panelY + (compactLayout ? 48 : 72);
+            categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
+            listTop = panelY + (compactLayout ? 60 : 96);
+            listBottom = panelY + panelH - (compactLayout ? 24 : 48);
+            return true;
+        }
+        if (draggingSettingsScrollbar && maxScroll > 0) {
+            int trackH = listBottom - listTop;
+            int visible = Math.max(1, Math.min(4, (trackH + 6) / rowHeight));
+            int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
+            double usable = Math.max(1, trackH - thumbH);
+            double thumbTop = Math.max(listTop, Math.min(listBottom - thumbH, mouseY - settingsThumbGrabOffset));
+            scroll = Math.max(0, Math.min(maxScroll, (int) Math.round((thumbTop - listTop) / usable * maxScroll)));
+            return true;
+        }
+        if (draggingCategoryScrollbar && categoryMaxScroll > 0) {
+            int trackH = categoryListBottom - categoryListTop;
+            int visible = Math.max(1, (trackH + 7) / 37);
+            int thumbH = Math.max(34, trackH * visible / CATEGORIES.length);
+            double usable = Math.max(1, trackH - thumbH);
+            double thumbTop = Math.max(categoryListTop, Math.min(categoryListBottom - thumbH, mouseY - categoryThumbGrabOffset));
+            categoryScroll = Math.max(0, Math.min(categoryMaxScroll, (int) Math.round((thumbTop - categoryListTop) / usable * categoryMaxScroll)));
+            return true;
+        }
+        return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (draggingPanel || draggingResize) {
+            RedlineConfig.guiX = panelX;
+            RedlineConfig.guiY = panelY;
+            RedlineConfig.save();
+        }
+        draggingPanel = false;
+        draggingResize = false;
+        draggingSettingsScrollbar = false;
+        draggingCategoryScrollbar = false;
+        return super.mouseReleased(click);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseX >= panelX + 8 && mouseX <= panelX + sideW && mouseY >= categoryListTop && mouseY <= categoryListBottom && categoryMaxScroll > 0) {
+            int nextCategory = Math.max(0, Math.min(categoryMaxScroll, categoryScroll + (verticalAmount < 0 ? 1 : -1)));
+            if (nextCategory != categoryScroll) {
+                categoryScroll = nextCategory;
+                RedlineUiSound.play(false);
+            }
+            return true;
+        }
+        if (mouseX >= contentX - 4 && mouseX <= panelX + panelW - 8 && mouseY >= listTop && mouseY <= listBottom && maxScroll > 0) {
+            int next = Math.max(0, Math.min(maxScroll, scroll + (verticalAmount < 0 ? 1 : -1)));
+            if (next != scroll) {
+                scroll = next;
+                RedlineUiSound.play(false);
+            }
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
+    public void close() {
+        RedlineConfig.save();
+        super.close();
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
