@@ -32,6 +32,8 @@ public final class RedlineConfig {
     public static boolean redlineOptimization = false;
     public static boolean killAura = false;
     public static boolean playerEsp = false;
+    public static boolean xray = false;
+    public static boolean playerHitboxes = false;
     public static boolean autoSprint = false;
     public static boolean noFall = false;
     public static boolean autoRespawn = false;
@@ -71,6 +73,8 @@ public final class RedlineConfig {
             redlineOptimization = readBoolean(json, "redlineOptimization", false);
             killAura = readBoolean(json, "killAura", false);
             playerEsp = readBoolean(json, "playerEsp", false);
+            xray = readBoolean(json, "xray", false);
+            playerHitboxes = readBoolean(json, "playerHitboxes", false);
             autoSprint = readBoolean(json, "autoSprint", false);
             noFall = readBoolean(json, "noFall", false);
             autoRespawn = readBoolean(json, "autoRespawn", false);
@@ -119,6 +123,8 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("killAura", killAura);
         json.addProperty("playerEsp", playerEsp);
+        json.addProperty("xray", xray);
+        json.addProperty("playerHitboxes", playerHitboxes);
         json.addProperty("autoSprint", autoSprint);
         json.addProperty("noFall", noFall);
         json.addProperty("autoRespawn", autoRespawn);
