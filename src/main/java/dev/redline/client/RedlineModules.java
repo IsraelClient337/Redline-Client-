@@ -63,6 +63,24 @@ public final class RedlineModules {
             }
         }
 
+        if (RedlineConfig.step && self.isOnGround() && self.horizontalCollision && self.forwardSpeed > 0.02F) {
+            self.jump();
+        }
+
+        if (RedlineConfig.aimAssist && !RedlineConfig.killAura
+                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult aimHit
+                && aimHit.getEntity() instanceof LivingEntity aimTarget && aimTarget != self
+                && aimTarget.isAlive() && self.distanceTo(aimTarget) <= AIM_RANGE) {
+            double ax = aimTarget.getX() - self.getX();
+            double az = aimTarget.getZ() - self.getZ();
+            double ay = aimTarget.getY() + aimTarget.getHeight() * 0.55D - self.getEyeY();
+            double ah = Math.sqrt(ax * ax + az * az);
+            float targetYaw = (float)(MathHelper.atan2(az, ax) * (180.0D / Math.PI)) - 90.0F;
+            float targetPitch = (float)(-(MathHelper.atan2(ay, ah) * (180.0D / Math.PI)));
+            self.setYaw(self.getYaw() + MathHelper.clamp(MathHelper.wrapDegrees(targetYaw - self.getYaw()) * 0.08F, -2.0F, 2.0F));
+            self.setPitch(MathHelper.clamp(self.getPitch() + MathHelper.clamp(MathHelper.wrapDegrees(targetPitch - self.getPitch()) * 0.08F, -1.5F, 1.5F), -90.0F, 90.0F));
+        }
+
         if (RedlineConfig.parkour && self.isOnGround() && self.forwardSpeed > 0.05F) {
             net.minecraft.util.math.BlockPos ahead = self.getBlockPos().offset(self.getHorizontalFacing());
             if (client.world.getBlockState(ahead.down()).isAir() && !client.world.getBlockState(ahead).isSolidBlock(client.world, ahead)) {
@@ -76,6 +94,7 @@ public final class RedlineModules {
                 && client.interactionManager != null) {
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
+            RedlineHud.recordAttack();
         }
 
         // Respawn only after the death screen is actually open; retry if the screen
@@ -163,6 +182,7 @@ public final class RedlineModules {
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F) {
                         client.interactionManager.attackEntity(self, target);
                         self.swingHand(Hand.MAIN_HAND);
+                        RedlineHud.recordAttack();
                     }
                 } else {
                     currentAuraTarget = null;
