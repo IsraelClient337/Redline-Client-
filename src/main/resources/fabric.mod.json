@@ -2,14 +2,23 @@
   "schemaVersion": 1,
   "id": "redlineclient",
   "version": "${version}",
-  "name": "SKYLINE Client",
-  "description": "A blue-themed visual and interface client for Minecraft Java.",
+  "name": "Israel Client",
+  "description": "Israel Client — Fabric visual and interface client with bundled custom sky support.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.redline.client.RedlineClient"] },
+  "entrypoints": {
+    "client": [
+      "dev.redline.client.RedlineClient"
+    ]
+  },
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/custom-skies.jar"
+    }
+  ]
 }
