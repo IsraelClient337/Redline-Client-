@@ -15,6 +15,7 @@ import java.util.Map;
  */
 public final class RedlineHitSounds {
     private static final Map<Integer, Float> LAST_HEALTH = new HashMap<>();
+    private static final Map<Integer, Integer> LAST_HURT_TIME = new HashMap<>();
     private static long lastPlayedAt;
 
     private static final String[] STYLE_NAMES = {
@@ -42,12 +43,14 @@ public final class RedlineHitSounds {
     /** Kept as an initializer hook for compatibility with RedlineClient. */
     public static void register() {
         LAST_HEALTH.clear();
+        LAST_HURT_TIME.clear();
         lastPlayedAt = 0L;
     }
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null || client.world == null || !RedlineConfig.hitSounds) {
             LAST_HEALTH.clear();
+            LAST_HURT_TIME.clear();
             return;
         }
 
@@ -55,14 +58,28 @@ public final class RedlineHitSounds {
                 LivingEntity.class,
                 client.player.getBoundingBox().expand(16.0),
                 living -> living != client.player && !living.isRemoved())) {
+            int id = entity.getId();
             float health = entity.getHealth();
-            Float previous = LAST_HEALTH.put(entity.getId(), health);
-            if (previous != null && health < previous - 0.01F) {
+            Float previousHealth = LAST_HEALTH.put(id, health);
+            int hurtTime = entity.hurtTime;
+            Integer previousHurtTime = LAST_HURT_TIME.put(id, hurtTime);
+
+            // Health-only polling misses player hits absorbed by armor/absorption
+            // and can miss quick health updates. hurtTime is reset by the game
+            // whenever a living entity actually receives a hit, so detect its
+            // rising edge as the primary signal and retain health as a fallback.
+            boolean tookHit = previousHurtTime != null && hurtTime > 0
+                    && (previousHurtTime == 0 || hurtTime > previousHurtTime);
+            boolean lostHealth = previousHealth != null && health < previousHealth - 0.01F;
+            if (tookHit || lostHealth) {
                 playSelected(client, false);
             }
         }
 
-        if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
+        if (LAST_HEALTH.size() > 512) {
+            LAST_HEALTH.clear();
+            LAST_HURT_TIME.clear();
+        }
     }
 
     public static void playPreview() {
