@@ -50,6 +50,11 @@ public final class RedlineConfig {
     public static boolean guiThemes = false;
     public static boolean guiTransparency = false;
     public static boolean guiSmoothAnimations = false;
+    public static boolean reachDisplay = false;
+    public static boolean totemCounter = false;
+    public static boolean arrowCounter = false;
+    public static boolean deathCoordinates = false;
+    public static boolean blockInfo = false;
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
@@ -140,6 +145,11 @@ public final class RedlineConfig {
             guiThemes = readBoolean(json, "guiThemes", false);
             guiTransparency = readBoolean(json, "guiTransparency", false);
             guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", false);
+            reachDisplay = readBoolean(json, "reachDisplay", false);
+            totemCounter = readBoolean(json, "totemCounter", false);
+            arrowCounter = readBoolean(json, "arrowCounter", false);
+            deathCoordinates = readBoolean(json, "deathCoordinates", false);
+            blockInfo = readBoolean(json, "blockInfo", false);
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
@@ -238,6 +248,11 @@ public final class RedlineConfig {
         json.addProperty("guiThemes", guiThemes);
         json.addProperty("guiTransparency", guiTransparency);
         json.addProperty("guiSmoothAnimations", guiSmoothAnimations);
+        json.addProperty("reachDisplay", reachDisplay);
+        json.addProperty("totemCounter", totemCounter);
+        json.addProperty("arrowCounter", arrowCounter);
+        json.addProperty("deathCoordinates", deathCoordinates);
+        json.addProperty("blockInfo", blockInfo);
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
