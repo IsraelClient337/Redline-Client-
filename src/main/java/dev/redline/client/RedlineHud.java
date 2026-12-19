@@ -14,6 +14,7 @@ public final class RedlineHud {
     private static int attackTicks;
     private static int combo;
     private static int comboTicks;
+    private static float lastAttackCooldown = 1.0F;
     private static float lastDamage;
     private static int damageTicks;
     private static final int RED = 0xFFF20D3A;
@@ -21,6 +22,9 @@ public final class RedlineHud {
 
     public static void tick(MinecraftClient client) {
         if (client == null || client.player == null) return;
+        float cooldown = client.player.getAttackCooldownProgress(1.0F);
+        if (lastAttackCooldown >= 0.99F && cooldown < 0.99F) attackCps++;
+        lastAttackCooldown = cooldown;
         if (++attackTicks >= 20) {
             attackTicks = 0;
             attackCps = 0;
@@ -28,11 +32,6 @@ public final class RedlineHud {
         if (comboTicks > 0) comboTicks--;
         else combo = 0;
         if (damageTicks > 0) damageTicks--;
-    }
-
-    public static void recordAttack() {
-        attackCps++;
-        comboTicks = 40;
     }
 
     public static void recordConfirmedHit(float damage) {
