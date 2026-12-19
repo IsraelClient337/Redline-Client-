@@ -69,7 +69,8 @@ public final class RedlineHud {
                 + (RedlineConfig.totemCounter ? 1 : 0) + (RedlineConfig.arrowCounter ? 1 : 0)
                 + (RedlineConfig.deathCoordinates && deathRecorded ? 1 : 0)
                 + (RedlineConfig.blockInfo && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult ? 1 : 0);
-        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
+        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList
+                || RedlineConfig.inventoryPreview || RedlineConfig.customCrosshair;
         if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
         int height = Math.max(8, rows * lineHeight + 8), width = 190;
@@ -202,6 +203,21 @@ public final class RedlineHud {
                 context.fill(client.getWindow().getScaledWidth() - w - 18, ay - 2, client.getWindow().getScaledWidth() - 6, ay + 10, PANEL);
                 context.drawTextWithShadow(client.textRenderer, module, client.getWindow().getScaledWidth() - w - 12, ay, RED);
                 ay += 13;
+            }
+        }
+        if (RedlineConfig.customCrosshair) {
+            int cx = client.getWindow().getScaledWidth() / 2;
+            int cy = client.getWindow().getScaledHeight() / 2;
+            context.fill(cx - 5, cy, cx + 6, cy + 1, 0xFF48C7FF);
+            context.fill(cx, cy - 5, cx + 1, cy + 6, 0xFF48C7FF);
+        }
+        if (RedlineConfig.inventoryPreview) {
+            int px = client.getWindow().getScaledWidth() - 190;
+            int py = 8;
+            context.fill(px, py, px + 182, py + 26, PANEL);
+            context.fill(px, py, px + 2, py + 26, RED);
+            for (int slot = 9; slot < 18; slot++) {
+                context.drawItem(player.getInventory().getStack(slot), px + 5 + (slot - 9) * 20, py + 4);
             }
         }
     }
