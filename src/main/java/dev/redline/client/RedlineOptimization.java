@@ -63,7 +63,9 @@ public final class RedlineOptimization {
             captureSettings(client);
         }
         RedlineConfig.playerOptimization = enabled;
-        if (RedlineConfig.redlineOptimization || enabled) {
+        if (RedlineConfig.redlineOptimization) {
+            applyEnabled(client);
+        } else if (enabled) {
             applyPlayerOptimization(client);
         } else {
             client.options.getEntityDistanceScaling().setValue(
