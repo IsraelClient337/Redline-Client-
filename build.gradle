@@ -20,6 +20,14 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+tasks.register("generateHitSounds", Exec) {
+    workingDir projectDir
+    commandLine "python3", "tools/generate_sounds.py"
+    inputs.file("tools/generate_sounds.py")
+    outputs.dir("src/main/resources/assets/redlineclient/sounds")
+    outputs.file("src/main/resources/assets/redlineclient/sounds.json")
+}
+
 tasks.register("buildRedlineResourcePack", Exec) {
     workingDir projectDir
     commandLine "python3", "resource-packs/REDLINE_Resource_Pack/build_pack.py"
@@ -28,7 +36,7 @@ tasks.register("buildRedlineResourcePack", Exec) {
 }
 
 processResources {
-    dependsOn tasks.named("buildRedlineResourcePack")
+    dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds")
     from("dist/REDLINE_Resource_Pack.zip") {
         into "assets/redline"
         rename { "REDLINE_Resource_Pack.zip" }
