@@ -20,6 +20,13 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+tasks.register("downloadSkyMods", Exec) {
+    workingDir projectDir
+    commandLine "python3", "tools/download_sky_mods.py"
+    inputs.file("tools/download_sky_mods.py")
+    outputs.dir("build/generated/sky-mods")
+}
+
 tasks.register("generateHitSounds", Exec) {
     workingDir projectDir
     commandLine "python3", "tools/generate_sounds.py"
@@ -36,8 +43,8 @@ tasks.register("buildRedlineResourcePack", Exec) {
 }
 
 processResources {
-    dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds")
-    from("dist/REDLINE_Resource_Pack.zip") {
+    dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
+    from("build/generated/sky-mods")\n    from("dist/REDLINE_Resource_Pack.zip") {
         into "assets/redline"
         rename { "REDLINE_Resource_Pack.zip" }
     }
