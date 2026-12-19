@@ -44,6 +44,7 @@ public final class RedlineClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         RedlineConfig.load();
+        safe("motion blur startup", () -> RedlineMotionBlur.sync(RedlineConfig.motionBlur));
         dev.tr7zw.entityculling.versionless.EntityCullingVersionlessBase.enabled = RedlineConfig.entityCulling;
         RedlineHitSounds.register();
         // Never restore automated combat from disk: stale settings can attack players on join.
