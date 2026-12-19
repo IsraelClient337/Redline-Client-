@@ -46,6 +46,7 @@ public final class RedlineOptimization {
             captureSettings(client);
         }
         RedlineConfig.redlineOptimization = enabled;
+        RedlineConfig.lowGraphicsProfile = enabled;
         if (enabled) applyEnabled(client);
         else restore(client);
         RedlineConfig.save();
