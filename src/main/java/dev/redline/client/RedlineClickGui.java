@@ -147,7 +147,10 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Оптимизация ISRAEL CLIENT", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
-                list.add(s("Entity Culling", "Не рендерит скрытые сущности", () -> RedlineConfig.entityCulling, () -> RedlineConfig.entityCulling = !RedlineConfig.entityCulling));
+                list.add(s("Entity Culling", "Включает или отключает встроенный Entity Culling", () -> RedlineConfig.entityCulling, () -> {
+                    RedlineConfig.entityCulling = !RedlineConfig.entityCulling;
+                    dev.tr7zw.entityculling.versionless.EntityCullingVersionlessBase.enabled = RedlineConfig.entityCulling;
+                }));
                 list.add(s("Particle Limiter", "Ограничивает частицы на уровне настроек Minecraft", () -> RedlineConfig.particleLimiter,
                         () -> RedlineOptimization.setParticleLimiter(MinecraftClient.getInstance(), !RedlineConfig.particleLimiter)));
                 list.add(s("Dynamic FPS", "Снижает нагрузку в фоне", () -> RedlineConfig.dynamicFps, () -> RedlineConfig.dynamicFps = !RedlineConfig.dynamicFps));
