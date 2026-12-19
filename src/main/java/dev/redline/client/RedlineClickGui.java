@@ -48,7 +48,7 @@ public final class RedlineClickGui extends Screen {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
-                    "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Без урона от падения",
+                    "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий" -> true;
             default -> false;
         };
@@ -96,7 +96,11 @@ public final class RedlineClickGui extends Screen {
                     RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
                 }));
             }
-            case 2 -> list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+            case 2 -> {
+                list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+                list.add(s("Spider", "Поднимает игрока вверх при движении в стену", () -> RedlineConfig.spider, () -> RedlineConfig.spider = !RedlineConfig.spider));
+                list.add(s("Скорость Spider", "Меняет скорость подъёма: " + Math.round(RedlineConfig.spiderSpeed * 100) + "%", () -> true, () -> RedlineConfig.spiderSpeed = RedlineConfig.spiderSpeed >= 0.40F ? 0.08F : RedlineConfig.spiderSpeed + 0.04F));
+            }
             case 3 -> {
                 list.add(s("Без урона от падения", "Сбрасывает расстояние падения", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
