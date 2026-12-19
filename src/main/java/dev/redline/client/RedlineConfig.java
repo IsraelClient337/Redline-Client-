@@ -40,7 +40,7 @@ public final class RedlineConfig {
     public static boolean keystrokes = false;
     public static boolean cpsDisplay = false;
     public static boolean pingDisplay = false;
-    public static boolean entityCulling = false;
+    public static boolean entityCulling = true;
     public static boolean particleLimiter = false;
     public static boolean dynamicFps = false;
     public static boolean lowGraphicsProfile = false;
@@ -131,7 +131,7 @@ public final class RedlineConfig {
             keystrokes = readBoolean(json, "keystrokes", false);
             cpsDisplay = readBoolean(json, "cpsDisplay", false);
             pingDisplay = readBoolean(json, "pingDisplay", false);
-            entityCulling = readBoolean(json, "entityCulling", false);
+            entityCulling = readBoolean(json, "entityCulling", true);
             particleLimiter = readBoolean(json, "particleLimiter", false);
             dynamicFps = readBoolean(json, "dynamicFps", false);
             lowGraphicsProfile = readBoolean(json, "lowGraphicsProfile", false);
