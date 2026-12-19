@@ -75,10 +75,14 @@ public final class RedlineOptimization {
     }
 
     private static void restore(MinecraftClient client) {
-        try {
-            client.options.getParticles().setValue(ParticlesMode.valueOf(RedlineConfig.savedParticlesMode));
-        } catch (IllegalArgumentException ignored) {
-            client.options.getParticles().setValue(ParticlesMode.ALL);
+        if (RedlineConfig.particleLimiter) {
+            client.options.getParticles().setValue(ParticlesMode.MINIMAL);
+        } else {
+            try {
+                client.options.getParticles().setValue(ParticlesMode.valueOf(RedlineConfig.savedParticlesMode));
+            } catch (IllegalArgumentException ignored) {
+                client.options.getParticles().setValue(ParticlesMode.ALL);
+            }
         }
         client.options.getEntityShadows().setValue(RedlineConfig.savedEntityShadows);
         client.options.getEntityDistanceScaling().setValue(
