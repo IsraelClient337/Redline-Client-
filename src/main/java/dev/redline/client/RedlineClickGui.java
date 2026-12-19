@@ -50,7 +50,7 @@ public final class RedlineClickGui extends Screen {
 
     private boolean hasSwitch(String name) {
         return switch (name) {
-            case "Reach Display", "Totem Counter", "Arrow Counter", "Death Coordinates", "Block Info", "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
+            case "Zoom", "Custom Crosshair", "Inventory Preview", "Reach Display", "Totem Counter", "Arrow Counter", "Death Coordinates", "Block Info", "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
@@ -100,6 +100,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Keystrokes", "Отображает нажатия WASD и прыжок", () -> RedlineConfig.keystrokes, () -> RedlineConfig.keystrokes = !RedlineConfig.keystrokes));
                 list.add(s("CPS Display", "Показывает клики в секунду", () -> RedlineConfig.cpsDisplay, () -> RedlineConfig.cpsDisplay = !RedlineConfig.cpsDisplay));
                 list.add(s("Ping Display", "Показывает сетевую задержку", () -> RedlineConfig.pingDisplay, () -> RedlineConfig.pingDisplay = !RedlineConfig.pingDisplay));
+                list.add(s("Inventory Preview", "Показывает содержимое хотбара в компактном окне", () -> RedlineConfig.inventoryPreview, () -> RedlineConfig.inventoryPreview = !RedlineConfig.inventoryPreview));
                 list.add(s("Reach Display", "Показывает расстояние до сущности под прицелом", () -> RedlineConfig.reachDisplay, () -> RedlineConfig.reachDisplay = !RedlineConfig.reachDisplay));
                 list.add(s("Totem Counter", "Считает тотемы бессмертия в инвентаре", () -> RedlineConfig.totemCounter, () -> RedlineConfig.totemCounter = !RedlineConfig.totemCounter));
                 list.add(s("Arrow Counter", "Считает обычные, спектральные и зачарованные стрелы", () -> RedlineConfig.arrowCounter, () -> RedlineConfig.arrowCounter = !RedlineConfig.arrowCounter));
@@ -109,6 +110,7 @@ public final class RedlineClickGui extends Screen {
             case 1 -> {
                 list.add(s("Подсветка игроков", "Подсвечивает других игроков сквозь стены", () -> RedlineConfig.playerEsp, () -> RedlineConfig.playerEsp = !RedlineConfig.playerEsp));
                 list.add(s("X-Ray", "Показывает руды сквозь блоки", () -> RedlineConfig.xray, () -> RedlineConfig.xray = !RedlineConfig.xray));
+                list.add(s("Custom Crosshair", "Добавляет собственный тонкий прицел поверх стандартного", () -> RedlineConfig.customCrosshair, () -> RedlineConfig.customCrosshair = !RedlineConfig.customCrosshair));
                 list.add(s("Fulbright", "Максимальная яркость без постоянного изменения настроек", () -> RedlineConfig.fulbright, () -> RedlineFulbright.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.fulbright)));
                 list.add(s("Хитбоксы игроков", "Показывает рамки игроков сквозь стены", () -> RedlineConfig.playerHitboxes, () -> RedlineConfig.playerHitboxes = !RedlineConfig.playerHitboxes));
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
@@ -128,6 +130,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
             case 2 -> {
+                list.add(s("Zoom", "Плавно уменьшает поле зрения для приближения", () -> RedlineConfig.zoom, () -> RedlineConfig.zoom = !RedlineConfig.zoom));
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
                 list.add(s("Spider", "Поднимает игрока вверх при движении в стену", () -> RedlineConfig.spider, () -> RedlineConfig.spider = !RedlineConfig.spider));
                 list.add(s("Скорость Spider", "Меняет скорость подъёма: " + Math.round(RedlineConfig.spiderSpeed * 100) + "%", () -> true, () -> RedlineConfig.spiderSpeed = RedlineConfig.spiderSpeed >= 0.40F ? 0.08F : RedlineConfig.spiderSpeed + 0.04F));
