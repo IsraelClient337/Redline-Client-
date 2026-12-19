@@ -1,7 +1,6 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -31,8 +30,8 @@ public final class RedlineHitSounds {
             SoundEvents.ENTITY_GENERIC_HURT,
             SoundEvents.BLOCK_ANVIL_LAND,
             SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
-            SoundEvents.BLOCK_NOTE_BLOCK_PLING,
-            SoundEvents.BLOCK_NOTE_BLOCK_BELL,
+            SoundEvents.ENTITY_ARROW_HIT_PLAYER,
+            SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK,
             SoundEvents.ENTITY_ITEM_PICKUP,
             SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
             SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
@@ -103,6 +102,6 @@ public final class RedlineHitSounds {
             case 8 -> 0.96F;
             default -> 1.0F;
         };
-        client.getSoundManager().play(PositionedSoundInstance.master(sound, pitch, volume));
+        if (client.player != null) client.player.playSound(sound, volume, pitch);
     }
 }
