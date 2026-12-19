@@ -79,7 +79,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     public RedlineClickGui() {
-        super(Text.literal("ISRAEL CLIENT"));
+        super(Text.literal("REDLINE CLIENT"));
     }
 
     private List<Setting> settings() {
@@ -110,11 +110,6 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
                 list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
-                list.add(s("Israel Flag Pack", "Израильский флаг в главном меню и небе", () -> RedlineConfig.resourcePackEnabled, () -> {
-                    boolean next = !RedlineConfig.resourcePackEnabled;
-                    RedlineConfig.resourcePackEnabled = next;
-                    RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), next);
-                }));
                 list.add(s("Player Trail", "Плавный след за игроками в радиусе до 25 блоков", () -> RedlineConfig.playerTrail, () -> RedlineConfig.playerTrail = !RedlineConfig.playerTrail));
                 list.add(s("Jump Circle", "Кольцо в момент прыжка", () -> RedlineConfig.jumpCircle, () -> RedlineConfig.jumpCircle = !RedlineConfig.jumpCircle));
                 list.add(s("Jump Effect", "Частицы и эффект при прыжке", () -> RedlineConfig.jumpEffect, () -> RedlineConfig.jumpEffect = !RedlineConfig.jumpEffect));
@@ -385,7 +380,7 @@ public final class RedlineClickGui extends Screen {
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
-        ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, fitText("REDLINE CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
