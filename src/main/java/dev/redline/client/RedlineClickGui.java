@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
@@ -41,6 +43,7 @@ public final class RedlineClickGui extends Screen {
     private boolean soundPickerOpen;
     private boolean searchActive;
     private String searchQuery = "";
+    private final Set<String> favorites = new HashSet<>();
     private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
@@ -78,6 +81,9 @@ public final class RedlineClickGui extends Screen {
 
     public RedlineClickGui() {
         super(Text.literal("ISRAEL CLIENT"));
+        if (!RedlineConfig.favoriteModules.isBlank()) {
+            favorites.addAll(java.util.Arrays.asList(RedlineConfig.favoriteModules.split("\\|")));
+        }
     }
 
     private List<Setting> settings() {
@@ -194,13 +200,15 @@ public final class RedlineClickGui extends Screen {
 
     private void refreshCurrent() {
         List<Setting> all = settings();
+        if (RedlineConfig.guiFavorites) {
+            all = all.stream().filter(setting -> favorites.contains(setting.name())).toList();
+        }
         if (RedlineConfig.guiSearch && !searchQuery.isBlank()) {
             String query = searchQuery.toLowerCase(java.util.Locale.ROOT);
-            current = all.stream().filter(setting -> setting.name().toLowerCase(java.util.Locale.ROOT).contains(query)
+            all = all.stream().filter(setting -> setting.name().toLowerCase(java.util.Locale.ROOT).contains(query)
                     || setting.description().toLowerCase(java.util.Locale.ROOT).contains(query)).toList();
-        } else {
-            current = all;
         }
+        current = all;
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
@@ -308,6 +316,9 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF34495E);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
+            if (favorites.contains(setting.name())) {
+                ctx.drawTextWithShadow(textRenderer, "★", contentX + contentW - 82, y + (compactLayout ? 7 : 11), accentColor());
+            }
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
             if (!compactLayout) {
@@ -394,6 +405,21 @@ public final class RedlineClickGui extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
+        if (button == 1) {
+            int visibleRows = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+            for (int i = scroll; i < Math.min(current.size(), scroll + visibleRows); i++) {
+                int rowY = listTop + (i - scroll) * rowHeight;
+                if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= rowY && mouseY <= rowY + rowHeight) {
+                    String name = current.get(i).name();
+                    if (!favorites.add(name)) favorites.remove(name);
+                    RedlineConfig.favoriteModules = String.join("|", favorites);
+                    RedlineConfig.save();
+                    if (RedlineConfig.guiFavorites) refreshCurrent();
+                    return true;
+                }
+            }
+            return true;
+        }
         if (button != 0) return super.mouseClicked(click, doubleClick);
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
