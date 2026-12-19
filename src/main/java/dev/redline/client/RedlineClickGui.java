@@ -16,7 +16,7 @@ public final class RedlineClickGui extends Screen {
     // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFF4DAEFF;
     private static final int RED_SOFT = 0xFF174B78;
-    private static final int BG = 0xB80B1420;
+    private static final int BG = 0xA80A0D12;
     private static final int PANEL = 0xF0121E2C;
     private static final int CARD = 0xFF142235;
     private static final int CARD_HOVER = 0xFF1B3048;
@@ -188,7 +188,7 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderIsraelFlagBackdrop(ctx);
+        // Keep the live 3D world visible behind the translucent ClickGUI.
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
