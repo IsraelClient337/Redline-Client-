@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class RedlineClient implements ClientModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("ISRAEL_CLIENT");
+    private static final Logger LOGGER = LoggerFactory.getLogger("REDLINE_CLIENT");
     private static final Set<String> REPORTED_FAILURES = new HashSet<>();
     private static boolean lastHitboxEspState = false;
     private static boolean hitboxEspSynced = false;
@@ -52,9 +52,6 @@ public final class RedlineClient implements ClientModInitializer {
         RedlineConfig.save();
 
         safe("cosmetics registration", RedlineCosmetics::register);
-        if (RedlineConfig.resourcePackEnabled) {
-            safe("resource pack installer", () -> RedlineResourcePackInstaller.setEnabled(MinecraftClient.getInstance(), true));
-        }
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
