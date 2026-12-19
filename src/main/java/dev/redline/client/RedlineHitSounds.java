@@ -85,7 +85,6 @@ public final class RedlineHitSounds {
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
-        client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(
-                SOUNDS[index], 1.0F, volume));
+        client.player.playSound(SOUNDS[index], volume, 1.0F);
     }
 }
