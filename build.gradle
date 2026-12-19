@@ -44,7 +44,8 @@ tasks.register("buildRedlineResourcePack", Exec) {
 
 processResources {
     dependsOn tasks.named("buildRedlineResourcePack"), tasks.named("generateHitSounds"), tasks.named("downloadSkyMods")
-    from("build/generated/sky-mods")\n    from("dist/REDLINE_Resource_Pack.zip") {
+    from("build/generated/sky-mods")
+    from("dist/REDLINE_Resource_Pack.zip") {
         into "assets/redline"
         rename { "REDLINE_Resource_Pack.zip" }
     }
