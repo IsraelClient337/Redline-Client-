@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
@@ -12,6 +13,8 @@ import java.util.Map;
 public final class RedlineHitSounds {
     private static final Map<Integer, Float> LAST_HEALTH = new HashMap<>();
     private static final Map<Integer, Integer> LAST_HURT_TIME = new HashMap<>();
+    // Targets explicitly attacked by the local player; damage from other players/world events is ignored.
+    private static final Map<Integer, Integer> RECENT_LOCAL_ATTACKS = new HashMap<>();
 
     private static final String[] STYLE_NAMES = {
             "UwU", "Metal Hit", "Vine Boom", "Bruh",
@@ -40,6 +43,12 @@ public final class RedlineHitSounds {
     public static void register() {
         LAST_HEALTH.clear();
         LAST_HURT_TIME.clear();
+        RECENT_LOCAL_ATTACKS.clear();
+    }
+
+    public static void recordLocalAttack(Entity target, MinecraftClient client) {
+        if (target == null || client == null || client.player == null) return;
+        RECENT_LOCAL_ATTACKS.put(target.getId(), client.player.age);
     }
 
     public static void tick(MinecraftClient client) {
@@ -47,6 +56,7 @@ public final class RedlineHitSounds {
                 || !(RedlineConfig.hitSounds || RedlineConfig.hitParticles || RedlineConfig.damageIndicator || RedlineConfig.killEffect || RedlineConfig.comboCounter)) {
             LAST_HEALTH.clear();
             LAST_HURT_TIME.clear();
+            RECENT_LOCAL_ATTACKS.clear();
             return;
         }
 
@@ -82,9 +92,15 @@ public final class RedlineHitSounds {
                                 Math.cos(angle) * 0.12, 0.10, Math.sin(angle) * 0.12);
                     }
                 }
-                if (RedlineConfig.hitSounds) playSelected(client, false);
+                Integer attackTick = RECENT_LOCAL_ATTACKS.get(id);
+                boolean damagedByLocalPlayer = attackTick != null && client.player.age - attackTick >= 0
+                        && client.player.age - attackTick <= 10;
+                if (RedlineConfig.hitSounds && damagedByLocalPlayer) playSelected(client, false);
             }
         }
+
+        RECENT_LOCAL_ATTACKS.entrySet().removeIf(entry -> client.player.age - entry.getValue() > 10
+                || client.player.age - entry.getValue() < 0);
 
         if (LAST_HEALTH.size() > 512) {
             LAST_HEALTH.clear();
@@ -109,7 +125,7 @@ public final class RedlineHitSounds {
     }
 
     private static void playSelected(MinecraftClient client, boolean force) {
-        if (client == null || client.getSoundManager() == null) return;
+        if (client == null || client.player == null || client.getSoundManager() == null) return;
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
