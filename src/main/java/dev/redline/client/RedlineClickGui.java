@@ -2,6 +2,7 @@ package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -160,7 +161,10 @@ public final class RedlineClickGui extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (button == 0 && mouseX >= panelX && mouseX <= panelX + panelW
                 && mouseY >= panelY && mouseY <= panelY + 58) {
             dragging = true;
@@ -168,12 +172,12 @@ public final class RedlineClickGui extends Screen {
             dragOffsetY = (int) (panelY - (height - panelH) / 2);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging && button == 0) {
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (dragging && click.button() == 0) {
             dragOffsetX += (int) deltaX;
             dragOffsetY += (int) deltaY;
             panelX = Math.max(4, Math.min(width - panelW - 4, panelX + (int) deltaX));
@@ -181,16 +185,16 @@ public final class RedlineClickGui extends Screen {
             clearAndInit();
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && dragging) {
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0 && dragging) {
             dragging = false;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(click);
     }
 
     @Override
