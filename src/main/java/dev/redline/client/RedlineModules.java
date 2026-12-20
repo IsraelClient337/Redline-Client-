@@ -25,6 +25,9 @@ import java.util.UUID;
 
 public final class RedlineModules {
     private static int lastCubeOrbitTick = -1;
+    private static int lastArmorAlertTick = -1000;
+    private static int lastProjectileWarningTick = -1000;
+    private static int lastTotemCounterTick = -1000;
     private static final float MAX_YAW_STEP = 10.0F;
     private static final float MAX_PITCH_STEP = 8.0F;
     private static final float AIM_SMOOTHING = 0.30F;
@@ -63,6 +66,35 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        // Combat awareness helpers: lightweight action-bar alerts, no entity scans beyond five blocks.
+        if (RedlineConfig.armorAlert && self.age - lastArmorAlertTick >= 60) {
+            for (var armorStack : self.getArmorItems()) {
+                if (!armorStack.isEmpty() && armorStack.getMaxDamage() > 0
+                        && armorStack.getMaxDamage() - armorStack.getDamage() <= armorStack.getMaxDamage() * 0.15F) {
+                    self.sendMessage(net.minecraft.text.Text.literal("§c⚠ Броня почти сломана!"), true);
+                    lastArmorAlertTick = self.age;
+                    break;
+                }
+            }
+        }
+        if (RedlineConfig.projectileWarning && self.age - lastProjectileWarningTick >= 20) {
+            boolean danger = !client.world.getEntitiesByClass(ProjectileEntity.class,
+                    self.getBoundingBox().expand(5.0D), projectile -> !projectile.isRemoved()
+                            && projectile.isAlive() && projectile.getOwner() != self).isEmpty();
+            if (danger) {
+                self.sendMessage(net.minecraft.text.Text.literal("§e⚠ Рядом летит снаряд!"), true);
+                lastProjectileWarningTick = self.age;
+            }
+        }
+        if (RedlineConfig.totemCounter && self.age - lastTotemCounterTick >= 60) {
+            int totems = self.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING) ? 1 : 0;
+            for (int slot = 0; slot < 36; slot++) {
+                if (self.getInventory().getStack(slot).isOf(Items.TOTEM_OF_UNDYING)) totems++;
+            }
+            self.sendMessage(net.minecraft.text.Text.literal("§6Тотемы: " + totems), true);
+            lastTotemCounterTick = self.age;
+        }
 
         if (RedlineConfig.autoTotem) equipTotem(client, self);
 
