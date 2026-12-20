@@ -13,6 +13,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
@@ -27,6 +28,7 @@ public final class RedlineModules {
     private static final float AIM_SMOOTHING = 0.30F;
     private static UUID currentAuraTarget;
     private static int lastAuraAttackTick = -1;
+    private static int lastTotemSwapTick = -1000;
     private static int lastTrailTick = -1;
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
@@ -60,9 +62,11 @@ public final class RedlineModules {
         }
         PlayerEntity self = client.player;
 
+        if (RedlineConfig.autoTotem) equipTotem(client, self);
+
         // Auto Weapon also works for ordinary manual attacks, not only when
         // KillAura or TriggerBot are enabled.
-        if (RedlineConfig.autoWeapon && client.options.attackKey.isPressed()
+        if (RedlineConfig.autoWeapon && !self.isUsingItem() && client.options.attackKey.isPressed()
                 && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult
                 && self.getAttackCooldownProgress(1.0F) >= 0.9F) {
             selectBestWeapon(self);
@@ -142,8 +146,14 @@ public final class RedlineModules {
             }
         }
 
+        // Step only jumps when the obstruction is a single-block step with clear space above.
+        // This avoids repeatedly jumping into full-height walls, which feels like getting stuck.
         if (RedlineConfig.step && self.isOnGround() && self.horizontalCollision && self.forwardSpeed > 0.02F) {
-            self.jump();
+            net.minecraft.util.math.BlockPos ahead = self.getBlockPos().offset(self.getHorizontalFacing());
+            boolean oneBlockStep = client.world.getBlockState(ahead).isSolidBlock(client.world, ahead)
+                    && client.world.getBlockState(ahead.up()).isAir()
+                    && client.world.getBlockState(ahead.up(2)).isAir();
+            if (oneBlockStep) self.jump();
         }
 
         if (RedlineConfig.aimAssist && !RedlineConfig.killAura) {
@@ -179,7 +189,7 @@ public final class RedlineModules {
                 && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
                 && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
                 && prepareCriticalAttack(self, target) && client.interactionManager != null) {
-            if (RedlineConfig.autoWeapon) selectBestWeapon(self);
+            if (RedlineConfig.autoWeapon && !self.isUsingItem()) selectBestWeapon(self);
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
         }
@@ -285,6 +295,21 @@ public final class RedlineModules {
         }
     }
 
+    private static void equipTotem(MinecraftClient client, PlayerEntity player) {
+        if (player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)
+                || client.interactionManager == null || client.currentScreen != null
+                || player.currentScreenHandler != player.playerScreenHandler
+                || player.age - lastTotemSwapTick < 10) return;
+        for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
+            if (!player.getInventory().getStack(inventorySlot).isOf(Items.TOTEM_OF_UNDYING)) continue;
+            int handlerSlot = inventorySlot < 9 ? 36 + inventorySlot : inventorySlot;
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId, handlerSlot, 40,
+                    SlotActionType.SWAP, player);
+            lastTotemSwapTick = player.age;
+            return;
+        }
+    }
+
     private static boolean prepareCriticalAttack(PlayerEntity player, LivingEntity target) {
         if (!RedlineConfig.criticals) return true;
         if (player.isTouchingWater() || player.isClimbing() || player.isInLava()) return false;
@@ -301,6 +326,7 @@ public final class RedlineModules {
     }
 
     private static void selectBestWeapon(PlayerEntity player) {
+        if (player.isUsingItem()) return;
         int bestSlot = -1;
         int bestScore = 0;
         for (int slot = 0; slot < 9; slot++) {
