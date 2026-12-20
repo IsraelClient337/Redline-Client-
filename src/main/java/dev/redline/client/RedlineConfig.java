@@ -35,6 +35,9 @@ public final class RedlineConfig {
     public static float aimAssistFov = 35.0F;
     public static boolean networkParticles = true;
     public static boolean cubeOrbit = false;
+    public static boolean armorAlert = false;
+    public static boolean projectileWarning = false;
+    public static boolean totemCounter = false;
     public static boolean targetSelector = false;
     public static boolean comboCounter = false;
     public static boolean hitParticles = false;
@@ -136,6 +139,9 @@ public final class RedlineConfig {
             if (json.has("aimAssistFov")) aimAssistFov = Math.max(15.0F, Math.min(90.0F, json.get("aimAssistFov").getAsFloat()));
             networkParticles = readBoolean(json, "networkParticles", true);
             cubeOrbit = readBoolean(json, "cubeOrbit", false);
+            armorAlert = readBoolean(json, "armorAlert", false);
+            projectileWarning = readBoolean(json, "projectileWarning", false);
+            totemCounter = readBoolean(json, "totemCounter", false);
             targetSelector = readBoolean(json, "targetSelector", false);
             comboCounter = readBoolean(json, "comboCounter", false);
             hitParticles = readBoolean(json, "hitParticles", false);
@@ -245,6 +251,9 @@ public final class RedlineConfig {
         json.addProperty("aimAssistFov", aimAssistFov);
         json.addProperty("networkParticles", networkParticles);
         json.addProperty("cubeOrbit", cubeOrbit);
+        json.addProperty("armorAlert", armorAlert);
+        json.addProperty("projectileWarning", projectileWarning);
+        json.addProperty("totemCounter", totemCounter);
         json.addProperty("targetSelector", targetSelector);
         json.addProperty("comboCounter", comboCounter);
         json.addProperty("hitParticles", hitParticles);
