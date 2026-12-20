@@ -41,6 +41,15 @@ public final class RedlineClickGui extends Screen {
     private int rowHeight = 56;
     private boolean compactLayout;
     private boolean soundPickerOpen;
+
+    private int soundPickerWidth() { return Math.min(300, width - 20); }
+    private int soundPickerHeight() { return Math.min(270, height - 20); }
+    private int soundPickerColumns() {
+        int pickerWidth = soundPickerWidth();
+        return pickerWidth < 190 ? 1 : (pickerWidth < 270 ? 2 : 3);
+    }
+    private int soundPickerCellWidth() { return (soundPickerWidth() - 28) / soundPickerColumns(); }
+    private static final int SOUND_PICKER_CELL_HEIGHT = 25;
     private boolean searchActive;
     private String searchQuery = "";
     private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
@@ -360,17 +369,17 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFF9AD4FF);
 
         if (soundPickerOpen) {
-            int pw = Math.min(300, width - 20);
-            int ph = Math.min(270, height - 20);
+            int pw = soundPickerWidth();
+            int ph = soundPickerHeight();
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
             ctx.fill(px, py, px + pw, py + ph, 0xFF171923);
             ctx.fill(px, py, px + pw, py + 3, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
-            int cols = pw < 190 ? 1 : (pw < 270 ? 2 : 3);
-            int cellW = (pw - 28) / cols;
-            int cellH = 25;
+            int cols = soundPickerColumns();
+            int cellW = soundPickerCellWidth();
+            int cellH = SOUND_PICKER_CELL_HEIGHT;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
                 int row = n / cols;
@@ -401,15 +410,15 @@ public final class RedlineClickGui extends Screen {
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            int cols = pw < 250 ? 1 : 2;
-            int cellW = (pw - 28) / cols;
-            int cellH = 34;
+            int cols = soundPickerColumns();
+            int cellW = soundPickerCellWidth();
+            int cellH = SOUND_PICKER_CELL_HEIGHT;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
                 int row = n / cols;
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
-                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 29) {
+                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 21) {
                     RedlineConfig.hitSoundStyle = n;
                     RedlineConfig.save();
                     soundPickerOpen = false;
