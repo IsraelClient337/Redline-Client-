@@ -14,6 +14,9 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.item.Items;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.HashMap;
@@ -35,6 +38,9 @@ public final class RedlineModules {
     private static int lastVisualTick = -1;
     private static Integer savedMaxFps;
     private static boolean dynamicFpsLimited;
+    private static int lastAutoEatTick = -20;
+    private static int autoEatOriginalSlot = -1;
+    private static int autoToolOriginalSlot = -1;
     private static final Map<UUID, Boolean> OTHER_PLAYER_GROUND = new HashMap<>();
 
     private RedlineModules() {}
@@ -59,6 +65,67 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        // AutoTotem: move a totem from inventory/hotbar to the offhand when needed.
+        if (RedlineConfig.autoTotem && !self.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)
+                && client.interactionManager != null) {
+            for (int slot = 0; slot < 36; slot++) {
+                if (self.getInventory().getStack(slot).isOf(Items.TOTEM_OF_UNDYING)) {
+                    int handlerSlot = slot < 9 ? 36 + slot : slot;
+                    client.interactionManager.clickSlot(self.currentScreenHandler.syncId,
+                            handlerSlot, 40, SlotActionType.SWAP, self);
+                    break;
+                }
+            }
+        }
+
+        // AutoEat: use hotbar food at low hunger and restore the previous slot afterwards.
+        if (RedlineConfig.autoEat) {
+            int hunger = self.getHungerManager().getFoodLevel();
+            if (hunger <= 17 && !self.isUsingItem() && self.age - lastAutoEatTick >= 4) {
+                int foodSlot = -1;
+                for (int slot = 0; slot < 9; slot++) {
+                    if (self.getInventory().getStack(slot).get(DataComponentTypes.FOOD) != null) {
+                        foodSlot = slot;
+                        break;
+                    }
+                }
+                if (foodSlot >= 0 && client.interactionManager != null) {
+                    if (autoEatOriginalSlot < 0) autoEatOriginalSlot = self.getInventory().getSelectedSlot();
+                    self.getInventory().setSelectedSlot(foodSlot);
+                    client.interactionManager.interactItem(self, Hand.MAIN_HAND);
+                    lastAutoEatTick = self.age;
+                }
+            } else if (hunger >= 19 && !self.isUsingItem() && autoEatOriginalSlot >= 0) {
+                self.getInventory().setSelectedSlot(autoEatOriginalSlot);
+                autoEatOriginalSlot = -1;
+            }
+        } else if (autoEatOriginalSlot >= 0) {
+            self.getInventory().setSelectedSlot(autoEatOriginalSlot);
+            autoEatOriginalSlot = -1;
+        }
+
+        // AutoTool: choose the strongest hotbar tool while the player is mining a block.
+        if (RedlineConfig.autoTool && client.crosshairTarget instanceof BlockHitResult hit
+                && client.options.attackKey.isPressed()) {
+            var state = client.world.getBlockState(hit.getBlockPos());
+            int bestSlot = self.getInventory().getSelectedSlot();
+            float bestSpeed = self.getInventory().getStack(bestSlot).getMiningSpeedMultiplier(state);
+            for (int slot = 0; slot < 9; slot++) {
+                float speed = self.getInventory().getStack(slot).getMiningSpeedMultiplier(state);
+                if (speed > bestSpeed) {
+                    bestSpeed = speed;
+                    bestSlot = slot;
+                }
+            }
+            if (bestSlot != self.getInventory().getSelectedSlot()) {
+                if (autoToolOriginalSlot < 0) autoToolOriginalSlot = self.getInventory().getSelectedSlot();
+                self.getInventory().setSelectedSlot(bestSlot);
+            }
+        } else if (autoToolOriginalSlot >= 0) {
+            self.getInventory().setSelectedSlot(autoToolOriginalSlot);
+            autoToolOriginalSlot = -1;
+        }
 
         // Auto Weapon also works for ordinary manual attacks, not only when
         // KillAura or TriggerBot are enabled.
