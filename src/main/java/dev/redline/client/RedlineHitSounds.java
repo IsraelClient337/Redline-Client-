@@ -22,20 +22,20 @@ public final class RedlineHitSounds {
             "Oh Baby A Triple", "Sad Violin", "John Cena", "Minecraft Critical", "Minecraft Anvil"
     };
 
-    // Built-in registered events keep every picker entry playable without missing custom audio assets.
+    // Keep the picker index aligned exactly with STYLE_NAMES and generate_sounds.py.
+    // The first 19 entries are the named bundled OGG assets; the last two are vanilla sounds.
     private static final SoundEvent[] SOUNDS = {
-            vanilla("entity.experience_orb.pickup"), vanilla("block.anvil.land"),
-            vanilla("entity.lightning_bolt.thunder"), vanilla("entity.villager.no"),
-            vanilla("block.anvil.place"), vanilla("entity.villager.no"),
-            vanilla("entity.zombie.attack_wooden_door"), vanilla("block.note_block.pling"),
-            vanilla("entity.enderman.teleport"), vanilla("entity.ghast.scream"),
-            vanilla("entity.firework_rocket.blast"), vanilla("entity.player.attack.knockback"),
-            vanilla("entity.wither.spawn"), vanilla("entity.piglin.angry"),
-            vanilla("entity.player.levelup"), vanilla("block.bell.use"),
-            vanilla("entity.player.attack.sweep"), vanilla("entity.wolf.whine"),
-            vanilla("entity.lightning_bolt.thunder"), vanilla("entity.player.attack.crit"),
-            vanilla("block.anvil.land")
+            custom("uwu"), custom("metal_hit"), custom("vine_boom"), custom("bruh"),
+            custom("metal_pipe"), custom("windows_error"), custom("oof"), custom("discord"),
+            custom("amongus"), custom("emotional_damage"), custom("airhorn"), custom("bonk"),
+            custom("gta_wasted"), custom("fart"), custom("anime_wow"), custom("to_be_continued"),
+            custom("triple"), custom("sad_violin"), custom("john_cena"),
+            vanilla("entity.player.attack.crit"), vanilla("block.anvil.land")
     };
+
+    private static SoundEvent custom(String name) {
+        return SoundEvent.of(Identifier.of("redlineclient", "hit." + name));
+    }
 
     private static SoundEvent vanilla(String name) {
         return SoundEvent.of(Identifier.of("minecraft", name));
