@@ -16,6 +16,9 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     include(modImplementation("curse.maven:better-xray-1713176:10137864"))
+    // View Model hands editor + its required MidnightLib config library, both embedded in the Lunaris JAR.
+    include(modImplementation("maven.modrinth:Pl8MehSU:UMz5S6q8")) // View Model 1.0.8 for Fabric 1.21.11
+    include(modImplementation("maven.modrinth:codAaoxh:haUFhRWi")) // MidnightLib 1.10.1 for Fabric 1.21.11
 
     // Bundled, version-pinned performance stack for Minecraft 1.21.11 / Fabric.
     include(modImplementation("maven.modrinth:AANobbMI:YDluZZCl")) // Sodium: terrain renderer
