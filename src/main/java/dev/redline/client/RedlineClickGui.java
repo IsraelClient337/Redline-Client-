@@ -43,7 +43,7 @@ public final class RedlineClickGui extends Screen {
     private boolean soundPickerOpen;
     private boolean searchActive;
     private String searchQuery = "";
-    private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingKillAuraSlider;
+    private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingKillAuraSlider, draggingHandScale, draggingHandPosition;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
@@ -122,11 +122,9 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
                 list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
-                list.add(s("Смещение руки X: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetX), "Нажмите: сдвиг предмета влево или вправо", () -> true, () -> RedlineConfig.handOffsetX = RedlineConfig.handOffsetX >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetX + 0.05F)));
-                list.add(s("Смещение руки Y: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetY), "Нажмите: сдвиг предмета вверх или вниз", () -> true, () -> RedlineConfig.handOffsetY = RedlineConfig.handOffsetY >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetY + 0.05F)));
-                list.add(s("Смещение руки Z: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetZ), "Нажмите: ближе или дальше от камеры", () -> true, () -> RedlineConfig.handOffsetZ = RedlineConfig.handOffsetZ >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetZ + 0.05F)));
-                list.add(s("Размер предмета: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handScale), "Нажмите: изменить размер предмета в руке", () -> true, () -> RedlineConfig.handScale = RedlineConfig.handScale >= 1.5F ? 0.5F : Math.min(1.5F, RedlineConfig.handScale + 0.1F)));
-                list.add(s("Сбросить расположение рук", "Вернуть стандартные положение и размер", () -> false, () -> {
+                list.add(s("Размер предметов", "Ползунок: уменьшить или увеличить предметы в обеих руках", () -> true, () -> {}));
+                list.add(s("Перемещение предметов", "Зажмите эту область и двигайте мышь, чтобы переместить предметы", () -> true, () -> {}));
+                list.add(s("Сбросить положение рук", "Вернуть стандартное положение и размер", () -> false, () -> {
                     RedlineConfig.handOffsetX = 0.0F;
                     RedlineConfig.handOffsetY = 0.0F;
                     RedlineConfig.handOffsetZ = 0.0F;
@@ -341,6 +339,20 @@ public final class RedlineClickGui extends Screen {
             if (setting.name().equals("Размер пикселя")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, accentColor());
             }
+            if (setting.name().equals("Размер предметов")) {
+                int hx = contentX + contentW - 126;
+                int hw = 104;
+                int hy = y + (compactLayout ? 25 : 42);
+                float normalized = (RedlineConfig.handScale - 0.5F) / 2.0F;
+                ctx.fill(hx, hy, hx + hw, hy + 5, 0xFF5A4824);
+                ctx.fill(hx, hy, hx + Math.round(hw * normalized), hy + 5, accentColor());
+                ctx.fill(hx + Math.round(hw * normalized) - 4, hy - 3, hx + Math.round(hw * normalized) + 5, hy + 8, TEXT);
+                ctx.drawTextWithShadow(textRenderer, String.format(java.util.Locale.ROOT, "%.2fx", RedlineConfig.handScale), hx + hw + 5, hy - 3, TEXT);
+            }
+            if (setting.name().equals("Перемещение предметов")) {
+                ctx.fill(contentX + contentW - 122, y + (compactLayout ? 7 : 16), contentX + contentW - 22, y + (compactLayout ? 28 : 39), 0xFF8A5A08);
+                ctx.drawTextWithShadow(textRenderer, "DRAG", contentX + contentW - 94, y + (compactLayout ? 13 : 23), TEXT);
+            }
             if (setting.name().equals("Скорость килки")) {
                 int sx = contentX + contentW - 126;
                 int sw = 104;
@@ -516,7 +528,16 @@ public final class RedlineClickGui extends Screen {
                     RedlineUiSound.play(false);
                     return true;
                 }
-                if (setting.name().equals("Скорость килки")) {
+                if (setting.name().equals("Размер предметов")) {
+                    int sx = contentX + contentW - 126;
+                    if (mouseX < sx - 6 || mouseX > sx + 110) return true;
+                    setHandScaleFromMouse(mouseX, sx, 104);
+                    draggingHandScale = true;
+                } else if (setting.name().equals("Перемещение предметов")) {
+                    draggingHandPosition = true;
+                    dragOffsetX = mouseX;
+                    dragOffsetY = mouseY;
+                } else if (setting.name().equals("Скорость килки")) {
                     int sx = contentX + contentW - 126;
                     if (mouseX < sx - 6 || mouseX > sx + 110) return true;
                     setKillAuraCpsFromMouse(mouseX, sx, 104);
@@ -592,6 +613,21 @@ public final class RedlineClickGui extends Screen {
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseX = click.x();
         double mouseY = click.y();
+        if (draggingHandScale) {
+            setHandScaleFromMouse(mouseX, contentX + contentW - 126, 104);
+            RedlineConfig.save();
+            return true;
+        }
+        if (draggingHandPosition) {
+            double dx = mouseX - dragOffsetX;
+            double dy = mouseY - dragOffsetY;
+            RedlineConfig.handOffsetX = Math.max(-0.5F, Math.min(0.5F, RedlineConfig.handOffsetX + (float) (dx * 0.0045)));
+            RedlineConfig.handOffsetY = Math.max(-0.5F, Math.min(0.5F, RedlineConfig.handOffsetY + (float) (dy * 0.0045)));
+            dragOffsetX = mouseX;
+            dragOffsetY = mouseY;
+            RedlineConfig.save();
+            return true;
+        }
         if (draggingKillAuraSlider) {
             setKillAuraCpsFromMouse(mouseX, contentX + contentW - 126, 104);
             RedlineConfig.save();
@@ -628,6 +664,11 @@ public final class RedlineClickGui extends Screen {
         return super.mouseDragged(click, deltaX, deltaY);
     }
 
+    private static void setHandScaleFromMouse(double mouseX, int sliderX, int sliderWidth) {
+        double normalized = Math.max(0.0, Math.min(1.0, (mouseX - sliderX) / sliderWidth));
+        RedlineConfig.handScale = 0.5F + (float) normalized * 2.0F;
+    }
+
     private static void setKillAuraCpsFromMouse(double mouseX, int sliderX, int sliderWidth) {
         double normalized = Math.max(0.0, Math.min(1.0, (mouseX - sliderX) / sliderWidth));
         RedlineConfig.killAuraCps = Math.max(1, Math.min(100, 1 + (int) Math.round(normalized * 99.0)));
@@ -635,6 +676,12 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
+        if (draggingHandScale || draggingHandPosition) {
+            draggingHandScale = false;
+            draggingHandPosition = false;
+            RedlineConfig.save();
+            return true;
+        }
         if (draggingKillAuraSlider) {
             draggingKillAuraSlider = false;
             RedlineConfig.save();
