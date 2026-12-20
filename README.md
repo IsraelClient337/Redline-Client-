@@ -10,6 +10,7 @@ Fabric client-side mod for Minecraft Java 1.21.11.
 ## Included
 - Compact movable and resizable ClickGUI.
 - HUD, visual, movement, player, combat, sound and performance settings.
+- View Model 1.0.8 and MidnightLib 1.10.1 are bundled inside the Lunaris JAR; press V in-game to open the hand editor.
 - Miku Nakano + Anime Sky resource pack bundled in the client.
 - Skyboxify is bundled as a nested Fabric mod to load OptiFine-style custom skyboxes from compatible resource packs.
 
