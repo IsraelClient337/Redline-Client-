@@ -34,21 +34,21 @@ public final class RedlineCosmetics {
         VertexConsumer vertices = context.consumers().getBuffer(RenderLayers.debugTriangleFan());
 
         // Fixed, restrained cosmetic dimensions; independent from the pixelation setting.
-        vertices.vertex(entry, 0.0F, 0.20F, 0.0F).color(242, 42, 58, 235);
+        vertices.vertex(entry, 0.0F, 0.31F, 0.0F).color(242, 42, 58, 235);
         for (int i = 0; i <= 32; i++) {
             double angle = Math.PI * 2.0 * i / 32.0;
-            float x = (float) Math.cos(angle) * 0.30F;
-            float z = (float) Math.sin(angle) * 0.30F;
-            vertices.vertex(entry, x, 0.035F, z).color(190, 22, 39, 235);
+            float x = (float) Math.cos(angle) * 0.42F;
+            float z = (float) Math.sin(angle) * 0.42F;
+            vertices.vertex(entry, x, 0.055F, z).color(190, 22, 39, 235);
         }
 
         // Thin black brim accent.
-        vertices.vertex(entry, 0.0F, 0.032F, 0.0F).color(22, 13, 19, 245);
+        vertices.vertex(entry, 0.0F, 0.052F, 0.0F).color(22, 13, 19, 245);
         for (int i = 0; i <= 32; i++) {
             double angle = Math.PI * 2.0 * i / 32.0;
-            float x = (float) Math.cos(angle) * 0.315F;
-            float z = (float) Math.sin(angle) * 0.315F;
-            vertices.vertex(entry, x, 0.032F, z).color(22, 13, 19, 245);
+            float x = (float) Math.cos(angle) * 0.44F;
+            float z = (float) Math.sin(angle) * 0.44F;
+            vertices.vertex(entry, x, 0.052F, z).color(22, 13, 19, 245);
         }
         matrices.pop();
     }
