@@ -18,10 +18,10 @@ public final class RedlineClickGui extends Screen {
     // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFF4DAEFF;
     private static final int RED_SOFT = 0xFF174B78;
-    private static final int BG = 0xB80B1420;
-    private static final int PANEL = 0xF0121E2C;
-    private static final int CARD = 0xFF142235;
-    private static final int CARD_HOVER = 0xFF1B3048;
+    private static final int BG = 0xFF000000;
+    private static final int PANEL = 0xFF000000;
+    private static final int CARD = 0xFF071A38;
+    private static final int CARD_HOVER = 0xFF0B3470;
     private static final int TEXT = 0xFFF1F6FC;
     private static final int MUTED = 0xFF91A7BC;
     private static final int GREEN = 0xFF69BFFF;
@@ -43,10 +43,13 @@ public final class RedlineClickGui extends Screen {
     private boolean soundPickerOpen;
     private boolean searchActive;
     private String searchQuery = "";
-    private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
+    private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
+    private float logoAngle;
+    private float toggleSpin;
+    private float openAnimation = 0.0F;
 
     private boolean hasSwitch(String name) {
         return switch (name) {
@@ -65,9 +68,7 @@ public final class RedlineClickGui extends Screen {
         };
     }
 
-    private int accentColor() {
-        return RedlineConfig.guiThemes ? 0xFF35D6C2 : 0xFF4DAEFF;
-    }
+    private int accentColor() { return 0xFF168BFF; }
 
     private String fitText(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
@@ -79,7 +80,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     public RedlineClickGui() {
-        super(Text.literal("REDLINE CLIENT"));
+        super(Text.literal("ISRAEL CLIENT"));
     }
 
     private List<Setting> settings() {
@@ -210,15 +211,10 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     protected void init() {
-        compactLayout = width < 520 || height < 360;
-        panelW = compactLayout
-                ? Math.max(210, Math.min(width - 20, Math.max(width * 88 / 100, width * RedlineConfig.guiWidthPercent / 100)))
-                : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
-        panelH = compactLayout
-                ? Math.max(170, Math.min(height - 20, Math.max(height * 82 / 100, height * RedlineConfig.guiHeightPercent / 100)))
-                : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
-        panelW = Math.min(panelW, Math.max(1, width - 20));
-        panelH = Math.min(panelH, Math.max(1, height - 20));
+        compactLayout = true;
+        int squareSize = Math.max(170, Math.min(Math.min(width - 20, height - 20), Math.min(width * 78 / 100, height * 92 / 100)));
+        panelW = squareSize;
+        panelH = squareSize;
         panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
         panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
         sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
@@ -244,13 +240,25 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, RedlineConfig.guiTransparency ? 0x50101828 : BG);
+        openAnimation = Math.min(1.0F, openAnimation + 0.12F);
+        logoAngle = (logoAngle + 5.0F) % 360.0F;
+        if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xFF000000);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF26394D);
 
-        ctx.fill(panelX + 18, panelY + 17, panelX + 22, panelY + 39, accentColor());
-        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 31, panelY + 16, TEXT);
+        int logoCx = panelX + 22, logoCy = panelY + 22;
+        float spin = logoAngle + (toggleSpin > 0.0F ? (180.0F - toggleSpin) * 2.0F : 0.0F);
+        for (int dot = 0; dot < 12; dot++) {
+            double a = Math.toRadians(spin + dot * 30.0);
+            int dx = logoCx + (int)Math.round(Math.cos(a) * 11.0);
+            int dy = logoCy + (int)Math.round(Math.sin(a) * 11.0);
+            ctx.fill(dx - 2, dy - 2, dx + 2, dy + 2, dot % 3 == 0 ? 0xFF8BD5FF : accentColor());
+        }
+        ctx.fill(logoCx - 4, logoCy - 4, logoCx + 4, logoCy + 4, 0xFF0A3E86);
+        ctx.drawTextWithShadow(textRenderer, "I", logoCx - 2, logoCy - 5, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 39, panelY + 16, TEXT);
         if (!compactLayout && panelW >= 560) {
             ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
@@ -265,7 +273,7 @@ public final class RedlineClickGui extends Screen {
             boolean active = i == selected;
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF123451);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF082B59);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
             } else if (hover) {
                 ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
@@ -330,7 +338,7 @@ public final class RedlineClickGui extends Screen {
                 ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
             if (setting.name().equals("Прослушать")) {
-                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, RED_SOFT);
+                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, 0xFF0756B5);
                 ctx.drawTextWithShadow(textRenderer, "▶", contentX + contentW - 60, y + 23, TEXT);
             }
             if (toggle) {
@@ -343,7 +351,7 @@ public final class RedlineClickGui extends Screen {
                 progress = RedlineConfig.guiSmoothAnimations ? progress + (target - progress) * 0.28F : target;
                 if (Math.abs(target - progress) < 0.01F) progress = target;
                 switchProgress.put(setting.name(), progress);
-                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? RED_SOFT : 0xFF293D52);
+                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFF0756B5 : 0xFF071A38);
                 int knobX = sx + 3 + Math.round((sw - 22) * progress);
                 ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFF8FA5BA);
                 ctx.drawTextWithShadow(textRenderer, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
@@ -384,7 +392,7 @@ public final class RedlineClickGui extends Screen {
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
-        ctx.drawTextWithShadow(textRenderer, fitText("REDLINE CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
@@ -419,10 +427,6 @@ public final class RedlineClickGui extends Screen {
                 }
             }
             soundPickerOpen = false;
-            return true;
-        }
-        if (mouseX >= panelX + panelW - 18 && mouseY >= panelY + panelH - 18) {
-            draggingResize = true;
             return true;
         }
         if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
@@ -499,6 +503,7 @@ public final class RedlineClickGui extends Screen {
                     setting.toggle().run();
                 }
                 RedlineConfig.save();
+                toggleSpin = 180.0F;
                 if (selected == 7) init();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
                 if (setting.name().equals("Киллаура") && client != null && client.player != null) {
@@ -562,16 +567,6 @@ public final class RedlineClickGui extends Screen {
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseX = click.x();
         double mouseY = click.y();
-        if (draggingResize) {
-            panelW = Math.max(compactLayout ? 210 : 280, Math.min(width - panelX, (int) mouseX - panelX));
-            panelH = Math.max(compactLayout ? 170 : 220, Math.min(height - panelY, (int) mouseY - panelY));
-            RedlineConfig.guiWidthPercent = Math.max(25, Math.min(95, panelW * 100 / Math.max(1, width)));
-            RedlineConfig.guiHeightPercent = Math.max(25, Math.min(95, panelH * 100 / Math.max(1, height)));
-            RedlineConfig.guiX = panelX;
-            RedlineConfig.guiY = panelY;
-            init();
-            return true;
-        }
         if (draggingPanel) {
             panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
             panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
@@ -605,13 +600,12 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
-        if (draggingPanel || draggingResize) {
+        if (draggingPanel) {
             RedlineConfig.guiX = panelX;
             RedlineConfig.guiY = panelY;
             RedlineConfig.save();
         }
         draggingPanel = false;
-        draggingResize = false;
         draggingSettingsScrollbar = false;
         draggingCategoryScrollbar = false;
         return super.mouseReleased(click);
