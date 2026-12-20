@@ -109,7 +109,7 @@ public final class RedlineHitSounds {
     }
 
     private static void playSelected(MinecraftClient client, boolean force) {
-        if (client == null || client.getSoundManager() == null) return;
+        if (client == null || client.player == null || client.world == null || client.getSoundManager() == null) return;
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
