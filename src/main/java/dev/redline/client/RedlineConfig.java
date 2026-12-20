@@ -30,6 +30,11 @@ public final class RedlineConfig {
     public static boolean criticals = false;
     public static boolean autoWeapon = false;
     public static boolean autoTotem = false;
+    public static int autoTotemDelayTicks = 10;
+    public static float killAuraRange = 4.2F;
+    public static float aimAssistFov = 35.0F;
+    public static boolean networkParticles = true;
+    public static boolean cubeOrbit = false;
     public static boolean targetSelector = false;
     public static boolean comboCounter = false;
     public static boolean hitParticles = false;
@@ -126,6 +131,11 @@ public final class RedlineConfig {
             criticals = readBoolean(json, "criticals", false);
             autoWeapon = readBoolean(json, "autoWeapon", false);
             autoTotem = readBoolean(json, "autoTotem", false);
+            if (json.has("autoTotemDelayTicks")) autoTotemDelayTicks = Math.max(2, Math.min(40, json.get("autoTotemDelayTicks").getAsInt()));
+            if (json.has("killAuraRange")) killAuraRange = Math.max(3.0F, Math.min(6.0F, json.get("killAuraRange").getAsFloat()));
+            if (json.has("aimAssistFov")) aimAssistFov = Math.max(15.0F, Math.min(90.0F, json.get("aimAssistFov").getAsFloat()));
+            networkParticles = readBoolean(json, "networkParticles", true);
+            cubeOrbit = readBoolean(json, "cubeOrbit", false);
             targetSelector = readBoolean(json, "targetSelector", false);
             comboCounter = readBoolean(json, "comboCounter", false);
             hitParticles = readBoolean(json, "hitParticles", false);
@@ -230,6 +240,11 @@ public final class RedlineConfig {
         json.addProperty("criticals", criticals);
         json.addProperty("autoWeapon", autoWeapon);
         json.addProperty("autoTotem", autoTotem);
+        json.addProperty("autoTotemDelayTicks", autoTotemDelayTicks);
+        json.addProperty("killAuraRange", killAuraRange);
+        json.addProperty("aimAssistFov", aimAssistFov);
+        json.addProperty("networkParticles", networkParticles);
+        json.addProperty("cubeOrbit", cubeOrbit);
         json.addProperty("targetSelector", targetSelector);
         json.addProperty("comboCounter", comboCounter);
         json.addProperty("hitParticles", hitParticles);
