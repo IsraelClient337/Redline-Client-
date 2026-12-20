@@ -56,7 +56,16 @@ public final class RedlineHitSounds {
 
     public static void recordLocalAttack(Entity target, MinecraftClient client) {
         if (target == null || client == null || client.player == null) return;
-        RECENT_LOCAL_ATTACKS.put(target.getId(), client.player.age);
+        int id = target.getId();
+        RECENT_LOCAL_ATTACKS.put(id, client.player.age);
+
+        // Snapshot the target at attack time. Without this baseline, the first
+        // damage update can be missed when the entity was not in the 16-block
+        // polling set on the previous client tick.
+        if (target instanceof LivingEntity living && !living.isRemoved()) {
+            LAST_HEALTH.put(id, living.getHealth());
+            LAST_HURT_TIME.put(id, living.hurtTime);
+        }
     }
 
     public static void tick(MinecraftClient client) {
@@ -133,7 +142,8 @@ public final class RedlineHitSounds {
     }
 
     private static void playSelected(MinecraftClient client) {
-        if (client == null || client.player == null || client.getSoundManager() == null) return;
+        if (client == null || client.player == null || client.world == null
+                || client.getSoundManager() == null || !RedlineConfig.hitSounds && !RedlineConfig.hitParticles) return;
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
@@ -144,6 +154,8 @@ public final class RedlineHitSounds {
         // Enforce 300 ms between starts even when the previous clip was shorter.
         if (now < nextAllowedPlayNanos) return;
 
+        // Play as a UI/master sound so distance, occlusion and target position
+        // cannot mute the feedback. A single active clip is allowed at a time.
         activeSound = PositionedSoundInstance.ui(SOUNDS[index], 1.0F, volume);
         client.getSoundManager().play(activeSound);
         nextAllowedPlayNanos = now + COOLDOWN_NANOS;
