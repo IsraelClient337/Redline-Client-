@@ -122,6 +122,16 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
                 list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                list.add(s("Смещение руки X: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetX), "Нажмите: сдвиг предмета влево или вправо", () -> true, () -> RedlineConfig.handOffsetX = RedlineConfig.handOffsetX >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetX + 0.05F)));
+                list.add(s("Смещение руки Y: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetY), "Нажмите: сдвиг предмета вверх или вниз", () -> true, () -> RedlineConfig.handOffsetY = RedlineConfig.handOffsetY >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetY + 0.05F)));
+                list.add(s("Смещение руки Z: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handOffsetZ), "Нажмите: ближе или дальше от камеры", () -> true, () -> RedlineConfig.handOffsetZ = RedlineConfig.handOffsetZ >= 0.5F ? -0.5F : Math.min(0.5F, RedlineConfig.handOffsetZ + 0.05F)));
+                list.add(s("Размер предмета: " + String.format(java.util.Locale.ROOT, "%.2f", RedlineConfig.handScale), "Нажмите: изменить размер предмета в руке", () -> true, () -> RedlineConfig.handScale = RedlineConfig.handScale >= 1.5F ? 0.5F : Math.min(1.5F, RedlineConfig.handScale + 0.1F)));
+                list.add(s("Сбросить расположение рук", "Вернуть стандартные положение и размер", () -> false, () -> {
+                    RedlineConfig.handOffsetX = 0.0F;
+                    RedlineConfig.handOffsetY = 0.0F;
+                    RedlineConfig.handOffsetZ = 0.0F;
+                    RedlineConfig.handScale = 1.0F;
+                }));
             }
             case 2 -> {
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
