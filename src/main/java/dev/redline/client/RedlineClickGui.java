@@ -55,7 +55,7 @@ public final class RedlineClickGui extends Screen {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
-                    "Следы снарядов", "Частицы", "Сетевые частицы GUI", "Кубы вокруг игрока", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
+                    "Следы снарядов", "Частицы", "Сетевые частицы GUI", "Кубы вокруг игрока", "Броня: предупреждение", "Projectile Warning", "Счётчик тотемов", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
@@ -171,6 +171,9 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
                 list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
                 list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
+                list.add(s("Броня: предупреждение", "Сообщает, когда прочность любой части брони падает ниже 15%", () -> RedlineConfig.armorAlert, () -> RedlineConfig.armorAlert = !RedlineConfig.armorAlert));
+                list.add(s("Projectile Warning", "Предупреждает о летящих снарядах в радиусе 5 блоков", () -> RedlineConfig.projectileWarning, () -> RedlineConfig.projectileWarning = !RedlineConfig.projectileWarning));
+                list.add(s("Счётчик тотемов", "Показывает количество тотемов в инвентаре и второй руке", () -> RedlineConfig.totemCounter, () -> RedlineConfig.totemCounter = !RedlineConfig.totemCounter));
             }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
