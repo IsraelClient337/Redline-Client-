@@ -254,16 +254,7 @@ public final class RedlineModules {
             }
         }
 
-        if (RedlineConfig.particles && !RedlineConfig.lowEffects && self.age % 4 == 0
-                && lastPlayerParticleTick != self.age) {
-            lastPlayerParticleTick = self.age;
-            double horizontalSpeed = Math.sqrt(self.getVelocity().x * self.getVelocity().x
-                    + self.getVelocity().z * self.getVelocity().z);
-            if (horizontalSpeed > 0.08 && self.isOnGround()) {
-                client.particleManager.addParticle(ParticleTypes.END_ROD,
-                        self.getX(), self.getY() + 0.12, self.getZ(), 0.0, 0.015, 0.0);
-            }
-        }
+        // Square particles are drawn in the HUD renderer with a fixed 14-sprite budget.
 
         // KillAura: reacquire immediately when a target dies/disappears and resume
         // cleanly after respawn. Vanilla weapon cooldown is the only attack-rate limit.
