@@ -55,7 +55,7 @@ public final class RedlineHud {
                 + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
                 + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
                 + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
-        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
+        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList || RedlineConfig.equipmentHud;
         if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
         int height = Math.max(8, rows * lineHeight + 8), width = 190;
@@ -107,6 +107,9 @@ public final class RedlineHud {
         }
         if (RedlineConfig.damageIndicator && damageTicks > 0) {
             draw(context, client, String.format(Locale.ROOT, "DAMAGE  -%.1f", lastDamage), x, ty); ty += lineHeight;
+        }
+        if (RedlineConfig.equipmentHud) {
+            renderEquipmentHud(context, client, player);
         }
         if (RedlineConfig.keystrokes) {
             int ky = y + height + 8;
@@ -160,6 +163,43 @@ public final class RedlineHud {
                 context.fill(client.getWindow().getScaledWidth() - w - 18, ay - 2, client.getWindow().getScaledWidth() - 6, ay + 10, PANEL);
                 context.drawTextWithShadow(client.textRenderer, module, client.getWindow().getScaledWidth() - w - 12, ay, RED);
                 ay += 13;
+            }
+        }
+    }
+
+
+    private static void renderEquipmentHud(DrawContext context, MinecraftClient client, ClientPlayerEntity player) {
+        int screenW = client.getWindow().getScaledWidth();
+        int screenH = client.getWindow().getScaledHeight();
+        int panelW = 126;
+        int panelH = 28;
+        int x = screenW - panelW - 8;
+        int y = screenH - panelH - 8;
+
+        int totemCount = 0;
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            net.minecraft.item.ItemStack stack = player.getInventory().getStack(i);
+            if (stack.isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) totemCount += stack.getCount();
+        }
+        net.minecraft.item.ItemStack offhand = player.getOffHandStack();
+        if (offhand.isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) totemCount += offhand.getCount();
+
+        context.fill(x, y, x + panelW, y + panelH, 0xB808090D);
+        context.fill(x, y, x + 2, y + panelH, RED);
+
+        net.minecraft.item.ItemStack totemIcon = new net.minecraft.item.ItemStack(net.minecraft.item.Items.TOTEM_OF_UNDYING);
+        context.drawItem(totemIcon, x + 7, y + 6);
+        context.drawTextWithShadow(client.textRenderer, Integer.toString(totemCount), x + 26, y + 10, 0xFFFFFFFF);
+
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        int armorX = x + 48;
+        for (int i = 0; i < slots.length; i++) {
+            net.minecraft.item.ItemStack armorStack = player.getEquippedStack(slots[i]);
+            if (!armorStack.isEmpty()) {
+                context.drawItem(armorStack, armorX + i * 18, y + 6);
+                context.drawStackOverlay(client.textRenderer, armorStack, armorX + i * 18, y + 6);
+            } else {
+                context.fill(armorX + i * 18 + 4, y + 10, armorX + i * 18 + 13, y + 18, 0x665A5D66);
             }
         }
     }
