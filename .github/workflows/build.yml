@@ -2,7 +2,7 @@ name: Build Israel Client Universal Client
 # Build with Java 25; the selected Fabric Loom version requires a Java 25 runtime.
 on:
   push:
-    branches: [ main, redline/rebuild-clean ]
+    branches: [ main, redline/rebuild-clean, redline/19-dec-1838-killaura-sounds ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
