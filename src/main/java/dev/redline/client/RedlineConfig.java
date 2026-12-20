@@ -160,7 +160,7 @@ public final class RedlineConfig {
             if (!readBoolean(json, "optimizationDefaultMigrated", false)) redlineOptimization = true;
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
-            if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(40, json.get("killAuraCps").getAsInt()));
+            if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(100, json.get("killAuraCps").getAsInt()));
             playerEsp = readBoolean(json, "playerEsp", false);
             xray = readBoolean(json, "xray", false);
             fulbright = readBoolean(json, "fulbright", false);
