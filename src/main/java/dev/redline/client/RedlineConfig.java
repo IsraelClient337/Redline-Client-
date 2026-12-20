@@ -29,6 +29,7 @@ public final class RedlineConfig {
     public static boolean triggerBot = false;
     public static boolean criticals = false;
     public static boolean autoWeapon = false;
+    public static boolean autoTotem = false;
     public static boolean targetSelector = false;
     public static boolean comboCounter = false;
     public static boolean hitParticles = false;
@@ -124,6 +125,7 @@ public final class RedlineConfig {
             triggerBot = readBoolean(json, "triggerBot", false);
             criticals = readBoolean(json, "criticals", false);
             autoWeapon = readBoolean(json, "autoWeapon", false);
+            autoTotem = readBoolean(json, "autoTotem", false);
             targetSelector = readBoolean(json, "targetSelector", false);
             comboCounter = readBoolean(json, "comboCounter", false);
             hitParticles = readBoolean(json, "hitParticles", false);
@@ -227,6 +229,7 @@ public final class RedlineConfig {
         json.addProperty("triggerBot", triggerBot);
         json.addProperty("criticals", criticals);
         json.addProperty("autoWeapon", autoWeapon);
+        json.addProperty("autoTotem", autoTotem);
         json.addProperty("targetSelector", targetSelector);
         json.addProperty("comboCounter", comboCounter);
         json.addProperty("hitParticles", hitParticles);
