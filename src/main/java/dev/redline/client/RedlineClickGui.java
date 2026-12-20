@@ -15,16 +15,16 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
-    // ISRAEL CLIENT custom-drawn controls use Minecraft 1.21.11 Click input events.
-    private static final int RED = 0xFF4DAEFF;
-    private static final int RED_SOFT = 0xFF174B78;
-    private static final int BG = 0xFF000000;
-    private static final int PANEL = 0xFF000000;
-    private static final int CARD = 0xFF071A38;
-    private static final int CARD_HOVER = 0xFF0B3470;
+    // LUNARIS custom-drawn controls use Minecraft 1.21.11 Click input events.
+    private static final int RED = 0xFFFFC928;
+    private static final int RED_SOFT = 0xFF8A5A08;
+    private static final int BG = 0xE6100D05;
+    private static final int PANEL = 0xE6100D05;
+    private static final int CARD = 0xFF2B1D08;
+    private static final int CARD_HOVER = 0xFF5C3C08;
     private static final int TEXT = 0xFFF1F6FC;
-    private static final int MUTED = 0xFF91A7BC;
-    private static final int GREEN = 0xFF69BFFF;
+    private static final int MUTED = 0xFFC5B58D;
+    private static final int GREEN = 0xFFFFE28A;
     private static final String[] CATEGORIES = {
             "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI"
     };
@@ -55,8 +55,8 @@ public final class RedlineClickGui extends Screen {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
-                    "Следы снарядов", "Частицы", "Israel Flag Pack", "Автобег", "Spider", "Без урона от падения",
-                    "Автовозрождение", "Оптимизация ISRAEL CLIENT", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
+                    "Следы снарядов", "Частицы", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
+                    "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
                     "Criticals", "Auto Weapon", "Target Selector", "Combo Counter", "Hit Particles",
@@ -68,7 +68,7 @@ public final class RedlineClickGui extends Screen {
         };
     }
 
-    private int accentColor() { return 0xFF168BFF; }
+    private int accentColor() { return 0xFFFFC928; }
 
     private String fitText(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
@@ -80,7 +80,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     public RedlineClickGui() {
-        super(Text.literal("ISRAEL CLIENT"));
+        super(Text.literal("LUNARIS"));
     }
 
     private List<Setting> settings() {
@@ -136,7 +136,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
             }
             case 4 -> {
-                list.add(s("Оптимизация ISRAEL CLIENT", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
+                list.add(s("Оптимизация Lunaris", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
                         () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
                 list.add(s("Упрощённые эффекты", "Использует менее ресурсоёмкие эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
                 list.add(s("Entity Culling", "Включает или отключает встроенный Entity Culling", () -> RedlineConfig.entityCulling, () -> {
@@ -243,10 +243,11 @@ public final class RedlineClickGui extends Screen {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xFF000000);
+        RedlineMenuVisuals.renderClickGuiBackdrop(ctx, width, height);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xE6100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
-        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF26394D);
+        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
         float spin = logoAngle + (toggleSpin > 0.0F ? (180.0F - toggleSpin) * 2.0F : 0.0F);
@@ -254,16 +255,16 @@ public final class RedlineClickGui extends Screen {
             double a = Math.toRadians(spin + dot * 30.0);
             int dx = logoCx + (int)Math.round(Math.cos(a) * 11.0);
             int dy = logoCy + (int)Math.round(Math.sin(a) * 11.0);
-            ctx.fill(dx - 2, dy - 2, dx + 2, dy + 2, dot % 3 == 0 ? 0xFF8BD5FF : accentColor());
+            ctx.fill(dx - 2, dy - 2, dx + 2, dy + 2, dot % 3 == 0 ? 0xFFFFEDB3 : accentColor());
         }
-        ctx.fill(logoCx - 4, logoCy - 4, logoCx + 4, logoCy + 4, 0xFF0A3E86);
-        ctx.drawTextWithShadow(textRenderer, "I", logoCx - 2, logoCy - 5, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "ISRAEL CLIENT", panelX + 39, panelY + 16, TEXT);
+        ctx.fill(logoCx - 4, logoCy - 4, logoCx + 4, logoCy + 4, 0xFF9A6708);
+        ctx.drawTextWithShadow(textRenderer, "L", logoCx - 2, logoCy - 5, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "LUNARIS", panelX + 39, panelY + 16, TEXT);
         if (!compactLayout && panelW >= 560) {
             ctx.drawTextWithShadow(textRenderer, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
         }
-        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF142C43);
+        ctx.fill(panelX + panelW - 38, panelY + 10, panelX + panelW - 14, panelY + 34, 0xFF3B2A0B);
         ctx.drawTextWithShadow(textRenderer, "X", panelX + panelW - 30, panelY + 18, TEXT);
         ctx.drawTextWithShadow(textRenderer, compactLayout ? "МЕНЮ" : "ФУНКЦИИ", panelX + 16, panelY + (compactLayout ? 40 : 52), MUTED);
 
@@ -273,7 +274,7 @@ public final class RedlineClickGui extends Screen {
             boolean active = i == selected;
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF082B59);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF3A2A0B);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
             } else if (hover) {
                 ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
@@ -286,15 +287,15 @@ public final class RedlineClickGui extends Screen {
             int categoryTrackH = categoryListBottom - categoryListTop;
             int categoryThumbH = Math.max(34, categoryTrackH * visibleCategories / CATEGORIES.length);
             int categoryThumbY = categoryListTop + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
-            ctx.fill(categoryTrackX, categoryListTop, categoryTrackX + 10, categoryListBottom, 0xFF26394D);
+            ctx.fill(categoryTrackX, categoryListTop, categoryTrackX + 10, categoryListBottom, 0xFF6B5325);
             ctx.fill(categoryTrackX - 1, categoryThumbY, categoryTrackX + 11, categoryThumbY + categoryThumbH, accentColor());
-            ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFF9AD8FF);
+            ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFFFFE39A);
         }
 
         ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
         if (RedlineConfig.guiSearch) {
             int searchY = panelY + (compactLayout ? 62 : 80);
-            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xFF0C1724);
+            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xFF1B160B);
             ctx.drawTextWithShadow(textRenderer, "⌕ " + (searchQuery.isEmpty() ? "Поиск функций..." : searchQuery), contentX + 8, searchY + 6,
                     searchActive ? accentColor() : MUTED);
         } else if (!compactLayout) {
@@ -311,7 +312,7 @@ public final class RedlineClickGui extends Screen {
             boolean toggle = hasSwitch(setting.name());
             int cardH = rowHeight - (compactLayout ? 4 : 6);
             ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
-            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF34495E);
+            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
@@ -333,12 +334,12 @@ public final class RedlineClickGui extends Screen {
                 int vx = contentX + contentW - 115;
                 int vy = y + (compactLayout ? 25 : 42);
                 int vw = 92;
-                ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF34495E);
+                ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF5A4824);
                 ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, accentColor());
                 ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
             if (setting.name().equals("Прослушать")) {
-                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, 0xFF0756B5);
+                ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, 0xFFB8790B);
                 ctx.drawTextWithShadow(textRenderer, "▶", contentX + contentW - 60, y + 23, TEXT);
             }
             if (toggle) {
@@ -351,9 +352,9 @@ public final class RedlineClickGui extends Screen {
                 progress = RedlineConfig.guiSmoothAnimations ? progress + (target - progress) * 0.28F : target;
                 if (Math.abs(target - progress) < 0.01F) progress = target;
                 switchProgress.put(setting.name(), progress);
-                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFF0756B5 : 0xFF071A38);
+                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFFB8790B : 0xFF2B1D08);
                 int knobX = sx + 3 + Math.round((sw - 22) * progress);
-                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFF8FA5BA);
+                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFFD7C69B);
                 ctx.drawTextWithShadow(textRenderer, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
             }
         }
@@ -361,18 +362,18 @@ public final class RedlineClickGui extends Screen {
         int trackX = panelX + panelW - 25;
         int trackY = listTop;
         int trackH = Math.max(24, listBottom - listTop);
-        ctx.fill(trackX, trackY, trackX + 10, trackY + trackH, 0xFF26394D);
+        ctx.fill(trackX, trackY, trackX + 10, trackY + trackH, 0xFF6B5325);
         int thumbH = Math.max(28, trackH * visible / Math.max(1, current.size()));
         int thumbY = maxScroll == 0 ? trackY : trackY + (trackH - thumbH) * scroll / maxScroll;
         ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, accentColor());
-        ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFF9AD4FF);
+        ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFFFFE39A);
 
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            ctx.fill(px, py, px + pw, py + ph, 0xFF171923);
+            ctx.fill(px, py, px + pw, py + ph, 0xFF221B0C);
             ctx.fill(px, py, px + pw, py + 3, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
@@ -385,14 +386,14 @@ public final class RedlineClickGui extends Screen {
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
-                ctx.fill(cx, cy, cx + cellW - 6, cy + 21, chosen ? 0xFF174B78 : CARD);
+                ctx.fill(cx, cy, cx + cellW - 6, cy + 21, chosen ? 0xFF8A5A08 : CARD);
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(n), cx + 8, cy + 7, chosen ? TEXT : MUTED);
                 if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, accentColor());
             }
         }
 
-        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
-        ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF6B5325);
+        ctx.drawTextWithShadow(textRenderer, fitText("LUNARIS  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
