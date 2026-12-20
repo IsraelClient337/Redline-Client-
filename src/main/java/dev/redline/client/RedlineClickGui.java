@@ -17,6 +17,8 @@ public final class RedlineClickGui extends Screen {
     private static final String[] CATEGORIES = {"Combat", "Visuals", "HUD", "World", "Settings"};
     private int selected;
     private int panelX, panelY, panelW, panelH, sidebarW;
+    private int dragOffsetX, dragOffsetY;
+    private boolean dragging;
 
     private record Module(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
@@ -27,37 +29,33 @@ public final class RedlineClickGui extends Screen {
     private List<Module> modules() {
         List<Module> result = new ArrayList<>();
         switch (selected) {
-            case 0 -> {
-                result.add(new Module("Combat HUD", "Displays combat-related status only", () -> RedlineConfig.compactHud,
-                        () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
-            }
+            case 0 -> result.add(new Module("Combat HUD", "Displays combat-related status only",
+                    () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             case 1 -> {
-                result.add(new Module("China Hat", "Cosmetic player render", () -> RedlineConfig.chinaHat,
-                        () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
-                result.add(new Module("Projectile Trails", "Visual projectile trail effect", () -> RedlineConfig.projectileTrails,
-                        () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
+                result.add(new Module("China Hat", "Cosmetic player render",
+                        () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
+                result.add(new Module("Projectile Trails", "Visual projectile trail effect",
+                        () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
             }
             case 2 -> {
-                result.add(new Module("FPS Counter", "Show current frames per second", () -> RedlineConfig.fps,
-                        () -> RedlineConfig.fps = !RedlineConfig.fps));
-                result.add(new Module("Coordinates", "Show player coordinates", () -> RedlineConfig.coordinates,
-                        () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
-                result.add(new Module("Armor Status", "Show equipped armor status", () -> RedlineConfig.armor,
-                        () -> RedlineConfig.armor = !RedlineConfig.armor));
-                result.add(new Module("Compact HUD", "Use a compact HUD layout", () -> RedlineConfig.compactHud,
-                        () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
+                result.add(new Module("FPS Counter", "Show current frames per second",
+                        () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
+                result.add(new Module("Coordinates", "Show player coordinates",
+                        () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
+                result.add(new Module("Armor Status", "Show equipped armor status",
+                        () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                result.add(new Module("Compact HUD", "Use a compact HUD layout",
+                        () -> RedlineConfig.compactHud, () -> RedlineConfig.compactHud = !RedlineConfig.compactHud));
             }
             case 3 -> {
-                result.add(new Module("Particles", "Enable supported visual particles", () -> RedlineConfig.particles,
-                        () -> RedlineConfig.particles = !RedlineConfig.particles));
-                result.add(new Module("Low Effects", "Prefer reduced visual effects", () -> RedlineConfig.lowEffects,
-                        () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
+                result.add(new Module("Particles", "Enable supported visual particles",
+                        () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                result.add(new Module("Low Effects", "Prefer reduced visual effects",
+                        () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
-            case 4 -> {
-                result.add(new Module("REDLINE Optimization", "Apply the client performance profile",
-                        () -> RedlineConfig.redlineOptimization,
-                        () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
-            }
+            case 4 -> result.add(new Module("REDLINE Optimization", "Apply the client performance profile",
+                    () -> RedlineConfig.redlineOptimization,
+                    () -> RedlineOptimization.setEnabled(MinecraftClient.getInstance(), !RedlineConfig.redlineOptimization)));
         }
         return result;
     }
@@ -65,28 +63,29 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        panelW = Math.max(250, Math.min(620, width - 24));
-        panelH = Math.max(190, Math.min(390, height - 24));
-        panelX = (width - panelW) / 2;
-        panelY = (height - panelH) / 2;
-        sidebarW = Math.max(82, Math.min(142, panelW / 4));
+        // Use almost the whole available screen instead of the old 620x390 cap.
+        panelW = Math.max(280, Math.min(1100, width - 20));
+        panelH = Math.max(220, Math.min(760, height - 20));
+        panelX = Math.max(4, Math.min(width - panelW - 4, (width - panelW) / 2 + dragOffsetX));
+        panelY = Math.max(4, Math.min(height - panelH - 4, (height - panelH) / 2 + dragOffsetY));
+        sidebarW = Math.max(100, Math.min(220, panelW / 4));
 
-        int navX = panelX + 10;
-        int navY = panelY + 62;
-        int navW = sidebarW - 18;
-        int navH = Math.max(22, Math.min(29, (panelH - 125) / CATEGORIES.length));
+        int navX = panelX + 14;
+        int navY = panelY + 82;
+        int navW = sidebarW - 26;
+        int navH = Math.max(30, Math.min(44, (panelH - 150) / CATEGORIES.length));
         for (int i = 0; i < CATEGORIES.length; i++) {
             final int category = i;
             addDrawableChild(ButtonWidget.builder(Text.literal(CATEGORIES[i]), b -> {
                 selected = category;
                 clearAndInit();
-            }).dimensions(navX, navY + i * (navH + 5), navW, navH).build());
+            }).dimensions(navX, navY + i * (navH + 8), navW, navH).build());
         }
 
-        int contentX = panelX + sidebarW + 14;
-        int contentW = panelW - sidebarW - 28;
-        int rowY = panelY + 78;
-        int rowH = 34;
+        int contentX = panelX + sidebarW + 22;
+        int contentW = panelW - sidebarW - 42;
+        int rowY = panelY + 104;
+        int rowH = 48;
         for (Module module : modules()) {
             final Module item = module;
             addDrawableChild(ButtonWidget.builder(
@@ -97,43 +96,45 @@ public final class RedlineClickGui extends Screen {
                         b.setMessage(Text.literal((item.enabled().getAsBoolean() ? "§aON  §f" : "§7OFF  §f") + item.name()));
                     })
                     .dimensions(contentX, rowY, contentW, rowH).build());
-            rowY += rowH + 8;
+            rowY += rowH + 12;
         }
 
-        int footerY = panelY + panelH - 38;
+        int footerY = panelY + panelH - 48;
+        int halfW = Math.max(70, contentW / 2 - 8);
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> RedlineConfig.save())
-                .dimensions(panelX + sidebarW + 14, footerY, Math.max(58, contentW / 2 - 4), 24).build());
+                .dimensions(contentX, footerY, halfW, 32).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> close())
-                .dimensions(panelX + sidebarW + 18 + Math.max(58, contentW / 2 - 4), footerY,
-                        Math.max(58, contentW - Math.max(58, contentW / 2 - 4) - 4), 24).build());
+                .dimensions(contentX + halfW + 12, footerY, Math.max(70, contentW - halfW - 12), 32).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         drawStaticPurpleSquares(context);
         context.fill(panelX, panelY, panelX + panelW, panelY + panelH, PANEL);
-        context.fill(panelX, panelY, panelX + panelW, panelY + 3, PURPLE);
-        context.fill(panelX + sidebarW, panelY + 48, panelX + sidebarW + 1, panelY + panelH - 12, 0xFF34313F);
-        context.fill(panelX + 12, panelY + 43, panelX + panelW - 12, panelY + 44, 0x553F3A50);
+        context.fill(panelX, panelY, panelX + panelW, panelY + 4, PURPLE);
+        context.fill(panelX + sidebarW, panelY + 58, panelX + sidebarW + 1, panelY + panelH - 16, 0xFF34313F);
+        context.fill(panelX + 14, panelY + 66, panelX + panelW - 14, panelY + 67, 0x553F3A50);
 
-        context.drawTextWithShadow(textRenderer, "REDLINE", panelX + 14, panelY + 15, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "CLIENT  /  1.21.11", panelX + 94, panelY + 16, PURPLE);
-        context.drawTextWithShadow(textRenderer, "MODULES", panelX + 14, panelY + 49, 0xFFAAA4B8);
-        context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), panelX + sidebarW + 14, panelY + 57, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, "REDLINE", panelX + 18, panelY + 22, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, "CLIENT  /  1.21.11", panelX + 112, panelY + 23, PURPLE);
+        context.drawTextWithShadow(textRenderer, "DRAG HERE TO MOVE", panelX + panelW - 156, panelY + 23, 0xFFAAA4B8);
+        context.drawTextWithShadow(textRenderer, "MODULES", panelX + 18, panelY + 48, 0xFFAAA4B8);
+        context.drawTextWithShadow(textRenderer, CATEGORIES[selected].toUpperCase(), panelX + sidebarW + 22, panelY + 78, 0xFFFFFFFF);
 
-        int contentX = panelX + sidebarW + 14;
-        int contentW = panelW - sidebarW - 28;
-        int rowY = panelY + 78;
+        int contentX = panelX + sidebarW + 22;
+        int contentW = panelW - sidebarW - 42;
+        int rowY = panelY + 104;
         for (Module module : modules()) {
-            context.fill(contentX, rowY, contentX + contentW, rowY + 34, CARD);
-            context.fill(contentX, rowY, contentX + 2, rowY + 34, module.enabled().getAsBoolean() ? PURPLE : 0xFF4A4655);
-            context.drawTextWithShadow(textRenderer, module.name(), contentX + 9, rowY + 5, 0xFFF4F1FA);
-            context.drawTextWithShadow(textRenderer, trimDescription(module.description(), contentW - 18),
-                    contentX + 9, rowY + 19, 0xFFAAA5B5);
-            rowY += 42;
+            context.fill(contentX, rowY, contentX + contentW, rowY + 48, CARD);
+            context.fill(contentX, rowY, contentX + 3, rowY + 48,
+                    module.enabled().getAsBoolean() ? PURPLE : 0xFF4A4655);
+            context.drawTextWithShadow(textRenderer, module.name(), contentX + 14, rowY + 9, 0xFFF4F1FA);
+            context.drawTextWithShadow(textRenderer, trimDescription(module.description(), contentW - 28),
+                    contentX + 14, rowY + 28, 0xFFAAA5B5);
+            rowY += 60;
         }
         context.drawTextWithShadow(textRenderer, "RIGHT SHIFT / ENTER  •  CLICK TO TOGGLE",
-                panelX + 14, panelY + panelH - 17, 0xFF8E899A);
+                panelX + 18, panelY + panelH - 20, 0xFF8E899A);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -156,6 +157,40 @@ public final class RedlineClickGui extends Screen {
             }
         }
         context.fill(0, 0, width, height, 0x22000000);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= panelX && mouseX <= panelX + panelW
+                && mouseY >= panelY && mouseY <= panelY + 58) {
+            dragging = true;
+            dragOffsetX = (int) (panelX - (width - panelW) / 2);
+            dragOffsetY = (int) (panelY - (height - panelH) / 2);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (dragging && button == 0) {
+            dragOffsetX += (int) deltaX;
+            dragOffsetY += (int) deltaY;
+            panelX = Math.max(4, Math.min(width - panelW - 4, panelX + (int) deltaX));
+            panelY = Math.max(4, Math.min(height - panelH - 4, panelY + (int) deltaY));
+            clearAndInit();
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && dragging) {
+            dragging = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
