@@ -21,7 +21,7 @@ public abstract class HeldItemPositionMixin {
                                         CallbackInfo ci) {
         if (player != null && player == net.minecraft.client.MinecraftClient.getInstance().player) {
             matrices.push();
-            matrices.translate(RedlineConfig.handOffsetX, RedlineConfig.handOffsetY, RedlineConfig.handOffsetZ);
+            matrices.translate(RedlineConfig.handOffsetX, RedlineConfig.handOffsetY, 0.0F);
             matrices.scale(RedlineConfig.handScale, RedlineConfig.handScale, RedlineConfig.handScale);
         }
     }
