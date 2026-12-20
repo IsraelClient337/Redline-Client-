@@ -4,7 +4,7 @@ import net.minecraft.client.MinecraftClient;
 
 /**
  * Bridge to the bundled Motion Blur X mod.
- * Its public configuration API is called reflectively so Israel Client does
+ * Its public configuration API is called reflectively so Lunaris does
  * not need to compile against the third-party implementation classes.
  */
 public final class RedlineMotionBlur {
@@ -27,7 +27,7 @@ public final class RedlineMotionBlur {
         } catch (ReflectiveOperationException exception) {
             RedlineConfig.motionBlur = false;
             RedlineConfig.save();
-            System.err.println("[ISRAEL CLIENT] Motion Blur X could not be toggled: " + exception.getMessage());
+            System.err.println("[LUNARIS] Motion Blur X could not be toggled: " + exception.getMessage());
         }
     }
 
