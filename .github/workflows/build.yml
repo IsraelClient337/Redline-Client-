@@ -2,7 +2,7 @@ name: Build Lunaris Universal Client
 # Build with Java 25; the selected Fabric Loom version requires a Java 25 runtime.
 on:
   push:
-    branches: [ main, redline/rebuild-clean, israel-client/dec20-fixes ]
+    branches: [ main, redline/rebuild-clean, israel-client/dec20-fixes, lunaris/skin-selector-stability ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
