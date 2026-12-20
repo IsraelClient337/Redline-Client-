@@ -56,6 +56,8 @@ public final class RedlineHud {
                 + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
                 + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
         boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList;
+        if (rows == 0 && !hasHudExtras && !RedlineConfig.particles) return;
+        if (RedlineConfig.particles && !RedlineConfig.lowEffects) renderSquareParticles(context, client, player);
         if (rows == 0 && !hasHudExtras) return;
         int x = 8, y = 8, lineHeight = RedlineConfig.compactHud ? 11 : 13;
         int height = Math.max(8, rows * lineHeight + 8), width = 190;
@@ -161,6 +163,24 @@ public final class RedlineHud {
                 context.drawTextWithShadow(client.textRenderer, module, client.getWindow().getScaledWidth() - w - 12, ay, RED);
                 ay += 13;
             }
+        }
+    }
+
+    // Tiny screen-space squares: fixed particle count, no entity scans or per-frame allocations.
+    // This keeps the visual effect inexpensive on mobile devices.
+    private static void renderSquareParticles(DrawContext context, MinecraftClient client, ClientPlayerEntity player) {
+        int centerX = client.getWindow().getScaledWidth() / 2;
+        int centerY = client.getWindow().getScaledHeight() / 2;
+        double age = player.age;
+        for (int i = 0; i < 14; i++) {
+            double phase = age * 0.035D + i * 2.399963D;
+            int rise = (int) ((age * 0.8D + i * 17.0D) % 76.0D);
+            int radius = 24 + (i % 4) * 13;
+            int px = centerX + (int) (Math.sin(phase) * radius) + (i % 3 - 1) * 5;
+            int py = centerY + 42 - rise;
+            int size = 3 + (i % 3);
+            if (py < 4 || py > client.getWindow().getScaledHeight() - 4) continue;
+            context.fill(px, py, px + size, py + size, 0xBFFFC928);
         }
     }
 
