@@ -211,15 +211,21 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     protected void init() {
-        // Restore the full, wide desktop-style panel instead of forcing a tiny square.
-        compactLayout = false;
-        panelW = Math.max(240, Math.min(width - 20, width * 88 / 100));
-        panelH = Math.max(160, Math.min(height - 20, height * 88 / 100));
-        panelX = RedlineConfig.guiX < 0 ? (width - panelW) / 2 : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
-        panelY = RedlineConfig.guiY < 0 ? (height - panelH) / 2 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
-        sideW = Math.min(150, Math.max(112, panelW / 4));
-        contentX = panelX + sideW + 20;
-        contentW = Math.max(40, panelW - sideW - 40);
+        compactLayout = width < 520 || height < 360;
+        panelW = compactLayout
+                ? Math.max(210, Math.min(width - 20, Math.max(width * 88 / 100, width * RedlineConfig.guiWidthPercent / 100)))
+                : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
+        panelH = compactLayout
+                ? Math.max(170, Math.min(height - 20, Math.max(height * 82 / 100, height * RedlineConfig.guiHeightPercent / 100)))
+                : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
+        panelW = Math.min(panelW, Math.max(1, width - 20));
+        panelH = Math.min(panelH, Math.max(1, height - 20));
+        panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
+        panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
+        sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
+                : Math.min(150, Math.max(112, panelW / 4));
+        contentX = panelX + sideW + (compactLayout ? 10 : 20);
+        contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
         categoryListTop = panelY + (compactLayout ? 48 : 72);
         categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
         rowHeight = compactLayout
@@ -235,7 +241,6 @@ public final class RedlineClickGui extends Screen {
         maxScroll = Math.max(0, current.size() - visible);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
-
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
