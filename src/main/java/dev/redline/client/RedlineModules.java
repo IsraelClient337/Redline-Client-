@@ -329,7 +329,7 @@ public final class RedlineModules {
                 if (target != null && target.isAlive() && !target.isRemoved()) {
                     aimAt(self, target);
                     if (client.interactionManager != null
-                            && self.distanceTo(target) <= AIM_RANGE
+                            && self.distanceTo(target) <= RedlineConfig.killAuraRange
                             && self.canSee(target)
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F
                             && prepareCriticalAttack(self, target)) {
@@ -373,7 +373,7 @@ public final class RedlineModules {
         // so automated attacks can actually land as critical hits.
         if (player.isOnGround()) {
             if (player.getAttackCooldownProgress(0.5F) >= 0.9F
-                    && player.distanceTo(target) <= AIM_RANGE && player.canSee(target)) {
+                    && player.distanceTo(target) <= RedlineConfig.killAuraRange && player.canSee(target)) {
                 player.jump();
             }
             return false;
@@ -418,7 +418,7 @@ public final class RedlineModules {
                 && !candidate.isRemoved() && !candidate.isSpectator()
                 && !(candidate instanceof ArmorStandEntity)
                 && !(candidate instanceof PlayerEntity player && player.isCreative())
-                && self.distanceTo(candidate) <= AIM_RANGE) {
+                && self.distanceTo(candidate) <= RedlineConfig.killAuraRange) {
             return candidate;
         }
         return findNextTarget(client, self, null);
@@ -426,12 +426,12 @@ public final class RedlineModules {
 
     private static LivingEntity findNextTarget(MinecraftClient client, PlayerEntity self, UUID currentUuid) {
         java.util.List<LivingEntity> targets = client.world.getEntitiesByClass(
-                LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), candidate ->
+                LivingEntity.class, self.getBoundingBox().expand(RedlineConfig.killAuraRange), candidate ->
                         candidate != self && !(candidate instanceof ArmorStandEntity)
                                 && candidate.isAlive() && candidate.isAttackable() && !candidate.isRemoved()
                                 && !candidate.isSpectator() && self.canSee(candidate)
                                 && !(candidate instanceof PlayerEntity player && player.isCreative())
-                                && self.distanceTo(candidate) <= AIM_RANGE);
+                                && self.distanceTo(candidate) <= RedlineConfig.killAuraRange);
         if (targets.isEmpty()) return null;
         // Prefer the nearest attackable living entity; hologram/nameplate entities
         // that cannot be attacked are filtered before this point.
@@ -448,12 +448,12 @@ public final class RedlineModules {
     private static LivingEntity findTargetByUuid(MinecraftClient client, PlayerEntity self, UUID uuid) {
         if (uuid == null) return null;
         for (LivingEntity candidate : client.world.getEntitiesByClass(
-                LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), entity ->
+                LivingEntity.class, self.getBoundingBox().expand(RedlineConfig.killAuraRange), entity ->
                         entity.getUuid().equals(uuid) && entity != self
                                 && !(entity instanceof ArmorStandEntity) && entity.isAlive() && entity.isAttackable()
                                 && !entity.isRemoved() && !entity.isSpectator() && self.canSee(entity)
                                 && !(entity instanceof PlayerEntity player && player.isCreative())
-                                && self.distanceTo(entity) <= AIM_RANGE)) return candidate;
+                                && self.distanceTo(entity) <= RedlineConfig.killAuraRange)) return candidate;
         return null;
     }
 
