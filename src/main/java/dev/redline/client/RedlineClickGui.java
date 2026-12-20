@@ -53,7 +53,7 @@ public final class RedlineClickGui extends Screen {
 
     private boolean hasSwitch(String name) {
         return switch (name) {
-            case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
+            case "Счётчик FPS", "Координаты", "Броня", "HUD экипировки", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
                     "Следы снарядов", "Частицы", "Сетевые частицы GUI", "Кубы вокруг игрока", "Броня: предупреждение", "Projectile Warning", "Счётчик тотемов", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
@@ -89,7 +89,8 @@ public final class RedlineClickGui extends Screen {
             case 0 -> {
                 list.add(s("Счётчик FPS", "Показывает текущую частоту кадров", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
                 list.add(s("Координаты", "Показывает ваши координаты в мире", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
-                list.add(s("Броня", "Показывает надетую броню", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("Броня", "Показывает количество надетых частей брони в левом HUD", () -> RedlineConfig.armor, () -> RedlineConfig.armor = !RedlineConfig.armor));
+                list.add(s("HUD экипировки", "Показывает тотемы и иконки брони справа снизу", () -> RedlineConfig.equipmentHud, () -> RedlineConfig.equipmentHud = !RedlineConfig.equipmentHud));
                 list.add(s("Пинг", "Показывает задержку до сервера", () -> RedlineConfig.pingHud, () -> RedlineConfig.pingHud = !RedlineConfig.pingHud));
                 list.add(s("Направление", "Показывает направление взгляда", () -> RedlineConfig.directionHud, () -> RedlineConfig.directionHud = !RedlineConfig.directionHud));
                 list.add(s("Скорость", "Показывает скорость передвижения", () -> RedlineConfig.speedHud, () -> RedlineConfig.speedHud = !RedlineConfig.speedHud));
