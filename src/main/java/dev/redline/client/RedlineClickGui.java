@@ -59,7 +59,7 @@ public final class RedlineClickGui extends Screen {
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
-                    "Criticals", "Auto Weapon", "Target Selector", "Combo Counter", "Hit Particles",
+                    "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles",
                     "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы",
@@ -161,7 +161,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
                 list.add(s("Criticals", "Помощь с критическими ударами", () -> RedlineConfig.criticals, () -> RedlineConfig.criticals = !RedlineConfig.criticals));
-                list.add(s("Auto Weapon", "Выбор подходящего оружия", () -> RedlineConfig.autoWeapon, () -> RedlineConfig.autoWeapon = !RedlineConfig.autoWeapon));
+                list.add(s("Auto Weapon", "Выбор подходящего оружия; не переключает во время еды", () -> RedlineConfig.autoWeapon, () -> RedlineConfig.autoWeapon = !RedlineConfig.autoWeapon));
+                list.add(s("Auto Totem", "Автоматически ставит тотем в левую руку, если он есть в инвентаре", () -> RedlineConfig.autoTotem, () -> RedlineConfig.autoTotem = !RedlineConfig.autoTotem));
                 list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
                 list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
                 list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
