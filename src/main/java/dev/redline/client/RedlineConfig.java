@@ -68,6 +68,10 @@ public final class RedlineConfig {
     private static boolean optimizationDefaultMigrated = false;
     public static boolean killAura = false;
     public static int killAuraCps = 10;
+    public static float handOffsetX = 0.0F;
+    public static float handOffsetY = 0.0F;
+    public static float handOffsetZ = 0.0F;
+    public static float handScale = 1.0F;
     public static boolean playerEsp = false;
     public static boolean xray = false;
     public static boolean fulbright = false;
@@ -161,6 +165,10 @@ public final class RedlineConfig {
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
             if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(100, json.get("killAuraCps").getAsInt()));
+            if (json.has("handOffsetX")) handOffsetX = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetX").getAsFloat()));
+            if (json.has("handOffsetY")) handOffsetY = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetY").getAsFloat()));
+            if (json.has("handOffsetZ")) handOffsetZ = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetZ").getAsFloat()));
+            if (json.has("handScale")) handScale = Math.max(0.5F, Math.min(1.5F, json.get("handScale").getAsFloat()));
             playerEsp = readBoolean(json, "playerEsp", false);
             xray = readBoolean(json, "xray", false);
             fulbright = readBoolean(json, "fulbright", false);
@@ -258,6 +266,10 @@ public final class RedlineConfig {
         json.addProperty("optimizationDefaultMigrated", optimizationDefaultMigrated);
         json.addProperty("killAura", killAura);
         json.addProperty("killAuraCps", killAuraCps);
+        json.addProperty("handOffsetX", handOffsetX);
+        json.addProperty("handOffsetY", handOffsetY);
+        json.addProperty("handOffsetZ", handOffsetZ);
+        json.addProperty("handScale", handScale);
         json.addProperty("playerEsp", playerEsp);
         json.addProperty("xray", xray);
         json.addProperty("fulbright", fulbright);
