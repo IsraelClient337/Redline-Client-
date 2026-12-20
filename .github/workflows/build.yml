@@ -1,4 +1,4 @@
-name: Build Israel Client Universal Client
+name: Build Lunaris Universal Client
 # Build with Java 25; the selected Fabric Loom version requires a Java 25 runtime.
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
-      - name: Generate Israel Client sound assets
+      - name: Generate Lunaris sound assets
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -31,6 +31,6 @@ jobs:
         run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Israel Client-Universal-JAR-Java-21-and-newer
+          name: Lunaris-Universal-JAR-Java-21-and-newer
           path: build/libs/*.jar
           if-no-files-found: error
