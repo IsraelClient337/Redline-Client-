@@ -50,6 +50,8 @@ public final class RedlineClickGui extends Screen {
     private float logoAngle;
     private float toggleSpin;
     private float openAnimation = 0.0F;
+    private String detailModule = null;
+    private float detailAnimation = 0.0F;
 
     private boolean hasSwitch(String name) {
         return switch (name) {
@@ -248,6 +250,16 @@ public final class RedlineClickGui extends Screen {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
+        // Quantum-inspired ambient drift: a fixed particle budget, no allocations or world scans.
+        if (RedlineConfig.guiSmoothAnimations) {
+            for (int p = 0; p < 18; p++) {
+                double phase = Math.toRadians(logoAngle * 0.55F + p * 20.0F);
+                int px = Math.floorMod((int) (p * 83 + Math.sin(phase) * 34 + width * (p % 3) / 3), Math.max(1, width));
+                int py = Math.floorMod((int) (p * 47 + Math.cos(phase * 0.8) * 28 + logoAngle * (0.25 + (p % 4) * 0.06)), Math.max(1, height));
+                int alpha = 65 + (int) (45 * (0.5 + 0.5 * Math.sin(phase)));
+                ctx.fill(px, py, px + 2, py + 2, (alpha << 24) | 0x00FFC928);
+            }
+        }
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, selected == 1 ? 0x26100D05 : 0x50100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
@@ -384,6 +396,27 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(trackX - 1, thumbY, trackX + 11, thumbY + thumbH, accentColor());
         ctx.fill(trackX + 2, thumbY + 5, trackX + 8, thumbY + thumbH - 5, 0xFFFFE39A);
 
+        if (detailModule != null) {
+            detailAnimation = Math.min(1.0F, detailAnimation + 0.18F);
+            Setting detail = current.stream().filter(item -> item.name().equals(detailModule)).findFirst().orElse(null);
+            if (detail == null) detailModule = null;
+            else {
+                int dw = Math.min(280, Math.max(150, panelW - 24));
+                int dh = compactLayout ? 92 : 116;
+                int dx = panelX + (panelW - dw) / 2;
+                int dy = panelY + (panelH - dh) / 2 + Math.round((1.0F - detailAnimation) * 18.0F);
+                ctx.fill(dx - 3, dy - 3, dx + dw + 3, dy + dh + 3, 0xA0000000);
+                ctx.fill(dx, dy, dx + dw, dy + dh, 0xF21A150B);
+                ctx.fill(dx, dy, dx + dw, dy + 3, accentColor());
+                ctx.drawTextWithShadow(textRenderer, fitText(detail.name(), dw - 42), dx + 12, dy + 12, TEXT);
+                ctx.drawTextWithShadow(textRenderer, "×", dx + dw - 18, dy + 12, MUTED);
+                ctx.drawTextWithShadow(textRenderer, fitText(detail.description(), dw - 24), dx + 12, dy + 34, MUTED);
+                String state = hasSwitch(detail.name()) ? (detail.enabled().getAsBoolean() ? "ВКЛЮЧЕНО" : "ВЫКЛЮЧЕНО") : "НАСТРОЙКА";
+                ctx.fill(dx + 12, dy + dh - 27, dx + dw - 12, dy + dh - 10, 0xFF33270F);
+                ctx.drawTextWithShadow(textRenderer, state + "  •  " + CATEGORIES[selected].toUpperCase(), dx + 18, dy + dh - 21, accentColor());
+            }
+        }
+
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
@@ -420,7 +453,26 @@ public final class RedlineClickGui extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
+        if (button == 1) {
+            int visibleRows = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
+            for (int i = scroll; i < Math.min(current.size(), scroll + visibleRows); i++) {
+                int rowY = listTop + (i - scroll) * rowHeight;
+                if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= rowY && mouseY <= rowY + rowHeight) {
+                    detailModule = current.get(i).name();
+                    detailAnimation = 0.0F;
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+            }
+            if (detailModule != null) { detailModule = null; return true; }
+            return super.mouseClicked(click, doubleClick);
+        }
         if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (detailModule != null) {
+            detailModule = null;
+            RedlineUiSound.play(false);
+            return true;
+        }
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
@@ -578,6 +630,10 @@ public final class RedlineClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
+        if (detailModule != null && keyCode == 256) {
+            detailModule = null;
+            return true;
+        }
         if (searchActive) {
             if (keyCode == 259) {
                 if (!searchQuery.isEmpty()) searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
