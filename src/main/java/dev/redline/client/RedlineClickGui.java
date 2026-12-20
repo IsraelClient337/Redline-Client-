@@ -211,16 +211,15 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     protected void init() {
-        compactLayout = true;
-        int squareSize = Math.max(170, Math.min(Math.min(width - 20, height - 20), Math.min(width * 50 / 100, height * 52 / 100)));
-        panelW = squareSize;
-        panelH = squareSize;
-        panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
-        panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
-        sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
-                : Math.min(150, Math.max(112, panelW / 4));
-        contentX = panelX + sideW + (compactLayout ? 10 : 20);
-        contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
+        // Restore the full, wide desktop-style panel instead of forcing a tiny square.
+        compactLayout = false;
+        panelW = Math.max(240, Math.min(width - 20, width * 88 / 100));
+        panelH = Math.max(160, Math.min(height - 20, height * 88 / 100));
+        panelX = RedlineConfig.guiX < 0 ? (width - panelW) / 2 : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
+        panelY = RedlineConfig.guiY < 0 ? (height - panelH) / 2 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
+        sideW = Math.min(150, Math.max(112, panelW / 4));
+        contentX = panelX + sideW + 20;
+        contentW = Math.max(40, panelW - sideW - 40);
         categoryListTop = panelY + (compactLayout ? 48 : 72);
         categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
         rowHeight = compactLayout
@@ -244,9 +243,9 @@ public final class RedlineClickGui extends Screen {
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x78100D05);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x50100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0x8A1B1508);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0x581B1508);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
