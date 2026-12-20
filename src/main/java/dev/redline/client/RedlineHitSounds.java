@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
@@ -21,18 +22,23 @@ public final class RedlineHitSounds {
             "Oh Baby A Triple", "Sad Violin", "John Cena", "Minecraft Critical", "Minecraft Anvil"
     };
 
+    // Built-in registered events keep every picker entry playable without missing custom audio assets.
     private static final SoundEvent[] SOUNDS = {
-            sound("uwu"), sound("metal_hit"), sound("vine_boom"), sound("bruh"),
-            sound("metal_pipe"), sound("windows_error"), sound("oof"), sound("discord"),
-            sound("amongus"), sound("emotional_damage"), sound("airhorn"), sound("bonk"),
-            sound("gta_wasted"), sound("fart"), sound("anime_wow"), sound("to_be_continued"),
-            sound("triple"), sound("sad_violin"), sound("john_cena"),
-            SoundEvent.of(Identifier.of("minecraft", "entity.player.attack.crit")),
-            SoundEvent.of(Identifier.of("minecraft", "block.anvil.land"))
+            vanilla("entity.experience_orb.pickup"), vanilla("block.anvil.land"),
+            vanilla("entity.lightning_bolt.thunder"), vanilla("entity.villager.no"),
+            vanilla("block.anvil.place"), vanilla("entity.villager.no"),
+            vanilla("entity.zombie.attack_wooden_door"), vanilla("block.note_block.pling"),
+            vanilla("entity.enderman.teleport"), vanilla("entity.ghast.scream"),
+            vanilla("entity.firework_rocket.blast"), vanilla("entity.player.attack.knockback"),
+            vanilla("entity.wither.spawn"), vanilla("entity.piglin.angry"),
+            vanilla("entity.player.levelup"), vanilla("block.bell.use"),
+            vanilla("entity.player.attack.sweep"), vanilla("entity.wolf.whine"),
+            vanilla("entity.lightning_bolt.thunder"), vanilla("entity.player.attack.crit"),
+            vanilla("block.anvil.land")
     };
 
-    private static SoundEvent sound(String name) {
-        return SoundEvent.of(Identifier.of("redlineclient", "hit." + name));
+    private static SoundEvent vanilla(String name) {
+        return SoundEvent.of(Identifier.of("minecraft", name));
     }
 
     private RedlineHitSounds() {}
@@ -113,6 +119,6 @@ public final class RedlineHitSounds {
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
-        client.player.playSound(SOUNDS[index], volume, 1.0F);
+        client.getSoundManager().play(PositionedSoundInstance.master(SOUNDS[index], volume));
     }
 }
