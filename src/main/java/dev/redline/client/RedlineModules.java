@@ -248,28 +248,24 @@ public final class RedlineModules {
             }
         }
 
-        // Living-entity KillAura: supports hostile/passive mobs and players, excluding self, spectators and creative players.
+        // KillAura: reacquire immediately when a target dies/disappears and resume
+        // cleanly after respawn. Vanilla weapon cooldown is the only attack-rate limit.
         if (RedlineConfig.killAura) {
             try {
-                // Keep the selected target locked. Target Selector chooses the nearest
-                // valid living entity when acquiring a target, but must not reselect it
-                // every tick (which caused the aura to flick between nearby entities).
+                if (lastAuraAttackTick > self.age) lastAuraAttackTick = -1;
                 LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
                 if (target == null) {
+                    currentAuraTarget = null;
                     target = RedlineConfig.targetSelector
                             ? findCrosshairTarget(client, self) : findNextTarget(client, self, null);
-                    currentAuraTarget = target == null ? null : target.getUuid();
+                    if (target != null) currentAuraTarget = target.getUuid();
                 }
-                if (target != null) {
+                if (target != null && target.isAlive() && !target.isRemoved()) {
                     aimAt(self, target);
-                    // Attack automatically as soon as vanilla's weapon cooldown is fully charged.
-                    // Checking the real cooldown each tick avoids both missed windows and weak,
-                    // premature attacks caused by a fixed 10-tick timer.
                     if (client.interactionManager != null
                             && self.distanceTo(target) <= AIM_RANGE
                             && self.canSee(target)
-                            && self.getAttackCooldownProgress(0.5F) >= 0.90F
-                            && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(100, RedlineConfig.killAuraCps)))
+                            && self.getAttackCooldownProgress(0.5F) >= 1.0F
                             && prepareCriticalAttack(self, target)) {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
@@ -280,8 +276,6 @@ public final class RedlineModules {
                     currentAuraTarget = null;
                 }
             } catch (RuntimeException exception) {
-                // A transient entity/world state must not permanently switch KillAura off.
-                // Drop the stale target and retry acquisition on the next client tick.
                 currentAuraTarget = null;
                 lastAuraAttackTick = -1;
             }
