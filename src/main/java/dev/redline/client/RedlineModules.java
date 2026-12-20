@@ -214,10 +214,17 @@ public final class RedlineModules {
             }
         }
 
-        // Spider: climb while pushing horizontally into a wall; the server still controls collision.
-        if (RedlineConfig.spider && self.horizontalCollision && !self.isOnGround() && !self.isTouchingWater()) {
-            self.setVelocity(self.getVelocity().x, Math.max(self.getVelocity().y, RedlineConfig.spiderSpeed), self.getVelocity().z);
-            self.fallDistance = 0.0F;
+        // Spider must not activate from merely brushing a wall sideways.
+        // Require forward movement and a solid block directly in the player's facing direction.
+        if (RedlineConfig.spider && self.horizontalCollision && self.forwardSpeed > 0.08F
+                && !self.isOnGround() && !self.isTouchingWater()) {
+            net.minecraft.util.math.BlockPos spiderWall = self.getBlockPos().offset(self.getHorizontalFacing());
+            boolean facingWall = client.world.getBlockState(spiderWall).isSolidBlock(client.world, spiderWall);
+            if (facingWall) {
+                self.setVelocity(self.getVelocity().x,
+                        Math.max(self.getVelocity().y, RedlineConfig.spiderSpeed), self.getVelocity().z);
+                self.fallDistance = 0.0F;
+            }
         }
 
         // Client-side fall protection: clear accumulated fall distance and mark the
