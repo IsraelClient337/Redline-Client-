@@ -59,7 +59,7 @@ public final class RedlineClickGui extends Screen {
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
-                    "Criticals", "Auto Weapon", "Auto Totem", "Задержка Auto Totem", "Дальность KillAura", "Угол Aim Assist", "Target Selector", "Combo Counter", "Hit Particles",
+                    "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles",
                     "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы",
