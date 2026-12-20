@@ -619,12 +619,12 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         if (draggingHandPosition) {
-            double dx = mouseX - dragOffsetX;
-            double dy = mouseY - dragOffsetY;
-            RedlineConfig.handOffsetX = Math.max(-0.5F, Math.min(0.5F, RedlineConfig.handOffsetX + (float) (dx * 0.0045)));
-            RedlineConfig.handOffsetY = Math.max(-0.5F, Math.min(0.5F, RedlineConfig.handOffsetY + (float) (dy * 0.0045)));
-            dragOffsetX = mouseX;
-            dragOffsetY = mouseY;
+            // In 1.21.11 Click keeps the original press coordinates during a drag;
+            // deltaX/deltaY are the actual per-frame pointer movement.
+            RedlineConfig.handOffsetX = Math.max(-0.5F, Math.min(0.5F,
+                    RedlineConfig.handOffsetX + (float) (deltaX * 0.0045)));
+            RedlineConfig.handOffsetY = Math.max(-0.5F, Math.min(0.5F,
+                    RedlineConfig.handOffsetY + (float) (deltaY * 0.0045)));
             RedlineConfig.save();
             return true;
         }
