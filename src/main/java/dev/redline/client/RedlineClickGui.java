@@ -586,6 +586,7 @@ public final class RedlineClickGui extends Screen {
                     setting.toggle().run();
                 }
                 RedlineConfig.save();
+                refreshCurrent();
                 toggleSpin = 180.0F;
                 if (selected == 7) init();
                 RedlineUiSound.play(setting.enabled().getAsBoolean());
