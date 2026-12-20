@@ -20,8 +20,8 @@ public final class RedlineClickGui extends Screen {
     private static final int RED_SOFT = 0xFF8A5A08;
     private static final int BG = 0xE6100D05;
     private static final int PANEL = 0xE6100D05;
-    private static final int CARD = 0xFF2B1D08;
-    private static final int CARD_HOVER = 0xFF5C3C08;
+    private static final int CARD = 0xB02B1D08;
+    private static final int CARD_HOVER = 0xC05C3C08;
     private static final int TEXT = 0xFFF1F6FC;
     private static final int MUTED = 0xFFC5B58D;
     private static final int GREEN = 0xFFFFE28A;
@@ -243,10 +243,10 @@ public final class RedlineClickGui extends Screen {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
-        RedlineMenuVisuals.renderClickGuiBackdrop(ctx, width, height);
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xE6100D05);
+        // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x78100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF51B1508);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0x8A1B1508);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
@@ -295,7 +295,7 @@ public final class RedlineClickGui extends Screen {
         ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 48 : 61), TEXT);
         if (RedlineConfig.guiSearch) {
             int searchY = panelY + (compactLayout ? 62 : 80);
-            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xFF1B160B);
+            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xA81B160B);
             ctx.drawTextWithShadow(textRenderer, "⌕ " + (searchQuery.isEmpty() ? "Поиск функций..." : searchQuery), contentX + 8, searchY + 6,
                     searchActive ? accentColor() : MUTED);
         } else if (!compactLayout) {
