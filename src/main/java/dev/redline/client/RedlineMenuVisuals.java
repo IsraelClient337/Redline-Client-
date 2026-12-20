@@ -31,10 +31,8 @@ public final class RedlineMenuVisuals {
     }
 
     public static void renderClickGuiBackdrop(DrawContext context, int width, int height) {
-        context.fill(0, 0, width, height, 0xFF050608);
-        context.drawTexturedQuad(MENU_BACKGROUND, 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
-        context.fill(0, 0, width, height, 0xA60D0900);
-        context.fill(0, 0, width, height, 0x18FFC928);
+        // ClickGUI must reveal the live game world; never paint the title-screen anime texture here.
+        // The ClickGUI panel itself draws its own subtle translucent dark tint.
     }
 
     public static void renderTitleMask(DrawContext context, int width, int height) {
