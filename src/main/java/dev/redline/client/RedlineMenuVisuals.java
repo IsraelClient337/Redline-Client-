@@ -37,13 +37,6 @@ public final class RedlineMenuVisuals {
         context.fill(0, 0, width, height, 0x18FFC928);
     }
 
-    public static void renderClickGuiBackdrop(DrawContext context, int width, int height) {
-        context.fill(0, 0, width, height, 0xFF050608);
-        context.drawTexturedQuad(MENU_BACKGROUND, 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
-        context.fill(0, 0, width, height, 0xA60D0900);
-        context.fill(0, 0, width, height, 0x18FFC928);
-    }
-
     public static void renderTitleMask(DrawContext context, int width, int height) {
         int left = Math.max(0, width / 2 - 190);
         int right = Math.min(width, width / 2 + 190);
@@ -82,7 +75,7 @@ public final class RedlineMenuVisuals {
             context.fill(x, y, x + 2, y + h, 0xFFFFC928);
             context.fill(x + w - 2, y, x + w, y + h, 0xAAE3A51A);
 
-            // A moving blue-white sheen gives each button a subtle idle animation.
+            // A moving gold-white sheen gives each button a subtle idle animation.
             float sweep = (float) ((now / 3_200_000_000.0 + index * 0.19) % 1.0);
             int shineX = x + Math.round(sweep * (w + 24)) - 12;
             int shineAlpha = Math.round(18 + progress * 42);
