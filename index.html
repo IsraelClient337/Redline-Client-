@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0b0d">
-<meta name="description" content="Israel Client — Fabric client for Minecraft Java Edition.">
-<title>ISRAEL CLIENT</title>
+<meta name="description" content="Lunaris — Fabric client for Minecraft Java Edition.">
+<title>LUNARIS</title>
 <style>
 :root{color-scheme:dark;--red:#ff3038;--bg:#09090b;--panel:#121216;--muted:#a5a5ad}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#351014 0,transparent 42%),var(--bg);color:#f5f5f6;font:16px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
@@ -26,7 +26,7 @@
 </div></section>
 <section class="wrap online"><div class="label">COMMUNITY COUNTER</div><div class="number" id="players">1,042</div><div class="sub">Игроков · демонстрационный счётчик, не данные с игровых серверов</div></section>
 </main>
-<footer>ISRAEL CLIENT · Неофициальный клиентский мод. Minecraft — товарный знак Mojang Studios.</footer>
+<footer>LUNARIS · Неофициальный клиентский мод. Minecraft — товарный знак Mojang Studios.</footer>
 <script>
 (()=>{const n=document.getElementById('players');let value=1042;function tick(){const target=1000+Math.floor(Math.random()*101);const start=value,begin=performance.now(),duration=1100+Math.random()*900;function frame(now){const p=Math.min(1,(now-begin)/duration);value=Math.round(start+(target-start)*(p*p*(3-2*p)));n.textContent=value.toLocaleString('en-US');if(p<1)requestAnimationFrame(frame);else setTimeout(tick,900+Math.random()*1700)}requestAnimationFrame(frame)}setTimeout(tick,1800);
 fetch('https://api.github.com/repos/IsraelClient337/Redline-Client-/releases/latest').then(r=>{if(!r.ok)throw 0;return r.json()}).then(release=>{const asset=(release.assets||[]).find(a=>a.name.toLowerCase().endsWith('.jar'));if(asset){document.getElementById('download').href=asset.browser_download_url;document.getElementById('download').textContent='СКАЧАТЬ '+release.tag_name.toUpperCase();document.getElementById('version').textContent='Последняя версия: '+release.tag_name+' · '+asset.name}else{document.getElementById('version').textContent='Релиз JAR появится здесь после публикации сборки.'}}).catch(()=>{document.getElementById('version').textContent='Список релизов временно недоступен.'});
