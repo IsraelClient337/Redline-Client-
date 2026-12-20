@@ -325,7 +325,7 @@ public final class RedlineClickGui extends Screen {
             int cardH = rowHeight - (compactLayout ? 4 : 6);
             ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, selected == 1 ? (hover ? 0x265C3C08 : 0x262B1D08) : (hover ? CARD_HOVER : CARD));
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
-            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
