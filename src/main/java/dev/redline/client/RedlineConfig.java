@@ -67,7 +67,7 @@ public final class RedlineConfig {
     public static boolean redlineOptimization = true;
     private static boolean optimizationDefaultMigrated = false;
     public static boolean killAura = false;
-    public static int killAuraCps = 10;
+    public static int killAuraCps = 100;
     public static float handOffsetX = 0.0F;
     public static float handOffsetY = 0.0F;
     public static float handOffsetZ = 0.0F;
@@ -164,7 +164,7 @@ public final class RedlineConfig {
             if (!readBoolean(json, "optimizationDefaultMigrated", false)) redlineOptimization = true;
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
-            if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(100, json.get("killAuraCps").getAsInt()));
+            killAuraCps = 100;
             if (json.has("handOffsetX")) handOffsetX = Math.max(-1.5F, Math.min(1.5F, json.get("handOffsetX").getAsFloat()));
             if (json.has("handOffsetY")) handOffsetY = Math.max(-1.5F, Math.min(1.5F, json.get("handOffsetY").getAsFloat()));
             if (json.has("handOffsetZ")) handOffsetZ = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetZ").getAsFloat()));
@@ -265,7 +265,7 @@ public final class RedlineConfig {
         json.addProperty("redlineOptimization", redlineOptimization);
         json.addProperty("optimizationDefaultMigrated", optimizationDefaultMigrated);
         json.addProperty("killAura", killAura);
-        json.addProperty("killAuraCps", killAuraCps);
+        json.addProperty("killAuraCps", 100);
         json.addProperty("handOffsetX", handOffsetX);
         json.addProperty("handOffsetY", handOffsetY);
         json.addProperty("handOffsetZ", handOffsetZ);
