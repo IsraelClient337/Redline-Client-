@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class RedlineMenuVisuals {
-    private static final int BLUE = 0xFF39A9FF;
-    private static final int BLUE_DARK = 0xFF15558A;
+    private static final int GOLD = 0xFFFFC928;
+    private static final int GOLD_DARK = 0xFF94630A;
     private static final int WHITE = 0xFFF8F1F5;
     private static final Identifier MENU_BACKGROUND =
             Identifier.of("redlineclient", "textures/gui/israel_menu_background.png");
@@ -26,7 +26,15 @@ public final class RedlineMenuVisuals {
         context.drawTexturedQuad(MENU_BACKGROUND,
                 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
         // Keep the image visible while slightly reducing glare behind the menu buttons.
-        context.fill(0, 0, width, height, 0x26050608);
+        context.fill(0, 0, width, height, 0x26301A00);
+        context.fill(0, 0, width, height, 0x18FFC928);
+    }
+
+    public static void renderClickGuiBackdrop(DrawContext context, int width, int height) {
+        context.fill(0, 0, width, height, 0xFF050608);
+        context.drawTexturedQuad(MENU_BACKGROUND, 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
+        context.fill(0, 0, width, height, 0xA60D0900);
+        context.fill(0, 0, width, height, 0x18FFC928);
     }
 
     public static void renderTitleMask(DrawContext context, int width, int height) {
@@ -34,14 +42,14 @@ public final class RedlineMenuVisuals {
         int right = Math.min(width, width / 2 + 190);
         int bottom = Math.min(height, Math.max(96, height / 2 - 8));
         // Tint the logo area instead of covering the background with an opaque black box.
-        context.fill(left, 0, right, bottom, 0x55050608);
+        context.fill(left, 0, right, bottom, 0x55301800);
     }
 
     public static void renderOverlay(DrawContext context, int width, int height) {
         var renderer = MinecraftClient.getInstance().textRenderer;
         int left = Math.max(12, width * 7 / 100);
         int top = Math.max(12, height * 7 / 100);
-        context.drawTextWithShadow(renderer, "REDLINE CLIENT", left, top, BLUE);
+        context.drawTextWithShadow(renderer, "LUNARIS", left, top, GOLD);
     }
 
     public static void renderModernButtons(DrawContext context, List<? extends ClickableWidget> buttons, int mouseX, int mouseY) {
@@ -57,25 +65,25 @@ public final class RedlineMenuVisuals {
 
             float pulse = (float) (0.5 + 0.5 * Math.sin(now / 520_000_000.0 + index * 0.72));
             int outerAlpha = Math.round(18 + progress * (34 + pulse * 24));
-            int outerGlow = (outerAlpha << 24) | 0x0039A9FF;
+            int outerGlow = (outerAlpha << 24) | 0x00FFC928;
             context.fill(x - 2, y - 2, x + w + 2, y + h + 2, outerGlow);
 
             int baseAlpha = Math.round(202 + progress * 35);
             context.fill(x, y, x + w, y + h, (baseAlpha << 24) | 0x00081420);
-            context.fill(x, y, x + w, y + 2, hovered ? 0xFFB8E7FF : 0xFF39A9FF);
-            context.fill(x, y + h - 2, x + w, y + h, 0xFF15558A);
-            context.fill(x, y, x + 2, y + h, 0xFF39A9FF);
-            context.fill(x + w - 2, y, x + w, y + h, 0xAA238DDA);
+            context.fill(x, y, x + w, y + 2, hovered ? 0xFFFFF0B5 : 0xFFFFC928);
+            context.fill(x, y + h - 2, x + w, y + h, 0xFF94630A);
+            context.fill(x, y, x + 2, y + h, 0xFFFFC928);
+            context.fill(x + w - 2, y, x + w, y + h, 0xAAE3A51A);
 
             // A moving blue-white sheen gives each button a subtle idle animation.
             float sweep = (float) ((now / 3_200_000_000.0 + index * 0.19) % 1.0);
             int shineX = x + Math.round(sweep * (w + 24)) - 12;
             int shineAlpha = Math.round(18 + progress * 42);
             context.fill(Math.max(x + 2, shineX), y + 2, Math.min(x + w - 2, shineX + 9), y + h - 2,
-                    (shineAlpha << 24) | 0x00D9F4FF);
+                    (shineAlpha << 24) | 0x00FFF0B0);
 
             if (hovered) {
-                context.fill(x + 3, y + 3, x + w - 3, y + 4, 0xA8DDF7FF);
+                context.fill(x + 3, y + 3, x + w - 3, y + 4, 0xA8FFF0B5);
             }
             String label = button.getMessage().getString();
             int labelColor = button.active ? (hovered ? 0xFFFFFFFF : WHITE) : 0xFF88818A;
