@@ -22,6 +22,8 @@ import java.util.UUID;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
+    // Keep actual attacks inside vanilla's normal survival reach to avoid server-side rejection.
+    private static final double ATTACK_RANGE = 3.0D;
     private static final float MAX_YAW_STEP = 10.0F;
     private static final float MAX_PITCH_STEP = 8.0F;
     private static final float AIM_SMOOTHING = 0.30F;
@@ -266,8 +268,9 @@ public final class RedlineModules {
                     // Checking the real cooldown each tick avoids both missed windows and weak,
                     // premature attacks caused by a fixed 10-tick timer.
                     if (client.interactionManager != null
-                            && self.distanceTo(target) <= AIM_RANGE
+                            && self.distanceTo(target) <= ATTACK_RANGE
                             && self.canSee(target)
+                            && isAimedAt(self, target)
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F
                             && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(20, RedlineConfig.killAuraCps)))
                             && prepareCriticalAttack(self, target)) {
@@ -298,7 +301,7 @@ public final class RedlineModules {
         // so automated attacks can actually land as critical hits.
         if (player.isOnGround()) {
             if (player.getAttackCooldownProgress(0.5F) >= 0.9F
-                    && player.distanceTo(target) <= AIM_RANGE && player.canSee(target)) {
+                    && player.distanceTo(target) <= ATTACK_RANGE && player.canSee(target)) {
                 player.jump();
             }
             return false;
@@ -379,6 +382,18 @@ public final class RedlineModules {
                                 && !(entity instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(entity) <= AIM_RANGE)) return candidate;
         return null;
+    }
+
+    private static boolean isAimedAt(PlayerEntity self, LivingEntity target) {
+        double dx = target.getX() - self.getX();
+        double dz = target.getZ() - self.getZ();
+        double aimY = target.getY() + target.getHeight() * 0.58D;
+        double dy = aimY - self.getEyeY();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float desiredYaw = (float) (MathHelper.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        float desiredPitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0D / Math.PI)));
+        return Math.abs(MathHelper.wrapDegrees(desiredYaw - self.getYaw())) <= 12.0F
+                && Math.abs(MathHelper.wrapDegrees(desiredPitch - self.getPitch())) <= 12.0F;
     }
 
     private static void aimAt(PlayerEntity self, LivingEntity target) {
