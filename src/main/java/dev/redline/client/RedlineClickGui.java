@@ -16,15 +16,15 @@ import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
     // LUNARIS custom-drawn controls use Minecraft 1.21.11 Click input events.
-    private static final int RED = 0xFFFFC928;
-    private static final int RED_SOFT = 0xFF8A5A08;
-    private static final int BG = 0xE6100D05;
-    private static final int PANEL = 0xE6100D05;
-    private static final int CARD = 0xB02B1D08;
-    private static final int CARD_HOVER = 0xC05C3C08;
-    private static final int TEXT = 0xFFF1F6FC;
-    private static final int MUTED = 0xFFC5B58D;
-    private static final int GREEN = 0xFFFFE28A;
+    private static final int RED = 0xFFFFD23F;
+    private static final int RED_SOFT = 0xFF72520D;
+    private static final int BG = 0xE9101116;
+    private static final int PANEL = 0xE9101116;
+    private static final int CARD = 0xD0191B22;
+    private static final int CARD_HOVER = 0xE02A2D36;
+    private static final int TEXT = 0xFFF5F6F8;
+    private static final int MUTED = 0xFF9DA3B0;
+    private static final int GREEN = 0xFFFFD95C;
     private static final String[] CATEGORIES = {
             "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI"
     };
@@ -249,10 +249,12 @@ public final class RedlineClickGui extends Screen {
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, selected == 1 ? 0x26100D05 : 0x50100D05);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xE9101116);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, selected == 1 ? 0x261B1508 : 0x581B1508);
-        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
+        ctx.fill(panelX, panelY + 3, panelX + panelW, panelY + 54, 0xF016181E);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xE516181E);
+        ctx.fill(panelX + 8, panelY + 45, panelX + sideW - 8, panelY + 46, 0xFF353943);
+        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF353943);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
         float spin = logoAngle + (toggleSpin > 0.0F ? (180.0F - toggleSpin) * 2.0F : 0.0F);
@@ -279,10 +281,10 @@ public final class RedlineClickGui extends Screen {
             boolean active = i == selected;
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, selected == 1 ? 0x263A2A0B : 0xFF3A2A0B);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF34302A);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
             } else if (hover) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, selected == 1 ? 0x265C3C08 : CARD_HOVER);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
             }
             ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[i], sideW - 40), panelX + 22, y + 10, active ? TEXT : MUTED);
         }
@@ -316,8 +318,8 @@ public final class RedlineClickGui extends Screen {
             boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight;
             boolean toggle = hasSwitch(setting.name());
             int cardH = rowHeight - (compactLayout ? 4 : 6);
-            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, selected == 1 ? (hover ? 0x265C3C08 : 0x262B1D08) : (hover ? CARD_HOVER : CARD));
-            ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
+            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + 3, y + cardH, enabled ? accentColor() : 0xFF414651);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
@@ -368,7 +370,7 @@ public final class RedlineClickGui extends Screen {
                 progress = RedlineConfig.guiSmoothAnimations ? progress + (target - progress) * 0.28F : target;
                 if (Math.abs(target - progress) < 0.01F) progress = target;
                 switchProgress.put(setting.name(), progress);
-                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFFB8790B : 0xFF2B1D08);
+                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFF66501A : 0xFF343841);
                 int knobX = sx + 3 + Math.round((sw - 22) * progress);
                 ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFFD7C69B);
                 ctx.drawTextWithShadow(textRenderer, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
@@ -408,7 +410,7 @@ public final class RedlineClickGui extends Screen {
             }
         }
 
-        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF6B5325);
+        ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF353943);
         ctx.drawTextWithShadow(textRenderer, fitText("LUNARIS  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
