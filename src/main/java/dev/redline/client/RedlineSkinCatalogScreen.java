@@ -9,11 +9,10 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -23,8 +22,6 @@ import java.util.concurrent.CompletableFuture;
 
 public final class RedlineSkinCatalogScreen extends Screen {
     private static final String SKIN_EDITOR = "https://www.minecraft.net/msaprofile/mygames/editskin";
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(12)).followRedirects(HttpClient.Redirect.NORMAL).build();
 
     private final Screen parent;
     private TextFieldWidget nickname;
@@ -49,13 +46,14 @@ public final class RedlineSkinCatalogScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Найти скин по нику"), button -> search())
                 .dimensions(center - 112, height / 2 - 5, 224, 22).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Скачать PNG и открыть установку"), button -> install())
+        addDrawableChild(ButtonWidget.builder(Text.literal("Скачать PNG и загрузить в аккаунт"), button -> install())
                 .dimensions(center - 112, height / 2 + 24, 224, 22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Назад"), button -> close())
                 .dimensions(center - 50, height - 32, 100, 20).build());
     }
 
     private void search() {
+        if (busy) return;
         String name = nickname.getText().trim();
         if (!name.matches("[A-Za-z0-9_]{3,16}")) {
             status = "Ник должен содержать 3–16 символов: латиница, цифры или _.";
@@ -65,17 +63,19 @@ public final class RedlineSkinCatalogScreen extends Screen {
         foundName = "";
         downloadedSkin = null;
         status = "Ищу профиль " + name + "…";
-        CompletableFuture.supplyAsync(() -> lookupSkin(name)).whenComplete((result, error) ->
-                client.execute(() -> {
-                    busy = false;
-                    if (error != null) {
-                        status = "Не удалось найти скин. Проверь ник и подключение к интернету.";
-                    } else {
-                        foundName = result.playerName;
-                        downloadedSkin = result.skinPath;
-                        status = "Найден скин игрока " + foundName + ". Нажми «Скачать PNG и открыть установку».";
-                    }
-                }));
+        CompletableFuture.supplyAsync(() -> lookupSkin(name)).whenComplete((result, error) -> {
+            if (client == null) return;
+            client.execute(() -> {
+                busy = false;
+                if (error != null) {
+                    status = "Не удалось найти скин. Проверь ник и подключение к интернету.";
+                } else {
+                    foundName = result.playerName;
+                    downloadedSkin = result.skinPath;
+                    status = "Найден скин игрока " + foundName + ". PNG сохранён — можно загрузить его в аккаунт.";
+                }
+            });
+        });
     }
 
     private SkinResult lookupSkin(String name) {
@@ -98,32 +98,67 @@ public final class RedlineSkinCatalogScreen extends Screen {
             if (encoded == null) throw new IOException("No skin texture");
             JsonObject textures = JsonParser.parseString(new String(Base64.getDecoder().decode(encoded),
                     java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!textures.has("textures") || !textures.getAsJsonObject("textures").has("SKIN")) {
+                throw new IOException("Profile has no skin");
+            }
             JsonObject skin = textures.getAsJsonObject("textures").getAsJsonObject("SKIN");
-            if (skin == null || !skin.has("url")) throw new IOException("No skin URL");
+            if (!skin.has("url")) throw new IOException("No skin URL");
             String skinUrl = skin.get("url").getAsString();
+            if (!skinUrl.startsWith("https://textures.minecraft.net/")) {
+                throw new IOException("Unexpected skin texture host");
+            }
 
-            HttpRequest request = HttpRequest.newBuilder(URI.create(skinUrl))
-                    .timeout(Duration.ofSeconds(20)).GET().build();
-            HttpResponse<byte[]> response = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() != 200 || response.body().length < 64)
-                throw new IOException("Skin download failed");
-            Path directory = client.runDirectory.toPath().resolve("redline-skins");
+            byte[] png = getBytes(skinUrl, 20_000);
+            if (!isPng(png)) throw new IOException("Downloaded texture is not a PNG");
+            Path directory = client.runDirectory.toPath().resolve("lunaris-skins");
             Files.createDirectories(directory);
             Path output = directory.resolve(canonicalName.toLowerCase(Locale.ROOT) + ".png");
-            Files.write(output, response.body());
+            Files.write(output, png);
             return new SkinResult(canonicalName, output);
         } catch (Exception exception) {
             throw new RuntimeException(exception);
         }
     }
 
-    private static JsonObject getJson(String url) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(15)).header("User-Agent", "RedlineClient/1.0").GET().build();
-        HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() == 204 || response.statusCode() == 404) return null;
-        if (response.statusCode() != 200) throw new IOException("Mojang API HTTP " + response.statusCode());
-        return JsonParser.parseString(response.body()).getAsJsonObject();
+    private static JsonObject getJson(String address) throws IOException {
+        byte[] bytes = getBytes(address, 15_000);
+        if (bytes.length == 0) return null;
+        return JsonParser.parseString(new String(bytes, java.nio.charset.StandardCharsets.UTF_8))
+                .getAsJsonObject();
+    }
+
+    // HttpURLConnection is supported on Android runtimes where java.net.http may be unavailable.
+    private static byte[] getBytes(String address, int readTimeoutMillis) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        connection.setRequestMethod("GET");
+        connection.setConnectTimeout(12_000);
+        connection.setReadTimeout(readTimeoutMillis);
+        connection.setInstanceFollowRedirects(true);
+        connection.setRequestProperty("User-Agent", "LunarisClient/1.0");
+        try {
+            int code = connection.getResponseCode();
+            if (code == 404 || code == 204) return new byte[0];
+            if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
+            try (var input = connection.getInputStream(); var output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int read;
+                int total = 0;
+                while ((read = input.read(buffer)) != -1) {
+                    total += read;
+                    if (total > 2_000_000) throw new IOException("Response is too large");
+                    output.write(buffer, 0, read);
+                }
+                return output.toByteArray();
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static boolean isPng(byte[] data) {
+        return data.length >= 64 && data[0] == (byte) 0x89 && data[1] == 0x50
+                && data[2] == 0x4E && data[3] == 0x47 && data[4] == 0x0D
+                && data[5] == 0x0A && data[6] == 0x1A && data[7] == 0x0A;
     }
 
     private void install() {
@@ -133,7 +168,7 @@ public final class RedlineSkinCatalogScreen extends Screen {
         }
         try {
             Util.getOperatingSystem().open(SKIN_EDITOR);
-            status = "PNG сохранён: " + downloadedSkin + ". На сайте войди в Microsoft и загрузи этот файл.";
+            status = "PNG сохранён: " + downloadedSkin + ". Войди на сайте Minecraft и загрузи файл в свой профиль.";
         } catch (Exception exception) {
             status = "PNG сохранён: " + downloadedSkin + ". Открой minecraft.net/msaprofile/mygames/editskin и загрузи файл.";
         }
@@ -153,7 +188,7 @@ public final class RedlineSkinCatalogScreen extends Screen {
                 "Бесплатный поиск по нику через официальный профиль Minecraft", center, height / 2 - 59, 0xFFB9DFFF);
         context.drawCenteredTextWithShadow(textRenderer, status, center, height / 2 + 57, 0xFFFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer,
-                "После скачивания подтверди установку на официальном сайте — тогда скин увидят другие.",
+                "Для смены скина аккаунта подтверди загрузку на официальном сайте Minecraft.",
                 center, height / 2 + 73, 0xFFB8B8B8);
         super.render(context, mouseX, mouseY, delta);
     }
