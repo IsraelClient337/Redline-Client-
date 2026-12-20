@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "redlineclient",
   "version": "${version}",
-  "name": "Israel Client",
-  "description": "Israel Client — Fabric visual and interface client with bundled custom sky support.",
+  "name": "Lunaris",
+  "description": "Lunaris — Fabric visual and interface client with bundled custom sky support.",
   "environment": "client",
   "entrypoints": {
     "client": [
