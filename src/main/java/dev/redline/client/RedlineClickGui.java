@@ -258,9 +258,9 @@ public final class RedlineClickGui extends Screen {
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x50100D05);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, selected == 1 ? 0x26100D05 : 0x50100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0x581B1508);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, selected == 1 ? 0x261B1508 : 0x581B1508);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
@@ -288,10 +288,10 @@ public final class RedlineClickGui extends Screen {
             boolean active = i == selected;
             boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
             if (active) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, 0xFF3A2A0B);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, selected == 1 ? 0x263A2A0B : 0xFF3A2A0B);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
             } else if (hover) {
-                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, CARD_HOVER);
+                ctx.fill(panelX + 10, y, panelX + sideW - 10, y + 29, selected == 1 ? 0x265C3C08 : CARD_HOVER);
             }
             ctx.drawTextWithShadow(textRenderer, fitText(CATEGORIES[i], sideW - 40), panelX + 22, y + 10, active ? TEXT : MUTED);
         }
@@ -325,7 +325,7 @@ public final class RedlineClickGui extends Screen {
             boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight;
             boolean toggle = hasSwitch(setting.name());
             int cardH = rowHeight - (compactLayout ? 4 : 6);
-            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
+            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, selected == 1 ? (hover ? 0x265C3C08 : 0x262B1D08) : (hover ? CARD_HOVER : CARD));
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
