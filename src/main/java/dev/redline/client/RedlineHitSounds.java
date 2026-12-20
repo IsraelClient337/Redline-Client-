@@ -144,7 +144,7 @@ public final class RedlineHitSounds {
         // Enforce 300 ms between starts even when the previous clip was shorter.
         if (now < nextAllowedPlayNanos) return;
 
-        activeSound = PositionedSoundInstance.master(SOUNDS[index], 1.0F, volume);
+        activeSound = PositionedSoundInstance.ui(SOUNDS[index], 1.0F, volume);
         client.getSoundManager().play(activeSound);
         nextAllowedPlayNanos = now + COOLDOWN_NANOS;
     }
