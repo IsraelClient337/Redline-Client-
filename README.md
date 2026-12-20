@@ -1,4 +1,4 @@
-# Israel Client
+# Lunaris
 
 Fabric client-side mod for Minecraft Java 1.21.11.
 
@@ -14,7 +14,7 @@ Fabric client-side mod for Minecraft Java 1.21.11.
 - Skyboxify is bundled as a nested Fabric mod to load OptiFine-style custom skyboxes from compatible resource packs.
 
 ## Build
-Use Java 21 and Gradle. Output JARs are written to build/libs/ as `israel-client-<version>.jar`.
+Use Java 21 and Gradle. Output JARs are written to build/libs/ as `lunaris-client-<version>.jar`.
 
 
 ## Bundled performance stack (Minecraft 1.21.11 / Fabric)
@@ -26,4 +26,4 @@ Use Java 21 and Gradle. Output JARs are written to build/libs/ as `israel-client
 - More Culling — skips hidden block faces and model parts; Cloth Config is bundled as its config library.
 - BadOptimizations — additional client-side optimizations.
 
-These are pinned to Fabric-compatible 1.21.11 releases and bundled inside the Israel Client JAR. Actual gains vary with hardware, scene and other installed mods.
+These are pinned to Fabric-compatible 1.21.11 releases and bundled inside the Lunaris JAR. Actual gains vary with hardware, scene and other installed mods.
