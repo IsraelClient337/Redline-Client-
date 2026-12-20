@@ -16,17 +16,17 @@ import java.util.function.BooleanSupplier;
 
 public final class RedlineClickGui extends Screen {
     // LUNARIS custom-drawn controls use Minecraft 1.21.11 Click input events.
-    private static final int RED = 0xFFFFC928;
-    private static final int RED_SOFT = 0xFF8A5A08;
-    private static final int BG = 0xE6100D05;
-    private static final int PANEL = 0xE6100D05;
-    private static final int CARD = 0xB02B1D08;
-    private static final int CARD_HOVER = 0xC05C3C08;
-    private static final int TEXT = 0xFFF1F6FC;
-    private static final int MUTED = 0xFFC5B58D;
-    private static final int GREEN = 0xFFFFE28A;
+    private static final int RED = 0xFFFFD21A;
+    private static final int RED_SOFT = 0xFF8F6B00;
+    private static final int BG = 0xE6100E08;
+    private static final int PANEL = 0xE6100E08;
+    private static final int CARD = 0xB02A220D;
+    private static final int CARD_HOVER = 0xC04A3A0C;
+    private static final int TEXT = 0xFFFFF8E6;
+    private static final int MUTED = 0xFFC7B985;
+    private static final int GREEN = 0xFFFFD84D;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI"
+            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI", "Скины"
     };
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
@@ -68,7 +68,7 @@ public final class RedlineClickGui extends Screen {
         };
     }
 
-    private int accentColor() { return 0xFFFFC928; }
+    private int accentColor() { return RED; }
 
     private String fitText(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
@@ -120,7 +120,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Tracers", "Линии и рамки к игрокам сквозь стены", () -> RedlineConfig.tracers, () -> RedlineConfig.tracers = !RedlineConfig.tracers));
                 list.add(s("Damage Indicator", "Отображение полученного целью урона", () -> RedlineConfig.damageIndicator, () -> RedlineConfig.damageIndicator = !RedlineConfig.damageIndicator));
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
-                list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
+                list.add(s("Player Chams", "Жёлтые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
             }
             case 2 -> {
@@ -456,6 +456,11 @@ public final class RedlineClickGui extends Screen {
         for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
             int y = categoryListTop + (i - categoryScroll) * 37;
             if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
+                if (i == 8) {
+                    if (client != null) client.setScreen(new RedlineSkinLookupScreen(this));
+                    RedlineUiSound.play(false);
+                    return true;
+                }
                 selected = i;
                 scroll = 0;
                 refreshCurrent();
