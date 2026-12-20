@@ -37,6 +37,13 @@ public final class RedlineMenuVisuals {
         context.fill(0, 0, width, height, 0x18FFC928);
     }
 
+    public static void renderClickGuiBackdrop(DrawContext context, int width, int height) {
+        context.fill(0, 0, width, height, 0xFF050608);
+        context.drawTexturedQuad(MENU_BACKGROUND, 0, 0, width, height, 0.0F, 1.0F, 0.0F, 1.0F);
+        context.fill(0, 0, width, height, 0xA60D0900);
+        context.fill(0, 0, width, height, 0x18FFC928);
+    }
+
     public static void renderTitleMask(DrawContext context, int width, int height) {
         int left = Math.max(0, width / 2 - 190);
         int right = Math.min(width, width / 2 + 190);
