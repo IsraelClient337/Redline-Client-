@@ -44,6 +44,7 @@ public final class RedlineClickGui extends Screen {
     private boolean searchActive;
     private String searchQuery = "";
     private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingKillAuraSlider;
+    private String pendingBindName;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
@@ -209,6 +210,35 @@ public final class RedlineClickGui extends Screen {
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
 
+    private static final Map<String, Boolean> BIND_STATES = new HashMap<>();
+
+    public static void tickModuleBinds(MinecraftClient client) {
+        if (client == null || client.getWindow() == null || client.currentScreen != null) return;
+        for (Map.Entry<String, Integer> entry : RedlineConfig.moduleKeyBinds.entrySet()) {
+            int code = entry.getValue();
+            boolean down = code >= 0
+                    ? net.minecraft.client.util.InputUtil.isKeyPressed(client.getWindow(), code)
+                    : org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), -code - 1) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+            boolean wasDown = BIND_STATES.getOrDefault(entry.getKey(), false);
+            BIND_STATES.put(entry.getKey(), down);
+            if (down && !wasDown) toggleBoundModule(entry.getKey());
+        }
+    }
+
+    private static void toggleBoundModule(String name) {
+        RedlineClickGui gui = new RedlineClickGui();
+        for (int category = 0; category < CATEGORIES.length - 1; category++) {
+            gui.selected = category;
+            for (Setting setting : gui.settings()) {
+                if (setting.name().equals(name) && gui.hasSwitch(name)) {
+                    setting.toggle().run();
+                    RedlineConfig.save();
+                    return;
+                }
+            }
+        }
+    }
+
     private Setting s(String name, String description, BooleanSupplier enabled, Runnable toggle) {
         return new Setting(name, description, enabled, toggle);
     }
@@ -323,14 +353,19 @@ public final class RedlineClickGui extends Screen {
             boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight;
             boolean toggle = hasSwitch(setting.name());
             int cardH = rowHeight - (compactLayout ? 4 : 6);
-            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
+            // Modern clean module tile, inspired by LiquidBounce's theme layout and recolored for Lunaris.
+            ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? 0xE13A424E : 0xC9272D36);
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
+            ctx.fill(contentX + 4, y + cardH - 1, contentX + contentW - 18, y + cardH, 0x30202020);
             int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") ? 116 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
             if (!compactLayout) {
-                ctx.drawTextWithShadow(textRenderer, fitText(setting.description(), contentW - 28), contentX + 13, y + 31, MUTED);
+                String bindLabel = RedlineConfig.moduleKeyBinds.containsKey(setting.name())
+                        ? "KEY " + RedlineConfig.moduleKeyBinds.get(setting.name()) : "ПКМ: БИНД";
+                ctx.drawTextWithShadow(textRenderer, fitText(setting.description(), Math.max(40, contentW - 140)), contentX + 13, y + 31, MUTED);
+                ctx.drawTextWithShadow(textRenderer, fitText(bindLabel, 74), contentX + contentW - 94, y + 31, 0xFFFFD84D);
             }
             if (setting.name().equals("Выбор звука")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, accentColor());
@@ -413,6 +448,12 @@ public final class RedlineClickGui extends Screen {
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF6B5325);
         ctx.drawTextWithShadow(textRenderer, fitText("LUNARIS  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        if (pendingBindName != null) {
+            ctx.drawTextWithShadow(textRenderer, "НАЖМИ КЛАВИШУ ИЛИ КНОПКУ МЫШИ: " + fitText(pendingBindName, 130),
+                    panelX + 18, panelY + panelH - 27, accentColor());
+        } else {
+            ctx.drawTextWithShadow(textRenderer, "ПКМ ПО ФУНКЦИИ — НАЗНАЧИТЬ БИНД", panelX + 18, panelY + panelH - 27, MUTED);
+        }
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
@@ -423,7 +464,13 @@ public final class RedlineClickGui extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
-        if (button != 0) return super.mouseClicked(click, doubleClick);
+        if (pendingBindName != null) {
+            RedlineConfig.moduleKeyBinds.put(pendingBindName, -button - 1);
+            RedlineConfig.save();
+            pendingBindName = null;
+            return true;
+        }
+        if (button != 0 && button != 1) return super.mouseClicked(click, doubleClick);
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
@@ -509,6 +556,13 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
+                if (button == 1) {
+                    if (hasSwitch(setting.name())) {
+                        pendingBindName = setting.name();
+                        RedlineUiSound.play(false);
+                    }
+                    return true;
+                }
                 if (setting.name().equals("Выбор звука")) {
                     soundPickerOpen = true;
                     RedlineUiSound.play(false);
@@ -576,6 +630,13 @@ public final class RedlineClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
+        if (pendingBindName != null) {
+            if (keyCode == 256) RedlineConfig.moduleKeyBinds.remove(pendingBindName);
+            else RedlineConfig.moduleKeyBinds.put(pendingBindName, keyCode);
+            pendingBindName = null;
+            RedlineConfig.save();
+            return true;
+        }
         if (searchActive) {
             if (keyCode == 259) {
                 if (!searchQuery.isEmpty()) searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
