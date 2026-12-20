@@ -212,7 +212,7 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         compactLayout = true;
-        int squareSize = Math.max(170, Math.min(Math.min(width - 20, height - 20), Math.min(width * 78 / 100, height * 92 / 100)));
+        int squareSize = Math.max(170, Math.min(Math.min(width - 20, height - 20), Math.min(width * 50 / 100, height * 52 / 100)));
         panelW = squareSize;
         panelH = squareSize;
         panelX = RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX));
