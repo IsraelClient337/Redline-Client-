@@ -55,11 +55,11 @@ public final class RedlineClickGui extends Screen {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
                     "Компактный интерфейс", "Подсветка игроков", "X-Ray", "Fulbright", "Хитбоксы игроков", "Китайская шляпа",
-                    "Следы снарядов", "Частицы", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
+                    "Следы снарядов", "Частицы", "Сетевые частицы GUI", "Кубы вокруг игрока", "Lunaris Theme Pack", "Автобег", "Spider", "Без урона от падения",
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
-                    "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles",
+                    "Criticals", "Auto Weapon", "Auto Totem", "Задержка Auto Totem", "Дальность KillAura", "Угол Aim Assist", "Target Selector", "Combo Counter", "Hit Particles",
                     "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы",
@@ -110,6 +110,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Китайская шляпа", "Отображает декоративную шляпу", () -> RedlineConfig.chinaHat, () -> RedlineConfig.chinaHat = !RedlineConfig.chinaHat));
                 list.add(s("Следы снарядов", "Показывает следы летящих снарядов", () -> RedlineConfig.projectileTrails, () -> RedlineConfig.projectileTrails = !RedlineConfig.projectileTrails));
                 list.add(s("Частицы", "Включает визуальные частицы", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
+                list.add(s("Сетевые частицы GUI", "Летающие шарики, соединённые линиями на фоне меню", () -> RedlineConfig.networkParticles, () -> RedlineConfig.networkParticles = !RedlineConfig.networkParticles));
+                list.add(s("Кубы вокруг игрока", "Золотые кубики вращаются вокруг игрока в радиусе 5 блоков", () -> RedlineConfig.cubeOrbit, () -> RedlineConfig.cubeOrbit = !RedlineConfig.cubeOrbit));
                 list.add(s("Размер пикселя", "Нажмите, чтобы изменить размер: " + RedlineConfig.pixelSize + " px", () -> true, () -> RedlineConfig.pixelSize = RedlineConfig.pixelSize >= 8 ? 1 : RedlineConfig.pixelSize + 1));
                 list.add(s("Player Trail", "Плавный след за игроками в радиусе до 25 блоков", () -> RedlineConfig.playerTrail, () -> RedlineConfig.playerTrail = !RedlineConfig.playerTrail));
                 list.add(s("Jump Circle", "Кольцо в момент прыжка", () -> RedlineConfig.jumpCircle, () -> RedlineConfig.jumpCircle = !RedlineConfig.jumpCircle));
@@ -163,6 +165,9 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Criticals", "Помощь с критическими ударами", () -> RedlineConfig.criticals, () -> RedlineConfig.criticals = !RedlineConfig.criticals));
                 list.add(s("Auto Weapon", "Выбор подходящего оружия; не переключает во время еды", () -> RedlineConfig.autoWeapon, () -> RedlineConfig.autoWeapon = !RedlineConfig.autoWeapon));
                 list.add(s("Auto Totem", "Автоматически ставит тотем в левую руку, если он есть в инвентаре", () -> RedlineConfig.autoTotem, () -> RedlineConfig.autoTotem = !RedlineConfig.autoTotem));
+                list.add(s("Задержка Auto Totem", "Интервал между заменами тотема: " + RedlineConfig.autoTotemDelayTicks + " тиков", () -> true, () -> RedlineConfig.autoTotemDelayTicks = RedlineConfig.autoTotemDelayTicks >= 40 ? 2 : RedlineConfig.autoTotemDelayTicks + 2));
+                list.add(s("Дальность KillAura", "Радиус поиска и атаки: " + String.format(java.util.Locale.ROOT, "%.1f", RedlineConfig.killAuraRange) + " блока", () -> true, () -> RedlineConfig.killAuraRange = RedlineConfig.killAuraRange >= 6.0F ? 3.0F : RedlineConfig.killAuraRange + 0.5F));
+                list.add(s("Угол Aim Assist", "Ширина угла наведения: " + Math.round(RedlineConfig.aimAssistFov) + "°", () -> true, () -> RedlineConfig.aimAssistFov = RedlineConfig.aimAssistFov >= 90.0F ? 15.0F : RedlineConfig.aimAssistFov + 5.0F));
                 list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
                 list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
                 list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
@@ -243,6 +248,42 @@ public final class RedlineClickGui extends Screen {
         scroll = Math.max(0, Math.min(scroll, maxScroll));
     }
 
+    private void renderNetworkParticles(DrawContext ctx) {
+        int left = panelX + sideW + 8;
+        int right = panelX + panelW - 30;
+        int top = panelY + 56;
+        int bottom = panelY + panelH - 48;
+        int width = right - left;
+        int height = bottom - top;
+        if (width < 40 || height < 40) return;
+        int count = RedlineConfig.lowEffects ? 8 : 16;
+        int[] xs = new int[count];
+        int[] ys = new int[count];
+        double time = System.nanoTime() / 1_000_000_000.0;
+        for (int i = 0; i < count; i++) {
+            double phase = i * 2.399963229728653;
+            double nx = 0.5 + Math.sin(time * 0.34 + phase) * 0.43;
+            double ny = 0.5 + Math.cos(time * 0.27 + phase * 1.31) * 0.43;
+            xs[i] = left + (int) (nx * width);
+            ys[i] = top + (int) (ny * height);
+        }
+        for (int i = 0; i < count; i++) {
+            for (int j = i + 1; j < count; j++) {
+                int dx = xs[j] - xs[i];
+                int dy = ys[j] - ys[i];
+                double distanceSquared = (double) dx * dx + (double) dy * dy;
+                if (distanceSquared > 82.0 * 82.0) continue;
+                int steps = Math.max(1, Math.max(Math.abs(dx), Math.abs(dy)) / 3);
+                for (int step = 0; step <= steps; step++) {
+                    int px = xs[i] + dx * step / steps;
+                    int py = ys[i] + dy * step / steps;
+                    ctx.fill(px, py, px + 1, py + 1, 0x55FFD34F);
+                }
+            }
+            ctx.fill(xs[i] - 2, ys[i] - 2, xs[i] + 3, ys[i] + 3, 0xBFFFD45A);
+        }
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
@@ -255,6 +296,7 @@ public final class RedlineClickGui extends Screen {
         ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xE516181E);
         ctx.fill(panelX + 8, panelY + 45, panelX + sideW - 8, panelY + 46, 0xFF353943);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF353943);
+        if (RedlineConfig.networkParticles) renderNetworkParticles(ctx);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
         float spin = logoAngle + (toggleSpin > 0.0F ? (180.0F - toggleSpin) * 2.0F : 0.0F);
@@ -320,7 +362,7 @@ public final class RedlineClickGui extends Screen {
             int cardH = rowHeight - (compactLayout ? 4 : 6);
             ctx.fill(contentX, y, contentX + contentW - 14, y + cardH, hover ? CARD_HOVER : CARD);
             ctx.fill(contentX, y, contentX + 3, y + cardH, enabled ? accentColor() : 0xFF414651);
-            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") ? 132 : 18);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Задержка Auto Totem") || setting.name().equals("Дальность KillAura") || setting.name().equals("Угол Aim Assist") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             ctx.drawTextWithShadow(textRenderer, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
@@ -330,6 +372,15 @@ public final class RedlineClickGui extends Screen {
             if (setting.name().equals("Выбор звука")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineHitSounds.getStyleName(), contentX + contentW - 124, y + 23, accentColor());
                 ctx.drawTextWithShadow(textRenderer, "▼", contentX + contentW - 24, y + 23, accentColor());
+            }
+            if (setting.name().equals("Задержка Auto Totem")) {
+                ctx.drawTextWithShadow(textRenderer, RedlineConfig.autoTotemDelayTicks + " T", contentX + contentW - 75, y + 23, accentColor());
+            }
+            if (setting.name().equals("Дальность KillAura")) {
+                ctx.drawTextWithShadow(textRenderer, String.format(java.util.Locale.ROOT, "%.1f B", RedlineConfig.killAuraRange), contentX + contentW - 88, y + 23, accentColor());
+            }
+            if (setting.name().equals("Угол Aim Assist")) {
+                ctx.drawTextWithShadow(textRenderer, Math.round(RedlineConfig.aimAssistFov) + "°", contentX + contentW - 75, y + 23, accentColor());
             }
             if (setting.name().equals("Размер пикселя")) {
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, accentColor());
