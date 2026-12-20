@@ -156,7 +156,7 @@ public final class RedlineClickGui extends Screen {
             }
             case 5 -> {
                 list.add(s("Киллаура", "Наводится на ближайшую цель и атакует её", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
-                list.add(s("Скорость килки", "Перетащи ползунок: 1–40 CPS; реальная скорость зависит от перезарядки оружия", () -> true, () -> {}));
+                list.add(s("Скорость килки", "Перетащи ползунок: 1–100 CPS; фактическая скорость ограничена игровым тиком и перезарядкой", () -> true, () -> {}));
                 list.add(s("CPS Counter", "Счётчик атак в секунду", () -> RedlineConfig.cpsCounter, () -> RedlineConfig.cpsCounter = !RedlineConfig.cpsCounter));
                 list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
@@ -337,7 +337,7 @@ public final class RedlineClickGui extends Screen {
                 int sy = y + (compactLayout ? 31 : 43);
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.killAuraCps + " CPS", sx, y + (compactLayout ? 7 : 11), accentColor());
                 ctx.fill(sx, sy, sx + sw, sy + 5, 0xFF5A4824);
-                int filled = Math.round(sw * (RedlineConfig.killAuraCps - 1) / 39.0F);
+                int filled = Math.round(sw * (RedlineConfig.killAuraCps - 1) / 99.0F);
                 ctx.fill(sx, sy, sx + filled, sy + 5, accentColor());
                 ctx.fill(sx + filled - 4, sy - 3, sx + filled + 5, sy + 8, TEXT);
             }
@@ -620,7 +620,7 @@ public final class RedlineClickGui extends Screen {
 
     private static void setKillAuraCpsFromMouse(double mouseX, int sliderX, int sliderWidth) {
         double normalized = Math.max(0.0, Math.min(1.0, (mouseX - sliderX) / sliderWidth));
-        RedlineConfig.killAuraCps = Math.max(1, Math.min(40, 1 + (int) Math.round(normalized * 39.0)));
+        RedlineConfig.killAuraCps = Math.max(1, Math.min(100, 1 + (int) Math.round(normalized * 99.0)));
     }
 
     @Override
