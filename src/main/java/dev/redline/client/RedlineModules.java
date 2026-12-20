@@ -33,6 +33,9 @@ public final class RedlineModules {
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
     private static boolean noFallActive;
+    private static boolean noFallPacketSent;
+    private static boolean wasHorizontallyColliding;
+    private static int lastStepTick = -100;
     private static boolean wasOnGround = true;
     private static int lastVisualTick = -1;
     private static Integer savedMaxFps;
@@ -144,9 +147,18 @@ public final class RedlineModules {
             }
         }
 
-        if (RedlineConfig.step && self.isOnGround() && self.horizontalCollision && self.forwardSpeed > 0.02F) {
-            self.jump();
+        boolean wallContact = self.horizontalCollision && self.forwardSpeed > 0.02F;
+        if (RedlineConfig.step && self.isOnGround() && wallContact && !wasHorizontallyColliding
+                && self.age - lastStepTick >= 8) {
+            var front = self.getBlockPos().offset(self.getHorizontalFacing());
+            var obstacle = client.world.getBlockState(front);
+            var spaceAbove = client.world.getBlockState(front.up());
+            if (obstacle.isSolidBlock(client.world, front) && spaceAbove.isAir()) {
+                self.jump();
+                lastStepTick = self.age;
+            }
         }
+        wasHorizontallyColliding = wallContact;
 
         if (RedlineConfig.aimAssist && !RedlineConfig.killAura) {
             // Prefer the entity under the crosshair; otherwise acquire the nearest
@@ -216,15 +228,19 @@ public final class RedlineModules {
         // next movement update grounded once the configured threshold is reached.
         if (!RedlineConfig.noFall) {
             noFallActive = false;
-        } else if (!self.isOnGround() && self.fallDistance > 2.5F) {
+            noFallPacketSent = false;
+        } else if (self.isOnGround()) {
+            noFallActive = false;
+            noFallPacketSent = false;
+        } else if (self.fallDistance > 2.5F) {
             noFallActive = true;
         }
-        if (noFallActive && client.getNetworkHandler() != null) {
-            // Send the vanilla on-ground movement flag while falling; servers with
-            // strict anti-cheat may reject this client-side protection.
+        if (noFallActive && !noFallPacketSent && client.getNetworkHandler() != null) {
+            // Send at most one ground-flag packet per fall. Repeating it every tick
+            // can trigger server movement corrections/rubber-banding.
             client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true, false));
+            noFallPacketSent = true;
             self.fallDistance = 0.0F;
-            if (self.isOnGround()) noFallActive = false;
         }
 
 
