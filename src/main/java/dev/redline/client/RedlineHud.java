@@ -17,7 +17,7 @@ public final class RedlineHud {
     private static float lastAttackCooldown = 1.0F;
     private static float lastDamage;
     private static int damageTicks;
-    private static final int RED = 0xFFF20D3A;
+    private static final int RED = 0xFFFFC928;
     private RedlineHud() {}
 
     public static void tick(MinecraftClient client) {
