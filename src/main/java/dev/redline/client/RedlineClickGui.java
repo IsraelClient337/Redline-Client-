@@ -425,9 +425,10 @@ public final class RedlineClickGui extends Screen {
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            int cols = pw < 250 ? 1 : 2;
+            // Keep the click targets on the exact same grid as the rendered sound cards.
+            int cols = pw < 190 ? 1 : (pw < 270 ? 2 : 3);
             int cellW = (pw - 28) / cols;
-            int cellH = 34;
+            int cellH = 25;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
                 int row = n / cols;
