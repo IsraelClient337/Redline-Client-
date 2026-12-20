@@ -78,8 +78,11 @@ public final class RedlineHitSounds {
             Integer previousHurtTime = LAST_HURT_TIME.put(id, hurtTime);
 
             // Play only on a fresh hurt-time edge or a confirmed health decrease.
-            boolean tookHit = previousHurtTime != null && hurtTime > 0
-                    && (previousHurtTime == 0 || hurtTime > previousHurtTime);
+            Integer attackTick = RECENT_LOCAL_ATTACKS.get(id);
+            boolean damagedByLocalPlayer = attackTick != null && client.player.age - attackTick >= 0
+                    && client.player.age - attackTick <= 12;
+            boolean tookHit = hurtTime > 0 && ((previousHurtTime == null && damagedByLocalPlayer)
+                    || (previousHurtTime != null && (previousHurtTime == 0 || hurtTime > previousHurtTime)));
             boolean lostHealth = previousHealth != null && health < previousHealth - 0.01F;
             if (tookHit || lostHealth) {
                 float damage = previousHealth == null ? 0.0F : Math.max(0.0F, previousHealth - health);
@@ -100,9 +103,6 @@ public final class RedlineHitSounds {
                                 Math.cos(angle) * 0.12, 0.10, Math.sin(angle) * 0.12);
                     }
                 }
-                Integer attackTick = RECENT_LOCAL_ATTACKS.get(id);
-                boolean damagedByLocalPlayer = attackTick != null && client.player.age - attackTick >= 0
-                        && client.player.age - attackTick <= 10;
                 if (RedlineConfig.hitSounds && damagedByLocalPlayer) playSelected(client);
             }
         }
