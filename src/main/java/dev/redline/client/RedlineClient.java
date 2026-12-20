@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class RedlineClient implements ClientModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("ISRAEL_CLIENT");
+    private static final Logger LOGGER = LoggerFactory.getLogger("LUNARIS");
     private static final Set<String> REPORTED_FAILURES = new HashSet<>();
     private static boolean lastHitboxEspState = false;
     private static boolean hitboxEspSynced = false;
@@ -175,7 +175,7 @@ public final class RedlineClient implements ClientModInitializer {
             action.run();
         } catch (RuntimeException exception) {
             if (REPORTED_FAILURES.add(feature)) {
-                LOGGER.error("ISRAEL CLIENT callback failed: {}", feature, exception);
+                LOGGER.error("LUNARIS callback failed: {}", feature, exception);
             }
         }
     }
