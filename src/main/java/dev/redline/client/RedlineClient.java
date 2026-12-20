@@ -92,6 +92,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("X-Ray state sync", RedlineClient::syncXray);
             safe("Fulbright state sync", () -> RedlineFulbright.sync(client));
             safe("hit sounds", () -> RedlineHitSounds.tick(client));
+            safe("module keybinds", () -> RedlineClickGui.tickModuleBinds(client));
 
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new RedlineClickGui());
