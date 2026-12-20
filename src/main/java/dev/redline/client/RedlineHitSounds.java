@@ -126,7 +126,8 @@ public final class RedlineHitSounds {
     }
 
     public static void playPreview() {
-        playSelected(MinecraftClient.getInstance());
+        // Preview must also work from menus where no player/world exists.
+        playSelected(MinecraftClient.getInstance(), true);
     }
 
     public static String getStyleName() {
@@ -142,20 +143,24 @@ public final class RedlineHitSounds {
     }
 
     private static void playSelected(MinecraftClient client) {
-        if (client == null || client.player == null || client.world == null
-                || client.getSoundManager() == null || !RedlineConfig.hitSounds && !RedlineConfig.hitParticles) return;
+        playSelected(client, false);
+    }
+
+    private static void playSelected(MinecraftClient client, boolean preview) {
+        if (client == null || client.getSoundManager() == null) return;
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
 
         long now = System.nanoTime();
-        // If the previous sound is still playing, discard this trigger immediately.
-        if (activeSound != null && client.getSoundManager().isPlaying(activeSound)) return;
-        // Enforce 300 ms between starts even when the previous clip was shorter.
-        if (now < nextAllowedPlayNanos) return;
+        // A preview is an explicit user action: don't let the hit cooldown or
+        // a previous clip silently swallow it. Normal combat sounds stay throttled.
+        if (!preview) {
+            if (activeSound != null && client.getSoundManager().isPlaying(activeSound)) return;
+            if (now < nextAllowedPlayNanos) return;
+        }
 
-        // Play as a UI/master sound so distance, occlusion and target position
-        // cannot mute the feedback. A single active clip is allowed at a time.
+        // UI/master playback is independent of target distance and works in menus.
         activeSound = PositionedSoundInstance.ui(SOUNDS[index], 1.0F, volume);
         client.getSoundManager().play(activeSound);
         nextAllowedPlayNanos = now + COOLDOWN_NANOS;
