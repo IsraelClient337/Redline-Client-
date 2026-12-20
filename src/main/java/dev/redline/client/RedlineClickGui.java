@@ -43,7 +43,7 @@ public final class RedlineClickGui extends Screen {
     private boolean soundPickerOpen;
     private boolean searchActive;
     private String searchQuery = "";
-    private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar;
+    private boolean draggingPanel, draggingResize, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingCpsSlider;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
@@ -164,7 +164,7 @@ public final class RedlineClickGui extends Screen {
             }
             case 5 -> {
                 list.add(s("Киллаура", "Наводится на ближайшую цель и атакует её", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
-                list.add(s("Скорость килки", "Нажми, чтобы выбрать скорость от 1 до 20 CPS", () -> true, () -> RedlineConfig.killAuraCps = RedlineConfig.killAuraCps >= 20 ? 1 : RedlineConfig.killAuraCps + 1));
+                list.add(s("Скорость килки", "Ползунок 1–100 CPS; на 100 — «НАВЕРНЯКА»", () -> true, () -> RedlineConfig.killAuraCps = RedlineConfig.killAuraCps >= 100 ? 1 : RedlineConfig.killAuraCps + 1));
                 list.add(s("CPS Counter", "Счётчик атак в секунду", () -> RedlineConfig.cpsCounter, () -> RedlineConfig.cpsCounter = !RedlineConfig.cpsCounter));
                 list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
@@ -328,7 +328,15 @@ public final class RedlineClickGui extends Screen {
                 ctx.drawTextWithShadow(textRenderer, RedlineConfig.pixelSize + " PX", contentX + contentW - 105, y + 23, accentColor());
             }
             if (setting.name().equals("Скорость килки")) {
-                ctx.drawTextWithShadow(textRenderer, RedlineConfig.killAuraCps + " CPS  ›", contentX + contentW - 105, y + 23, accentColor());
+                String cpsLabel = RedlineConfig.killAuraCps >= 100 ? "НАВЕРНЯКА" : RedlineConfig.killAuraCps + " CPS";
+                ctx.drawTextWithShadow(textRenderer, cpsLabel, contentX + contentW - 105, y + 14, accentColor());
+                int cpsX = contentX + contentW - 115;
+                int cpsY = y + 37;
+                int cpsW = 92;
+                ctx.fill(cpsX, cpsY, cpsX + cpsW, cpsY + 4, 0xFF34495E);
+                ctx.fill(cpsX, cpsY, cpsX + Math.round(cpsW * (RedlineConfig.killAuraCps - 1) / 99.0F), cpsY + 4, accentColor());
+                int cpsThumb = cpsX + Math.round(cpsW * (RedlineConfig.killAuraCps - 1) / 99.0F);
+                ctx.fill(cpsThumb - 3, cpsY - 3, cpsThumb + 4, cpsY + 7, TEXT);
             }
             if (setting.name().equals("Громкость звука")) {
                 int vx = contentX + contentW - 115;
@@ -423,7 +431,6 @@ public final class RedlineClickGui extends Screen {
                     RedlineConfig.save();
                     soundPickerOpen = false;
                     RedlineHitSounds.playPreview();
-                    RedlineUiSound.play(true);
                     return true;
                 }
             }
@@ -489,6 +496,17 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
+                if (setting.name().equals("Скорость килки")) {
+                    int cpsX = contentX + contentW - 115;
+                    int cpsY = y + 29;
+                    if (mouseX >= cpsX - 5 && mouseX <= cpsX + 98 && mouseY >= cpsY && mouseY <= cpsY + 16) {
+                        draggingCpsSlider = true;
+                        RedlineConfig.killAuraCps = Math.max(1, Math.min(100,
+                                1 + Math.round((float) ((mouseX - cpsX) / 92.0) * 99.0F)));
+                        RedlineConfig.save();
+                        return true;
+                    }
+                }
                 if (setting.name().equals("Выбор звука")) {
                     soundPickerOpen = true;
                     RedlineUiSound.play(false);
@@ -500,7 +518,9 @@ public final class RedlineClickGui extends Screen {
                     return true;
                 }
                 if (setting.name().equals("Скорость килки")) {
-                    RedlineConfig.killAuraCps = RedlineConfig.killAuraCps >= 20 ? 1 : RedlineConfig.killAuraCps + 1;
+                    int cpsX = contentX + contentW - 115;
+                    RedlineConfig.killAuraCps = Math.max(1, Math.min(100,
+                            1 + Math.round((float) ((mouseX - cpsX) / 92.0) * 99.0F)));
                 } else if (setting.name().equals("Громкость звука")) {
                     int vx = contentX + contentW - 115;
                     RedlineConfig.hitSoundVolume = Math.max(0.0F, Math.min(1.0F, (float) ((mouseX - vx) / 92.0)));
@@ -571,6 +591,13 @@ public final class RedlineClickGui extends Screen {
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseX = click.x();
         double mouseY = click.y();
+        if (draggingCpsSlider) {
+            int cpsX = contentX + contentW - 115;
+            RedlineConfig.killAuraCps = Math.max(1, Math.min(100,
+                    1 + Math.round((float) ((mouseX - cpsX) / 92.0) * 99.0F)));
+            RedlineConfig.save();
+            return true;
+        }
         if (draggingResize) {
             panelW = Math.max(compactLayout ? 210 : 280, Math.min(width - panelX, (int) mouseX - panelX));
             panelH = Math.max(compactLayout ? 170 : 220, Math.min(height - panelY, (int) mouseY - panelY));
@@ -621,6 +648,7 @@ public final class RedlineClickGui extends Screen {
         }
         draggingPanel = false;
         draggingResize = false;
+        draggingCpsSlider = false;
         draggingSettingsScrollbar = false;
         draggingCategoryScrollbar = false;
         return super.mouseReleased(click);
