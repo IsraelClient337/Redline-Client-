@@ -268,7 +268,7 @@ public final class RedlineModules {
                     if (client.interactionManager != null
                             && self.distanceTo(target) <= AIM_RANGE
                             && self.canSee(target)
-                            && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                            && self.getAttackCooldownProgress(0.5F) >= 0.90F
                             && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(20, RedlineConfig.killAuraCps)))
                             && prepareCriticalAttack(self, target)) {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
