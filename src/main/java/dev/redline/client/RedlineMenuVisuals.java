@@ -41,7 +41,7 @@ public final class RedlineMenuVisuals {
         var renderer = MinecraftClient.getInstance().textRenderer;
         int left = Math.max(12, width * 7 / 100);
         int top = Math.max(12, height * 7 / 100);
-        context.drawTextWithShadow(renderer, "REDLINE CLIENT", left, top, BLUE);
+        context.drawTextWithShadow(renderer, "ISRAEL CLIENT", left, top, BLUE);
     }
 
     public static void renderModernButtons(DrawContext context, List<? extends ClickableWidget> buttons, int mouseX, int mouseY) {
