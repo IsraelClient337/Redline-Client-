@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class RedlineConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("redline-client.json");
@@ -89,6 +91,7 @@ public final class RedlineConfig {
     public static int guiHeightPercent = 70;
     public static int guiX = -1;
     public static int guiY = -1;
+    public static final Map<String, Integer> moduleKeyBinds = new HashMap<>();
     public static String savedParticlesMode = "ALL";
     public static boolean savedEntityShadows = true;
     public static double savedEntityDistance = 1.0;
@@ -198,6 +201,14 @@ public final class RedlineConfig {
                 savedCloudRenderMode = json.get("savedCloudRenderMode").getAsString();
             if (json.has("watermarkX")) watermarkX = json.get("watermarkX").getAsInt();
             if (json.has("watermarkY")) watermarkY = json.get("watermarkY").getAsInt();
+            moduleKeyBinds.clear();
+            if (json.has("moduleKeyBinds") && json.get("moduleKeyBinds").isJsonObject()) {
+                JsonObject binds = json.getAsJsonObject("moduleKeyBinds");
+                for (String name : binds.keySet()) {
+                    if (binds.get(name).isJsonPrimitive() && binds.get(name).getAsJsonPrimitive().isNumber())
+                        moduleKeyBinds.put(name, binds.get(name).getAsInt());
+                }
+            }
         } catch (Exception ignored) {
             // Keep safe defaults if the file is missing, malformed, or partially written.
         }
@@ -294,6 +305,9 @@ public final class RedlineConfig {
         json.addProperty("savedCloudRenderMode", savedCloudRenderMode);
         json.addProperty("watermarkX", watermarkX);
         json.addProperty("watermarkY", watermarkY);
+        JsonObject binds = new JsonObject();
+        moduleKeyBinds.forEach(binds::addProperty);
+        json.add("moduleKeyBinds", binds);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
