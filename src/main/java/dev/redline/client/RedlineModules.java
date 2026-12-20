@@ -7,6 +7,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -69,7 +70,8 @@ public final class RedlineModules {
 
         // Combat awareness helpers: lightweight action-bar alerts, no entity scans beyond five blocks.
         if (RedlineConfig.armorAlert && self.age - lastArmorAlertTick >= 60) {
-            for (var armorStack : self.getArmorItems()) {
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                var armorStack = self.getEquippedStack(slot);
                 if (!armorStack.isEmpty() && armorStack.getMaxDamage() > 0
                         && armorStack.getMaxDamage() - armorStack.getDamage() <= armorStack.getMaxDamage() * 0.15F) {
                     self.sendMessage(net.minecraft.text.Text.literal("§c⚠ Броня почти сломана!"), true);
