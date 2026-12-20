@@ -235,12 +235,15 @@ public final class RedlineModules {
         } else if (self.fallDistance > 2.5F) {
             noFallActive = true;
         }
-        if (noFallActive && !noFallPacketSent && client.getNetworkHandler() != null) {
-            // Send at most one ground-flag packet per fall. Repeating it every tick
-            // can trigger server movement corrections/rubber-banding.
-            client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true, false));
-            noFallPacketSent = true;
-            self.fallDistance = 0.0F;
+        if (noFallActive && !noFallPacketSent && self.getVelocity().y < 0.0D
+                && client.getNetworkHandler() != null) {
+            // Send the ground flag just before contact with a solid floor, not halfway through a fall.
+            var floorPos = self.getBlockPos().down();
+            if (client.world.getBlockState(floorPos).isSolidBlock(client.world, floorPos)) {
+                client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(true, false));
+                noFallPacketSent = true;
+                self.fallDistance = 0.0F;
+            }
         }
 
 
@@ -288,7 +291,7 @@ public final class RedlineModules {
                             && self.canSee(target)
                             && isAimedAt(self, target)
                             && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                            && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(20, RedlineConfig.killAuraCps)))
+                            && self.age - lastAuraAttackTick >= Math.max(1, 20 / Math.max(1, Math.min(100, RedlineConfig.killAuraCps)))
                             && prepareCriticalAttack(self, target)) {
                         if (RedlineConfig.autoWeapon) selectBestWeapon(self);
                         client.interactionManager.attackEntity(self, target);
