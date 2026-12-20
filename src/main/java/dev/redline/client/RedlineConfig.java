@@ -165,10 +165,10 @@ public final class RedlineConfig {
             optimizationDefaultMigrated = true;
             killAura = readBoolean(json, "killAura", false);
             if (json.has("killAuraCps")) killAuraCps = Math.max(1, Math.min(100, json.get("killAuraCps").getAsInt()));
-            if (json.has("handOffsetX")) handOffsetX = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetX").getAsFloat()));
-            if (json.has("handOffsetY")) handOffsetY = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetY").getAsFloat()));
+            if (json.has("handOffsetX")) handOffsetX = Math.max(-1.5F, Math.min(1.5F, json.get("handOffsetX").getAsFloat()));
+            if (json.has("handOffsetY")) handOffsetY = Math.max(-1.5F, Math.min(1.5F, json.get("handOffsetY").getAsFloat()));
             if (json.has("handOffsetZ")) handOffsetZ = Math.max(-0.5F, Math.min(0.5F, json.get("handOffsetZ").getAsFloat()));
-            if (json.has("handScale")) handScale = Math.max(0.5F, Math.min(2.5F, json.get("handScale").getAsFloat()));
+            if (json.has("handScale")) handScale = Math.max(0.25F, Math.min(4.0F, json.get("handScale").getAsFloat()));
             playerEsp = readBoolean(json, "playerEsp", false);
             xray = readBoolean(json, "xray", false);
             fulbright = readBoolean(json, "fulbright", false);
