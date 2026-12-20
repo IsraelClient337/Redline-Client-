@@ -11,6 +11,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.block.Blocks;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.screen.slot.SlotActionType;
@@ -22,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class RedlineModules {
-    private static final double AIM_RANGE = 4.2D;
+    private static int lastCubeOrbitTick = -1;
     private static final float MAX_YAW_STEP = 10.0F;
     private static final float MAX_PITCH_STEP = 8.0F;
     private static final float AIM_SMOOTHING = 0.30F;
@@ -170,7 +172,7 @@ public final class RedlineModules {
                 float targetPitch = (float)(-(MathHelper.atan2(ay, ah) * (180.0D / Math.PI)));
                 float yawDelta = MathHelper.wrapDegrees(targetYaw - self.getYaw());
                 float pitchDelta = MathHelper.wrapDegrees(targetPitch - self.getPitch());
-                if (Math.abs(yawDelta) <= 35.0F && Math.abs(pitchDelta) <= 30.0F) {
+                if (Math.abs(yawDelta) <= RedlineConfig.aimAssistFov && Math.abs(pitchDelta) <= RedlineConfig.aimAssistFov * 0.85F) {
                     self.setYaw(self.getYaw() + MathHelper.clamp(yawDelta * 0.08F, -2.0F, 2.0F));
                     self.setPitch(MathHelper.clamp(self.getPitch()
                             + MathHelper.clamp(pitchDelta * 0.08F, -1.5F, 1.5F), -90.0F, 90.0F));
@@ -187,7 +189,7 @@ public final class RedlineModules {
 
         if (RedlineConfig.triggerBot && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
-                && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                && self.distanceTo(target) <= RedlineConfig.killAuraRange && self.getAttackCooldownProgress(0.5F) >= 1.0F
                 && prepareCriticalAttack(self, target) && client.interactionManager != null) {
             if (RedlineConfig.autoWeapon && !self.isUsingItem()) selectBestWeapon(self);
             client.interactionManager.attackEntity(self, target);
@@ -251,6 +253,21 @@ public final class RedlineModules {
                     entity -> !entity.isRemoved())) {
                 client.particleManager.addParticle(ParticleTypes.CRIT,
                         projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
+            }
+        }
+
+        // Gold block fragments are emitted at points on a five-block orbit around the local player.
+        // The effect is client-side only and is throttled to keep mobile rendering inexpensive.
+        if (RedlineConfig.cubeOrbit && !RedlineConfig.lowEffects && self.age % 2 == 0
+                && lastCubeOrbitTick != self.age) {
+            lastCubeOrbitTick = self.age;
+            BlockStateParticleEffect cube = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.GOLD_BLOCK.getDefaultState());
+            for (int i = 0; i < 8; i++) {
+                double angle = self.age * 0.055D + i * (Math.PI * 2.0D / 8.0D);
+                double x = self.getX() + Math.cos(angle) * 5.0D;
+                double z = self.getZ() + Math.sin(angle) * 5.0D;
+                double y = self.getY() + 0.85D + Math.sin(angle * 2.0D) * 0.45D;
+                client.particleManager.addParticle(cube, x, y, z, 0.0D, 0.015D, 0.0D);
             }
         }
 
