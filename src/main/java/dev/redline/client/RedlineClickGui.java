@@ -244,10 +244,9 @@ public final class RedlineClickGui extends Screen {
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         RedlineMenuVisuals.renderClickGuiBackdrop(ctx, width, height);
-        RedlineMenuVisuals.renderClickGuiBackdrop(ctx, width, height);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xE6100D05);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF5101B29);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xF51B1508);
         ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
