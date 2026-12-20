@@ -48,6 +48,10 @@ public final class RedlineClickGui extends Screen {
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
 
+    private static int soundPickerColumns(int pickerWidth) {
+        return pickerWidth < 190 ? 1 : (pickerWidth < 270 ? 2 : 3);
+    }
+
     private boolean hasSwitch(String name) {
         return switch (name) {
             case "Счётчик FPS", "Координаты", "Броня", "Пинг", "Направление", "Скорость", "Биом", "Время мира",
@@ -79,7 +83,7 @@ public final class RedlineClickGui extends Screen {
     }
 
     public RedlineClickGui() {
-        super(Text.literal("REDLINE CLIENT"));
+        super(Text.literal("Israel Client"));
     }
 
     private List<Setting> settings() {
@@ -368,7 +372,7 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(px, py, px + pw, py + 3, accentColor());
             ctx.drawTextWithShadow(textRenderer, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             ctx.drawTextWithShadow(textRenderer, "×", px + pw - 20, py + 13, MUTED);
-            int cols = pw < 190 ? 1 : (pw < 270 ? 2 : 3);
+            int cols = soundPickerColumns(pw);
             int cellW = (pw - 28) / cols;
             int cellH = 25;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
@@ -384,7 +388,7 @@ public final class RedlineClickGui extends Screen {
         }
 
         ctx.fill(panelX + 14, panelY + panelH - 43, panelX + panelW - 14, panelY + panelH - 42, 0xFF26394D);
-        ctx.drawTextWithShadow(textRenderer, fitText("REDLINE CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
+        ctx.drawTextWithShadow(textRenderer, fitText("ISRAEL CLIENT  •  FABRIC 1.21.11", panelW - 130), panelX + 18, panelY + panelH - 27, MUTED);
         ctx.drawTextWithShadow(textRenderer, "СОХРАНИТЬ", panelX + panelW - 76, panelY + panelH - 27, TEXT);
         ctx.fill(panelX + panelW - 13, panelY + panelH - 4, panelX + panelW - 4, panelY + panelH - 2, accentColor());
         ctx.fill(panelX + panelW - 7, panelY + panelH - 10, panelX + panelW - 4, panelY + panelH - 2, accentColor());
@@ -401,15 +405,15 @@ public final class RedlineClickGui extends Screen {
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            int cols = pw < 250 ? 1 : 2;
+            int cols = soundPickerColumns(pw);
             int cellW = (pw - 28) / cols;
-            int cellH = 34;
+            int cellH = 25;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
                 int row = n / cols;
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
-                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 29) {
+                if (mouseX >= cx && mouseX <= cx + cellW - 6 && mouseY >= cy && mouseY <= cy + 21) {
                     RedlineConfig.hitSoundStyle = n;
                     RedlineConfig.save();
                     soundPickerOpen = false;
