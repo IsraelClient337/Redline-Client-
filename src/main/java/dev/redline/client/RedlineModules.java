@@ -11,6 +11,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.block.Blocks;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.screen.slot.SlotActionType;
@@ -61,6 +63,23 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        // Small 3D block-cube particles fall around the player while the visual
+        // particle option is enabled. A strict tick budget keeps this inexpensive.
+        if (RedlineConfig.particles && !RedlineConfig.lowEffects && self.age % 5 == 0) {
+            for (int cube = 0; cube < 2; cube++) {
+                double phase = self.age * 0.19D + cube * Math.PI;
+                double x = self.getX() + Math.sin(phase) * (3.5D + cube * 1.8D);
+                double z = self.getZ() + Math.cos(phase * 0.83D) * (3.5D + cube * 1.8D);
+                double y = self.getY() + 7.0D + cube * 2.5D;
+                var block = ((self.age / 5 + cube) % 3 == 0)
+                        ? Blocks.RED_CONCRETE.getDefaultState()
+                        : Blocks.YELLOW_CONCRETE.getDefaultState();
+                var cubeParticle = new BlockStateParticleEffect(ParticleTypes.BLOCK, block);
+                client.particleManager.addParticle(cubeParticle, x, y, z,
+                        Math.sin(phase) * 0.012D, -0.045D, Math.cos(phase) * 0.012D);
+            }
+        }
 
         if (RedlineConfig.autoTotem) equipTotem(client, self);
 
