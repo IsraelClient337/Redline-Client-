@@ -72,6 +72,23 @@ public final class RedlineClickGui extends Screen {
 
     private int accentColor() { return 0xFFFFC928; }
 
+    /** Draw a small isometric solid cube from three shaded faces. */
+    private static void drawCube(DrawContext ctx, int x, int y, int size, int top, int left, int right) {
+        int half = Math.max(2, size / 2);
+        // Left and right side faces.
+        for (int row = 0; row < size; row++) {
+            int inset = row / 2;
+            ctx.fill(x + inset, y + size + row, x + size - inset, y + size + row + 1, left);
+            ctx.fill(x + size + inset, y + size + row, x + size * 2 - inset, y + size + row + 1, right);
+        }
+        // Diamond-shaped top face.
+        for (int row = 0; row <= size; row++) {
+            int span = row <= half ? row * 2 : (size - row) * 2;
+            int start = x + size - span;
+            ctx.fill(start, y + row, x + size + span + 1, y + row + 1, top);
+        }
+    }
+
     private String fitText(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
         if (textRenderer.getWidth(value) <= maxWidth) return value;
@@ -250,14 +267,18 @@ public final class RedlineClickGui extends Screen {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
-        // Quantum-inspired ambient drift: a fixed particle budget, no allocations or world scans.
-        if (RedlineConfig.guiSmoothAnimations) {
-            for (int p = 0; p < 18; p++) {
-                double phase = Math.toRadians(logoAngle * 0.55F + p * 20.0F);
-                int px = Math.floorMod((int) (p * 83 + Math.sin(phase) * 34 + width * (p % 3) / 3), Math.max(1, width));
-                int py = Math.floorMod((int) (p * 47 + Math.cos(phase * 0.8) * 28 + logoAngle * (0.25 + (p % 4) * 0.06)), Math.max(1, height));
-                int alpha = 65 + (int) (45 * (0.5 + 0.5 * Math.sin(phase)));
-                ctx.fill(px, py, px + 2, py + 2, (alpha << 24) | 0x00FFC928);
+        // Animated yellow/red geometric cubes: fixed budget, no world scans or per-frame objects.
+        if (RedlineConfig.guiSmoothAnimations || RedlineConfig.particles) {
+            for (int p = 0; p < 12; p++) {
+                double phase = Math.toRadians(logoAngle * 0.72F + p * 30.0F);
+                int size = 5 + (p % 4) * 2;
+                int px = Math.floorMod((int) (p * 91 + Math.sin(phase) * 42 + width * (p % 3) / 3), Math.max(1, width));
+                int py = Math.floorMod((int) (p * 53 + Math.cos(phase * 0.8) * 32 + logoAngle * (0.18 + (p % 4) * 0.05)), Math.max(1, height));
+                int alpha = 105 + (int) (65 * (0.5 + 0.5 * Math.sin(phase)));
+                int top = (alpha << 24) | 0x00FFE28A;
+                int left = (alpha << 24) | 0x00B8790B;
+                int right = (alpha << 24) | 0x00E34A24;
+                drawCube(ctx, px, py, size, top, left, right);
             }
         }
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
