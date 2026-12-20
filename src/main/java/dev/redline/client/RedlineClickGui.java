@@ -343,7 +343,7 @@ public final class RedlineClickGui extends Screen {
                 int hx = contentX + contentW - 126;
                 int hw = 104;
                 int hy = y + (compactLayout ? 25 : 42);
-                float normalized = (RedlineConfig.handScale - 0.5F) / 2.0F;
+                float normalized = (RedlineConfig.handScale - 0.25F) / 3.75F;
                 ctx.fill(hx, hy, hx + hw, hy + 5, 0xFF5A4824);
                 ctx.fill(hx, hy, hx + Math.round(hw * normalized), hy + 5, accentColor());
                 ctx.fill(hx + Math.round(hw * normalized) - 4, hy - 3, hx + Math.round(hw * normalized) + 5, hy + 8, TEXT);
@@ -621,10 +621,10 @@ public final class RedlineClickGui extends Screen {
         if (draggingHandPosition) {
             // In 1.21.11 Click keeps the original press coordinates during a drag;
             // deltaX/deltaY are the actual per-frame pointer movement.
-            RedlineConfig.handOffsetX = Math.max(-0.5F, Math.min(0.5F,
-                    RedlineConfig.handOffsetX + (float) (deltaX * 0.0045)));
-            RedlineConfig.handOffsetY = Math.max(-0.5F, Math.min(0.5F,
-                    RedlineConfig.handOffsetY + (float) (deltaY * 0.0045)));
+            RedlineConfig.handOffsetX = Math.max(-1.5F, Math.min(1.5F,
+                    RedlineConfig.handOffsetX + (float) (deltaX * 0.02)));
+            RedlineConfig.handOffsetY = Math.max(-1.5F, Math.min(1.5F,
+                    RedlineConfig.handOffsetY + (float) (deltaY * 0.02)));
             RedlineConfig.save();
             return true;
         }
@@ -666,7 +666,7 @@ public final class RedlineClickGui extends Screen {
 
     private static void setHandScaleFromMouse(double mouseX, int sliderX, int sliderWidth) {
         double normalized = Math.max(0.0, Math.min(1.0, (mouseX - sliderX) / sliderWidth));
-        RedlineConfig.handScale = 0.5F + (float) normalized * 2.0F;
+        RedlineConfig.handScale = 0.25F + (float) normalized * 3.75F;
     }
 
     private static void setKillAuraCpsFromMouse(double mouseX, int sliderX, int sliderWidth) {
