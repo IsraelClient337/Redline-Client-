@@ -122,14 +122,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Kill Effect", "Эффект при подтверждённом убийстве", () -> RedlineConfig.killEffect, () -> RedlineConfig.killEffect = !RedlineConfig.killEffect));
                 list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
-                list.add(s("Размер предметов", "Ползунок: уменьшить или увеличить предметы в обеих руках", () -> true, () -> {}));
-                list.add(s("Перемещение предметов", "Зажмите эту область и двигайте мышь, чтобы переместить предметы", () -> true, () -> {}));
-                list.add(s("Сбросить положение рук", "Вернуть стандартное положение и размер", () -> false, () -> {
-                    RedlineConfig.handOffsetX = 0.0F;
-                    RedlineConfig.handOffsetY = 0.0F;
-                    RedlineConfig.handOffsetZ = 0.0F;
-                    RedlineConfig.handScale = 1.0F;
-                }));
+                list.add(s("Настройки рук View Model", "Открывает полноценный редактор рук: нажми V после закрытия меню", () -> false, () -> {}));
             }
             case 2 -> {
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
@@ -518,6 +511,11 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
+                if (setting.name().equals("Настройки рук View Model")) {
+                    if (client != null && client.player != null) client.player.sendMessage(Text.literal("§eView Model: нажми V, чтобы открыть редактор рук"), true);
+                    RedlineUiSound.play(false);
+                    return true;
+                }
                 if (setting.name().equals("Выбор звука")) {
                     soundPickerOpen = true;
                     RedlineUiSound.play(false);
