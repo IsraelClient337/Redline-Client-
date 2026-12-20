@@ -20,8 +20,19 @@ public abstract class HeldItemPositionMixin {
                                         MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
                                         CallbackInfo ci) {
         if (player != null && player == net.minecraft.client.MinecraftClient.getInstance().player) {
+            matrices.push();
             matrices.translate(RedlineConfig.handOffsetX, RedlineConfig.handOffsetY, RedlineConfig.handOffsetZ);
             matrices.scale(RedlineConfig.handScale, RedlineConfig.handScale, RedlineConfig.handScale);
+        }
+    }
+
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    private void lunaris$restoreHeldItemMatrix(AbstractClientPlayerEntity player, float tickProgress, float pitch,
+                                               Hand hand, float swingProgress, ItemStack item, float equipProgress,
+                                               MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
+                                               CallbackInfo ci) {
+        if (player != null && player == net.minecraft.client.MinecraftClient.getInstance().player) {
+            matrices.pop();
         }
     }
 }
