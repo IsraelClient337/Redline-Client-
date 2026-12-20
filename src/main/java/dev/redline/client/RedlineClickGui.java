@@ -514,7 +514,6 @@ public final class RedlineClickGui extends Screen {
                 }
                 if (setting.name().equals("Прослушать")) {
                     RedlineHitSounds.playPreview();
-                    RedlineUiSound.play(false);
                     return true;
                 }
                 if (setting.name().equals("Скорость килки")) {
