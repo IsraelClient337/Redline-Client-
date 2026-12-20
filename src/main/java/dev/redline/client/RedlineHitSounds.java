@@ -1,6 +1,7 @@
 package dev.redline.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
@@ -15,6 +16,11 @@ public final class RedlineHitSounds {
     private static final Map<Integer, Integer> LAST_HURT_TIME = new HashMap<>();
     // Targets explicitly attacked by the local player; damage from other players/world events is ignored.
     private static final Map<Integer, Integer> RECENT_LOCAL_ATTACKS = new HashMap<>();
+
+    // One hit sound at a time, with a 300 ms minimum interval. Dropped triggers are never queued.
+    private static final long COOLDOWN_NANOS = 300_000_000L;
+    private static long nextAllowedPlayNanos = 0L;
+    private static PositionedSoundInstance activeSound;
 
     private static final String[] STYLE_NAMES = {
             "UwU", "Metal Hit", "Vine Boom", "Bruh",
@@ -44,6 +50,8 @@ public final class RedlineHitSounds {
         LAST_HEALTH.clear();
         LAST_HURT_TIME.clear();
         RECENT_LOCAL_ATTACKS.clear();
+        activeSound = null;
+        nextAllowedPlayNanos = 0L;
     }
 
     public static void recordLocalAttack(Entity target, MinecraftClient client) {
@@ -95,7 +103,7 @@ public final class RedlineHitSounds {
                 Integer attackTick = RECENT_LOCAL_ATTACKS.get(id);
                 boolean damagedByLocalPlayer = attackTick != null && client.player.age - attackTick >= 0
                         && client.player.age - attackTick <= 10;
-                if (RedlineConfig.hitSounds && damagedByLocalPlayer) playSelected(client, false);
+                if (RedlineConfig.hitSounds && damagedByLocalPlayer) playSelected(client);
             }
         }
 
@@ -109,7 +117,7 @@ public final class RedlineHitSounds {
     }
 
     public static void playPreview() {
-        playSelected(MinecraftClient.getInstance(), true);
+        playSelected(MinecraftClient.getInstance());
     }
 
     public static String getStyleName() {
@@ -124,11 +132,20 @@ public final class RedlineHitSounds {
         return STYLE_NAMES.length;
     }
 
-    private static void playSelected(MinecraftClient client, boolean force) {
+    private static void playSelected(MinecraftClient client) {
         if (client == null || client.player == null || client.getSoundManager() == null) return;
         int index = Math.floorMod(RedlineConfig.hitSoundStyle, SOUNDS.length);
         float volume = Math.max(0.0F, Math.min(1.0F, RedlineConfig.hitSoundVolume));
         if (volume <= 0.0F) return;
-        client.player.playSound(SOUNDS[index], volume, 1.0F);
+
+        long now = System.nanoTime();
+        // If the previous sound is still playing, discard this trigger immediately.
+        if (activeSound != null && client.getSoundManager().isPlaying(activeSound)) return;
+        // Enforce 300 ms between starts even when the previous clip was shorter.
+        if (now < nextAllowedPlayNanos) return;
+
+        activeSound = PositionedSoundInstance.master(SOUNDS[index], 1.0F);
+        client.getSoundManager().play(activeSound);
+        nextAllowedPlayNanos = now + COOLDOWN_NANOS;
     }
 }
