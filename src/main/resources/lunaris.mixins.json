@@ -4,7 +4,6 @@
   "package": "dev.redline.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HeldItemPositionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
