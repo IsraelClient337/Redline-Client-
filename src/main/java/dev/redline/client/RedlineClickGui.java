@@ -406,12 +406,12 @@ public final class RedlineClickGui extends Screen {
         int button = click.button();
         if (button != 0) return super.mouseClicked(click, doubleClick);
         if (soundPickerOpen) {
-            int pw = Math.min(300, width - 20);
-            int ph = Math.min(270, height - 20);
+            int pw = soundPickerWidth();
+            int ph = soundPickerHeight();
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            int cols = soundPickerColumns(pw);
-            int cellW = (pw - 28) / cols;
+            int cols = soundPickerColumns();
+            int cellW = soundPickerCellWidth();
             int cellH = SOUND_PICKER_CELL_HEIGHT;
             for (int n = 0; n < RedlineHitSounds.getStyleCount(); n++) {
                 int col = n % cols;
