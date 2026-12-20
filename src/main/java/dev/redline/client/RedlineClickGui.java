@@ -18,10 +18,10 @@ public final class RedlineClickGui extends Screen {
     // LUNARIS custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFFFFD21A;
     private static final int RED_SOFT = 0xFF8F6B00;
-    private static final int BG = 0xE6100E08;
-    private static final int PANEL = 0xE6100E08;
-    private static final int CARD = 0xB02A220D;
-    private static final int CARD_HOVER = 0xC04A3A0C;
+    private static final int BG = 0xE5161920;
+    private static final int PANEL = 0xE5161920;
+    private static final int CARD = 0xB9272D36;
+    private static final int CARD_HOVER = 0xE03A424E;
     private static final int TEXT = 0xFFFFF8E6;
     private static final int MUTED = 0xFFC7B985;
     private static final int GREEN = 0xFFFFD84D;
@@ -63,6 +63,7 @@ public final class RedlineClickGui extends Screen {
                     "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы",
+                    "AutoTotem", "AutoEat", "AutoTool",
                     "Прозрачность", "Плавные анимации", "Автосбор", "World Time", "Render Effects" -> true;
             default -> false;
         };
@@ -134,6 +135,8 @@ public final class RedlineClickGui extends Screen {
             case 3 -> {
                 list.add(s("Без урона от падения", "Сбрасывает расстояние падения", () -> RedlineConfig.noFall, () -> RedlineConfig.noFall = !RedlineConfig.noFall));
                 list.add(s("Автовозрождение", "Автоматически возрождает после смерти", () -> RedlineConfig.autoRespawn, () -> RedlineConfig.autoRespawn = !RedlineConfig.autoRespawn));
+                list.add(s("AutoTotem", "Автоматически переносит тотем в левую руку", () -> RedlineConfig.autoTotem, () -> RedlineConfig.autoTotem = !RedlineConfig.autoTotem));
+                list.add(s("AutoEat", "Автоматически ест при низком уровне голода", () -> RedlineConfig.autoEat, () -> RedlineConfig.autoEat = !RedlineConfig.autoEat));
             }
             case 4 -> {
                 list.add(s("Оптимизация Lunaris", "Снижает дальность мира, симуляцию, облака, частицы и тени; сохраняет ваши настройки", () -> RedlineConfig.redlineOptimization,
@@ -162,6 +165,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
                 list.add(s("Criticals", "Помощь с критическими ударами", () -> RedlineConfig.criticals, () -> RedlineConfig.criticals = !RedlineConfig.criticals));
                 list.add(s("Auto Weapon", "Выбор подходящего оружия", () -> RedlineConfig.autoWeapon, () -> RedlineConfig.autoWeapon = !RedlineConfig.autoWeapon));
+                list.add(s("AutoTool", "Автоматически выбирает лучший инструмент для блока", () -> RedlineConfig.autoTool, () -> RedlineConfig.autoTool = !RedlineConfig.autoTool));
                 list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
                 list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
                 list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
@@ -248,10 +252,14 @@ public final class RedlineClickGui extends Screen {
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         // Keep the live game visible behind the GUI; only the panel receives a soft dark tint.
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x50100D05);
+        // Layered graphite surface, subtle shadow, fine separators and a clean yellow accent.
+        ctx.fill(panelX - 3, panelY - 3, panelX + panelW + 3, panelY + panelH + 3, 0x50000000);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xE51A1E26);
+        ctx.fill(panelX + 1, panelY + 1, panelX + panelW - 1, panelY + panelH - 1, 0xD91D222B);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, accentColor());
-        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0x581B1508);
-        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF6B5325);
+        ctx.fill(panelX + 1, panelY + 3, panelX + sideW, panelY + panelH - 1, 0xB820252E);
+        ctx.fill(panelX + sideW, panelY + 54, panelX + sideW + 1, panelY + panelH - 16, 0xFF414854);
+        ctx.fill(panelX + 1, panelY + panelH - 1, panelX + panelW - 1, panelY + panelH, 0xFF343B46);
 
         int logoCx = panelX + 22, logoCy = panelY + 22;
         float spin = logoAngle + (toggleSpin > 0.0F ? (180.0F - toggleSpin) * 2.0F : 0.0F);
