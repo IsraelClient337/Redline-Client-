@@ -62,6 +62,7 @@ public final class RedlineConfig {
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
+    public static boolean equipmentHud = true;
     public static boolean pingHud = false;
     public static boolean directionHud = false;
     public static boolean speedHud = false;
@@ -166,6 +167,7 @@ public final class RedlineConfig {
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
+            equipmentHud = readBoolean(json, "equipmentHud", true);
             pingHud = readBoolean(json, "pingHud", false);
             directionHud = readBoolean(json, "directionHud", false);
             speedHud = readBoolean(json, "speedHud", false);
@@ -278,6 +280,7 @@ public final class RedlineConfig {
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
+        json.addProperty("equipmentHud", equipmentHud);
         json.addProperty("pingHud", pingHud);
         json.addProperty("directionHud", directionHud);
         json.addProperty("speedHud", speedHud);
