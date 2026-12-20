@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
@@ -69,6 +70,11 @@ public final class RedlineClient implements ClientModInitializer {
             if (screen instanceof TitleScreen) {
                 safe("title menu button layout", () ->
                         RedlineMenuVisuals.positionButtons(Screens.getButtons(screen), scaledWidth, scaledHeight));
+                safe("skin catalog button", () -> Screens.getButtons(screen).add(
+                        ButtonWidget.builder(Text.literal("Скины"), button ->
+                                client.setScreen(new RedlineSkinCatalogScreen(screen)))
+                                .dimensions(Math.max(8, scaledWidth - 126), Math.max(8, scaledHeight - 34), 116, 24)
+                                .build()));
                 ScreenEvents.afterBackground(screen).register((s, context, mouseX, mouseY, tickDelta) ->
                         safe("black title background", () ->
                                 RedlineMenuVisuals.renderBackdrop(context, scaledWidth, scaledHeight)));
