@@ -62,7 +62,7 @@ public final class RedlineClickGui extends Screen {
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
                     "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles",
-                    "Step", "Parkour", "Inventory Move", "Target HUD", "Array List", "Keystrokes",
+                    "Step", "Parkour", "Inventory Move", "Speed", "Elytra Fly", "No Slow", "Safe Walk", "Auto Jump", "Jesus", "Air Jump", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы", "Particles",
                     "Прозрачность", "Плавные анимации", "Автосбор", "World Time", "Render Effects" -> true;
@@ -145,6 +145,14 @@ public final class RedlineClickGui extends Screen {
             }
             case 2 -> {
                 list.add(s("Автобег", "Автоматически включает бег при движении вперёд", () -> RedlineConfig.autoSprint, () -> RedlineConfig.autoSprint = !RedlineConfig.autoSprint));
+                list.add(s("Speed", "Умеренное ускорение горизонтального движения", () -> RedlineConfig.speed, () -> RedlineConfig.speed = !RedlineConfig.speed));
+                list.add(s("Скорость Speed", "Множитель скорости: " + Math.round(RedlineConfig.speedMultiplier * 100) + "%", () -> true, () -> RedlineConfig.speedMultiplier = RedlineConfig.speedMultiplier >= 1.50F ? 1.05F : Math.min(1.50F, RedlineConfig.speedMultiplier + 0.05F)));
+                list.add(s("Elytra Fly", "Управление вертикальной и горизонтальной скоростью во время полёта на элитрах", () -> RedlineConfig.elytraFly, () -> RedlineConfig.elytraFly = !RedlineConfig.elytraFly));
+                list.add(s("No Slow", "Компенсирует замедление при использовании предметов", () -> RedlineConfig.noSlow, () -> RedlineConfig.noSlow = !RedlineConfig.noSlow));
+                list.add(s("Safe Walk", "Останавливает движение к краю без опоры", () -> RedlineConfig.safeWalk, () -> RedlineConfig.safeWalk = !RedlineConfig.safeWalk));
+                list.add(s("Auto Jump", "Автоматически прыгает при движении вперёд", () -> RedlineConfig.autoJump, () -> RedlineConfig.autoJump = !RedlineConfig.autoJump));
+                list.add(s("Jesus", "Помогает удерживаться на поверхности воды", () -> RedlineConfig.jesus, () -> RedlineConfig.jesus = !RedlineConfig.jesus));
+                list.add(s("Air Jump", "Позволяет выполнить дополнительный прыжок в воздухе повторным нажатием", () -> RedlineConfig.airJump, () -> RedlineConfig.airJump = !RedlineConfig.airJump));
                 list.add(s("Spider", "Поднимает игрока вверх при движении в стену", () -> RedlineConfig.spider, () -> RedlineConfig.spider = !RedlineConfig.spider));
                 list.add(s("Скорость Spider", "Меняет скорость подъёма: " + Math.round(RedlineConfig.spiderSpeed * 100) + "%", () -> true, () -> RedlineConfig.spiderSpeed = RedlineConfig.spiderSpeed >= 0.40F ? 0.08F : RedlineConfig.spiderSpeed + 0.04F));
                 list.add(s("Step", "Поднимает небольшие ступени", () -> RedlineConfig.step, () -> RedlineConfig.step = !RedlineConfig.step));
