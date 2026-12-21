@@ -36,6 +36,8 @@ public final class RedlineModules {
     private static boolean respawnRequested;
     private static boolean noFallActive;
     private static boolean wasOnGround = true;
+    private static boolean jumpKeyWasPressed = false;
+    private static int lastAutoJumpTick = -1;
     private static int lastVisualTick = -1;
     private static Integer savedMaxFps;
     private static boolean dynamicFpsLimited;
@@ -63,6 +65,73 @@ public final class RedlineModules {
             return;
         }
         PlayerEntity self = client.player;
+
+        // Movement helpers are deliberately isolated from Step and Spider so they
+        // cannot repeatedly push the player into walls or undo each other's velocity.
+        if (RedlineConfig.speed && !self.isFallFlying() && !self.isTouchingWater()
+                && (self.forwardSpeed != 0.0F || self.sidewaysSpeed != 0.0F)) {
+            var velocity = self.getVelocity();
+            double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+            double cap = 0.42D * RedlineConfig.speedMultiplier;
+            if (horizontal > 0.001D && horizontal < cap) {
+                double scale = Math.min(1.08D, cap / horizontal);
+                self.setVelocity(velocity.x * scale, velocity.y, velocity.z * scale);
+            }
+        }
+
+        if (RedlineConfig.noSlow && self.isUsingItem()
+                && (self.forwardSpeed != 0.0F || self.sidewaysSpeed != 0.0F)) {
+            // Compensate for vanilla's item-use movement reduction without changing
+            // the active hand or interrupting eating, blocking, or bow use.
+            var velocity = self.getVelocity();
+            self.setVelocity(velocity.x * 1.12D, velocity.y, velocity.z * 1.12D);
+        }
+
+        if (RedlineConfig.safeWalk && self.isOnGround()
+                && (self.forwardSpeed != 0.0F || self.sidewaysSpeed != 0.0F)) {
+            var movement = self.getRotationVec(1.0F);
+            double checkX = self.getX() + movement.x * 0.45D;
+            double checkZ = self.getZ() + movement.z * 0.45D;
+            var support = net.minecraft.util.math.BlockPos.ofFloored(checkX, self.getY() - 0.15D, checkZ);
+            if (client.world.getBlockState(support).isAir()) {
+                var velocity = self.getVelocity();
+                self.setVelocity(0.0D, velocity.y, 0.0D);
+            }
+        }
+
+        if (RedlineConfig.autoJump && self.isOnGround() && self.forwardSpeed > 0.05F
+                && self.age != lastAutoJumpTick && !self.isSneaking()) {
+            self.jump();
+            lastAutoJumpTick = self.age;
+        }
+
+        boolean jumpPressed = client.options.jumpKey.isPressed();
+        if (RedlineConfig.airJump && jumpPressed && !jumpKeyWasPressed && !self.isOnGround()
+                && !self.isTouchingWater() && !self.isClimbing() && !self.isFallFlying()) {
+            var velocity = self.getVelocity();
+            self.setVelocity(velocity.x, 0.42D, velocity.z);
+            self.fallDistance = 0.0F;
+        }
+        jumpKeyWasPressed = jumpPressed;
+
+        if (RedlineConfig.jesus && self.isTouchingWater()
+                && client.world.getFluidState(self.getBlockPos().up()).isEmpty()
+                && self.getVelocity().y <= 0.02D) {
+            var velocity = self.getVelocity();
+            self.setVelocity(velocity.x, 0.08D, velocity.z);
+            self.fallDistance = 0.0F;
+        }
+
+        if (RedlineConfig.elytraFly && self.isFallFlying()) {
+            var look = self.getRotationVec(1.0F);
+            var velocity = self.getVelocity();
+            double forwardBoost = client.options.forwardKey.isPressed() ? 0.045D : 0.0D;
+            double vertical = client.options.jumpKey.isPressed() ? 0.055D
+                    : client.options.sneakKey.isPressed() ? -0.055D : 0.0D;
+            self.setVelocity(velocity.x + look.x * forwardBoost,
+                    Math.max(-0.35D, Math.min(0.35D, velocity.y + vertical)),
+                    velocity.z + look.z * forwardBoost);
+        }
 
         // Small 3D block-cube particles fall around the player while the visual
         // particle option is enabled. A strict tick budget keeps this inexpensive.
