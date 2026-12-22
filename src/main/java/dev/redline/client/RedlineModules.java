@@ -68,7 +68,7 @@ public final class RedlineModules {
 
         // Movement helpers are deliberately isolated from Step and Spider so they
         // cannot repeatedly push the player into walls or undo each other's velocity.
-        if (RedlineConfig.speed && !self.isFallFlying() && !self.isTouchingWater()
+        if (RedlineConfig.speed && !self.isGliding() && !self.isTouchingWater()
                 && (self.forwardSpeed != 0.0F || self.sidewaysSpeed != 0.0F)) {
             var velocity = self.getVelocity();
             double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
@@ -107,7 +107,7 @@ public final class RedlineModules {
 
         boolean jumpPressed = client.options.jumpKey.isPressed();
         if (RedlineConfig.airJump && jumpPressed && !jumpKeyWasPressed && !self.isOnGround()
-                && !self.isTouchingWater() && !self.isClimbing() && !self.isFallFlying()) {
+                && !self.isTouchingWater() && !self.isClimbing() && !self.isGliding()) {
             var velocity = self.getVelocity();
             self.setVelocity(velocity.x, 0.42D, velocity.z);
             self.fallDistance = 0.0F;
@@ -122,7 +122,7 @@ public final class RedlineModules {
             self.fallDistance = 0.0F;
         }
 
-        if (RedlineConfig.elytraFly && self.isFallFlying()) {
+        if (RedlineConfig.elytraFly && self.isGliding()) {
             var look = self.getRotationVec(1.0F);
             var velocity = self.getVelocity();
             double forwardBoost = client.options.forwardKey.isPressed() ? 0.045D : 0.0D;
@@ -344,36 +344,27 @@ public final class RedlineModules {
 
         // Square particles are drawn in the HUD renderer with a fixed 14-sprite budget.
 
-        // KillAura: reacquire immediately when a target dies/disappears and resume
-        // cleanly after respawn. Vanilla weapon cooldown is the only attack-rate limit.
+        // KillAura attacks only the living entity currently hit by the crosshair.
+        // It never scans for a target, rotates the camera, or attacks after aim is moved away.
         if (RedlineConfig.killAura) {
-            try {
-                if (lastAuraAttackTick > self.age) lastAuraAttackTick = -1;
-                LivingEntity target = findTargetByUuid(client, self, currentAuraTarget);
-                if (target == null) {
-                    currentAuraTarget = null;
-                    target = RedlineConfig.targetSelector
-                            ? findCrosshairTarget(client, self) : findNextTarget(client, self, null);
-                    if (target != null) currentAuraTarget = target.getUuid();
-                }
-                if (target != null && target.isAlive() && !target.isRemoved()) {
-                    aimAt(self, target);
-                    if (client.interactionManager != null
-                            && self.distanceTo(target) <= AIM_RANGE
-                            && self.canSee(target)
-                            && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                            && prepareCriticalAttack(self, target)) {
-                        if (RedlineConfig.autoWeapon) selectBestWeapon(self);
-                        client.interactionManager.attackEntity(self, target);
-                        self.swingHand(Hand.MAIN_HAND);
-                        lastAuraAttackTick = self.age;
-                    }
-                } else {
-                    currentAuraTarget = null;
-                }
-            } catch (RuntimeException exception) {
+            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity target
+                    && target != self && target.isAlive() && target.isAttackable()
+                    && !target.isRemoved() && !target.isSpectator()
+                    && !(target instanceof ArmorStandEntity)
+                    && !(target instanceof PlayerEntity player && player.isCreative())
+                    && self.distanceTo(target) <= AIM_RANGE
+                    && self.canSee(target)
+                    && client.interactionManager != null
+                    && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                    && prepareCriticalAttack(self, target)) {
+                if (RedlineConfig.autoWeapon) selectBestWeapon(self);
+                client.interactionManager.attackEntity(self, target);
+                self.swingHand(Hand.MAIN_HAND);
+                lastAuraAttackTick = self.age;
+                currentAuraTarget = target.getUuid();
+            } else {
                 currentAuraTarget = null;
-                lastAuraAttackTick = -1;
             }
         } else {
             currentAuraTarget = null;
