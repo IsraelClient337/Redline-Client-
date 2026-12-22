@@ -20,6 +20,7 @@ public final class RedlineConfig {
     public static boolean jumpEffect = false;
     public static boolean motionBlur = false;
     public static boolean atmosphereFog = false;
+    public static boolean worldNoFog = false;
     public static boolean atmosphereSnow = false;
     public static boolean atmosphereRain = false;
     public static boolean atmosphereStars = false;
@@ -151,6 +152,7 @@ public final class RedlineConfig {
             jumpEffect = readBoolean(json, "jumpEffect", false);
             motionBlur = readBoolean(json, "motionBlur", false);
             atmosphereFog = readBoolean(json, "atmosphereFog", false);
+            worldNoFog = readBoolean(json, "worldNoFog", false);
             atmosphereSnow = readBoolean(json, "atmosphereSnow", false);
             atmosphereRain = readBoolean(json, "atmosphereRain", false);
             atmosphereStars = readBoolean(json, "atmosphereStars", false);
@@ -292,6 +294,7 @@ public final class RedlineConfig {
         json.addProperty("jumpEffect", jumpEffect);
         json.addProperty("motionBlur", motionBlur);
         json.addProperty("atmosphereFog", atmosphereFog);
+        json.addProperty("worldNoFog", worldNoFog);
         json.addProperty("atmosphereSnow", atmosphereSnow);
         json.addProperty("atmosphereRain", atmosphereRain);
         json.addProperty("atmosphereStars", atmosphereStars);
