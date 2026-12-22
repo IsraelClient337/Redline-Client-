@@ -4,7 +4,8 @@
   "package": "dev.redline.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ClientAttackSoundMixin"
+    "ClientAttackSoundMixin",
+    "FogRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
