@@ -52,6 +52,7 @@ public final class RedlineConfig {
     public static boolean potionStatusHud = false;
     public static boolean projectileTrajectoryHud = false;
     public static boolean clanProtection = true;
+    public static String ownClanTag = "";
     public static String protectedClanTag = "";
     public static boolean step = false;
     public static boolean parkour = false;
@@ -182,6 +183,8 @@ public final class RedlineConfig {
             potionStatusHud = readBoolean(json, "potionStatusHud", false);
             projectileTrajectoryHud = readBoolean(json, "projectileTrajectoryHud", false);
             clanProtection = readBoolean(json, "clanProtection", true);
+            if (json.has("ownClanTag") && json.get("ownClanTag").isJsonPrimitive())
+                ownClanTag = json.get("ownClanTag").getAsString().substring(0, Math.min(24, json.get("ownClanTag").getAsString().length()));
             if (json.has("protectedClanTag") && json.get("protectedClanTag").isJsonPrimitive())
                 protectedClanTag = json.get("protectedClanTag").getAsString().substring(0, Math.min(24, json.get("protectedClanTag").getAsString().length()));
             step = readBoolean(json, "step", false);
@@ -321,6 +324,7 @@ public final class RedlineConfig {
         json.addProperty("potionStatusHud", potionStatusHud);
         json.addProperty("projectileTrajectoryHud", projectileTrajectoryHud);
         json.addProperty("clanProtection", clanProtection);
+        json.addProperty("ownClanTag", ownClanTag);
         json.addProperty("protectedClanTag", protectedClanTag);
         json.addProperty("step", step);
         json.addProperty("parkour", parkour);
