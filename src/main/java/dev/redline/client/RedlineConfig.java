@@ -83,7 +83,7 @@ public final class RedlineConfig {
     public static boolean guiSmoothAnimations = true;
     public static int guiStyle = 0; // 0 Glass, 1 Solid, 2 Minimal
     public static int guiOpacity = 82;
-    public static int guiCornerRadius = 8;
+    public static int guiCornerRadius = 12;
     public static boolean guiBoldFont = false;
     public static boolean guiTextShadow = true;
     public static int guiAccentColor = 0xFFFFC928;
@@ -123,8 +123,8 @@ public final class RedlineConfig {
     public static float hitSoundVolume = 0.75F;
     public static int hitSoundStyle = 0;
     public static int pixelSize = 1;
-    public static int guiWidthPercent = 50;
-    public static int guiHeightPercent = 70;
+    public static int guiWidthPercent = 78;
+    public static int guiHeightPercent = 80;
     public static int guiX = -1;
     public static int guiY = -1;
     public static String savedParticlesMode = "ALL";
