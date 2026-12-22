@@ -29,9 +29,9 @@ public final class RedlineClickGui extends Screen {
             "Visuals", "HUD", "Combat", "Movement", "Player", "Optimization", "Sounds", "ClickGUI"
     };
 
-    // Keep the module providers stable while presenting the Pulse-inspired tab order.
+    // Map the visible Pulse-style tab order to the existing module providers.
     private int settingsCategory() {
-        return switch (settingsCategory()) {
+        return switch (selected) {
             case 0 -> 1; // Visuals
             case 1 -> 0; // HUD
             case 2 -> 5; // Combat
@@ -118,7 +118,7 @@ public final class RedlineClickGui extends Screen {
 
     private List<Setting> settings() {
         List<Setting> list = new ArrayList<>();
-        switch (selected) {
+        switch (settingsCategory()) {
             case 0 -> {
                 list.add(s("Счётчик FPS", "Показывает текущую частоту кадров", () -> RedlineConfig.fps, () -> RedlineConfig.fps = !RedlineConfig.fps));
                 list.add(s("Координаты", "Показывает ваши координаты в мире", () -> RedlineConfig.coordinates, () -> RedlineConfig.coordinates = !RedlineConfig.coordinates));
@@ -289,7 +289,7 @@ public final class RedlineClickGui extends Screen {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
-        // Animated yellow/red geometric cubes: fixed budget, no world scans or per-frame objects.
+        // Animated yellow geometric cubes: fixed budget, no world scans or per-frame objects.
         if (RedlineConfig.guiSmoothAnimations || RedlineConfig.particles) {
             for (int p = 0; p < 12; p++) {
                 double phase = Math.toRadians(logoAngle * 0.72F + p * 30.0F);
@@ -299,7 +299,7 @@ public final class RedlineClickGui extends Screen {
                 int alpha = 105 + (int) (65 * (0.5 + 0.5 * Math.sin(phase)));
                 int top = (alpha << 24) | 0x00FFE28A;
                 int left = (alpha << 24) | 0x00B8790B;
-                int right = (alpha << 24) | 0x00E34A24;
+                int right = (alpha << 24) | 0x00D49A18;
                 drawCube(ctx, px, py, size, top, left, right);
             }
         }
