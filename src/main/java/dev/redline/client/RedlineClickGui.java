@@ -83,7 +83,7 @@ public final class RedlineClickGui extends Screen {
                     "Автовозрождение", "Оптимизация Lunaris", "Упрощённые эффекты", "Киллаура", "Звуки попаданий",
                     "Player Trail", "Jump Circle", "Jump Effect", "Motion Blur", "Target ESP", "Tracers",
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
-                    "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles",
+                    "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles", "PvP Status HUD", "Target Distance", "Attack Cooldown",
                     "Step", "Parkour", "Inventory Move", "Speed", "Elytra Fly", "No Slow", "Safe Walk", "Auto Jump", "Jesus", "Air Jump", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы", "Particles",
@@ -291,6 +291,9 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Target Selector", "Выбор ближайшей подходящей цели", () -> RedlineConfig.targetSelector, () -> RedlineConfig.targetSelector = !RedlineConfig.targetSelector));
                 list.add(s("Combo Counter", "Считает последовательные попадания", () -> RedlineConfig.comboCounter, () -> RedlineConfig.comboCounter = !RedlineConfig.comboCounter));
                 list.add(s("Hit Particles", "Частицы при подтверждённом попадании", () -> RedlineConfig.hitParticles, () -> RedlineConfig.hitParticles = !RedlineConfig.hitParticles));
+                list.add(s("PvP Status HUD", "Счётчик тотемов, золотых яблок, жемчуга и прочности брони справа снизу", () -> RedlineConfig.pvpStatusHud, () -> RedlineConfig.pvpStatusHud = !RedlineConfig.pvpStatusHud));
+                list.add(s("Target Distance", "Показывает дистанцию до существа под прицелом", () -> RedlineConfig.targetDistanceHud, () -> RedlineConfig.targetDistanceHud = !RedlineConfig.targetDistanceHud));
+                list.add(s("Attack Cooldown", "Показывает готовность следующего удара", () -> RedlineConfig.cooldownHud, () -> RedlineConfig.cooldownHud = !RedlineConfig.cooldownHud));
             }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
