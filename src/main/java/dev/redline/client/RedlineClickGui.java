@@ -87,7 +87,7 @@ public final class RedlineClickGui extends Screen {
                     "Step", "Parkour", "Inventory Move", "Speed", "Elytra Fly", "No Slow", "Safe Walk", "Auto Jump", "Jesus", "Air Jump", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы", "Particles",
-                    "Прозрачность", "Плавные анимации", "Автосбор", "World Time", "Render Effects" -> true;
+                    "Прозрачность", "Плавные анимации", "Тень текста", "Автосбор", "World Time", "Render Effects" -> true;
             default -> false;
         };
     }
@@ -636,6 +636,17 @@ public final class RedlineClickGui extends Screen {
             RedlineUiSound.play(false);
             return true;
         }
+        if (accentPickerOpen) {
+            int px = accentPickerX, py = accentPickerY;
+            if (mouseX >= px + 42 && mouseX <= px + 192 && mouseY >= py + 29 && mouseY <= py + 101) {
+                accentDragChannel = Math.max(0, Math.min(2, (int)((mouseY - py - 31) / 23)));
+                setAccentChannel(accentDragChannel, mouseX);
+                return true;
+            }
+            accentPickerOpen = false;
+            accentDragChannel = -1;
+            return true;
+        }
         if (soundPickerOpen) {
             int pw = Math.min(300, width - 20);
             int ph = Math.min(270, height - 20);
@@ -662,7 +673,13 @@ public final class RedlineClickGui extends Screen {
             soundPickerOpen = false;
             return true;
         }
-        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 48 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
+        if (mouseX >= panelX + panelW - 96 && mouseX <= panelX + panelW - 46 && mouseY >= panelY + 10 && mouseY <= panelY + 34) {
+            previewMode = !previewMode;
+            init();
+            RedlineUiSound.play(false);
+            return true;
+        }
+        if (mouseX >= panelX + 12 && mouseX <= panelX + panelW - 102 && mouseY >= panelY + 6 && mouseY <= panelY + 42) {
             draggingPanel = true;
             dragOffsetX = mouseX - panelX;
             dragOffsetY = mouseY - panelY;
@@ -673,18 +690,33 @@ public final class RedlineClickGui extends Screen {
             close();
             return true;
         }
+        int tabWidth = Math.max(1, (contentW - 14) / TABS.length);
+        if (mouseY >= tabY() && mouseY <= tabY() + tabHeight() && mouseX >= contentX && mouseX <= contentX + contentW - 14) {
+            int nextTab = Math.max(0, Math.min(TABS.length - 1, (int)((mouseX - contentX) / tabWidth)));
+            if (nextTab != selectedTab) {
+                selectedTab = nextTab;
+                selected = visibleCategoryGroup()[0];
+                categoryScroll = 0;
+                scroll = 0;
+                refreshCurrent();
+                RedlineUiSound.play(false);
+            }
+            return true;
+        }
+        int[] categoryGroup = visibleCategoryGroup();
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
-        for (int i = categoryScroll; i < Math.min(CATEGORIES.length, categoryScroll + visibleCategories); i++) {
+        for (int i = categoryScroll; i < Math.min(categoryGroup.length, categoryScroll + visibleCategories); i++) {
+            int category = categoryGroup[i];
             int y = categoryListTop + (i - categoryScroll) * 37;
             if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
-                selected = i;
+                selected = category;
                 scroll = 0;
                 refreshCurrent();
                 RedlineUiSound.play(false);
                 return true;
             }
         }
-        int searchY = panelY + (compactLayout ? 62 : 80);
+        int searchY = panelY + (compactLayout ? 91 : 96);
         if (RedlineConfig.guiSearch && mouseX >= contentX && mouseX <= contentX + contentW - 14
                 && mouseY >= searchY && mouseY <= searchY + 20) {
             searchActive = true;
@@ -704,7 +736,7 @@ public final class RedlineClickGui extends Screen {
         int categoryTrackX = panelX + sideW - 15;
         int categoryTrackH = categoryListBottom - categoryListTop;
         int visibleCategoriesForDrag = Math.max(1, (categoryTrackH + 7) / 37);
-        int categoryThumbH = Math.max(34, categoryTrackH * visibleCategoriesForDrag / CATEGORIES.length);
+        int categoryThumbH = Math.max(34, categoryTrackH * visibleCategoriesForDrag / visibleCategoryGroup().length);
         int categoryThumbY = categoryMaxScroll == 0 ? categoryListTop : categoryListTop
                 + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
         if (categoryMaxScroll > 0 && mouseX >= categoryTrackX - 4 && mouseX <= categoryTrackX + 15
@@ -717,6 +749,13 @@ public final class RedlineClickGui extends Screen {
             int y = listTop + (i - scroll) * rowHeight;
             if (mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight) {
                 Setting setting = current.get(i);
+                if (setting.name().equals("Цвет темы")) {
+                    accentPickerOpen = true;
+                    accentPickerX = Math.max(4, Math.min(width - 218, panelX + (panelW - 214) / 2));
+                    accentPickerY = Math.max(4, Math.min(height - 116, panelY + (panelH - 112) / 2));
+                    RedlineUiSound.play(false);
+                    return true;
+                }
                 if (setting.name().equals("Настройки рук View Model")) {
                     if (client != null && client.player != null) client.player.sendMessage(Text.literal("§eView Model: нажми V, чтобы открыть редактор рук"), true);
                     RedlineUiSound.play(false);
@@ -816,6 +855,10 @@ public final class RedlineClickGui extends Screen {
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseX = click.x();
         double mouseY = click.y();
+        if (accentDragChannel >= 0) {
+            setAccentChannel(accentDragChannel, accentPickerX + 42 + ((RedlineConfig.guiAccentColor >> (16 - accentDragChannel * 8)) & 255) * 150.0 / 255.0 + deltaX);
+            return true;
+        }
         if (draggingHandScale) {
             setHandScaleFromMouse(mouseX, contentX + contentW - 126, 104);
             RedlineConfig.save();
@@ -835,9 +878,9 @@ public final class RedlineClickGui extends Screen {
             panelX = Math.max(0, Math.min(width - panelW, (int) (mouseX - dragOffsetX)));
             panelY = Math.max(0, Math.min(height - panelH, (int) (mouseY - dragOffsetY)));
             contentX = panelX + sideW + (compactLayout ? 10 : 20);
-            categoryListTop = panelY + (compactLayout ? 48 : 72);
+            categoryListTop = panelY + (compactLayout ? 78 : 82);
             categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
-            listTop = panelY + (compactLayout ? 60 : 96);
+            listTop = panelY + (compactLayout ? (RedlineConfig.guiSearch ? 116 : 92) : (RedlineConfig.guiSearch ? 138 : 116));
             listBottom = panelY + panelH - (compactLayout ? 24 : 48);
             return true;
         }
@@ -853,7 +896,7 @@ public final class RedlineClickGui extends Screen {
         if (draggingCategoryScrollbar && categoryMaxScroll > 0) {
             int trackH = categoryListBottom - categoryListTop;
             int visible = Math.max(1, (trackH + 7) / 37);
-            int thumbH = Math.max(34, trackH * visible / CATEGORIES.length);
+            int thumbH = Math.max(34, trackH * visible / visibleCategoryGroup().length);
             double usable = Math.max(1, trackH - thumbH);
             double thumbTop = Math.max(categoryListTop, Math.min(categoryListBottom - thumbH, mouseY - categoryThumbGrabOffset));
             categoryScroll = Math.max(0, Math.min(categoryMaxScroll, (int) Math.round((thumbTop - categoryListTop) / usable * categoryMaxScroll)));
@@ -869,6 +912,7 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
+        accentDragChannel = -1;
         if (draggingHandScale || draggingHandPosition) {
             draggingHandScale = false;
             draggingHandPosition = false;
