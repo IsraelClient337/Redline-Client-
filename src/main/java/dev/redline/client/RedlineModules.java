@@ -397,11 +397,13 @@ public final class RedlineModules {
         String targetTeam = player.getScoreboardTeam() == null ? "" : player.getScoreboardTeam().getName();
         if (!ownTeam.isBlank() && ownTeam.equalsIgnoreCase(targetTeam)) return true;
 
+        String ownTag = RedlineConfig.ownClanTag == null ? "" : RedlineConfig.ownClanTag.trim();
         String selected = RedlineConfig.protectedClanTag == null ? "" : RedlineConfig.protectedClanTag.trim();
-        if (selected.isEmpty()) return false;
         String visible = player.getDisplayName().getString();
         String profile = player.getName().getString();
-        return containsIgnoreCase(visible, selected) || containsIgnoreCase(profile, selected)
+        return containsIgnoreCase(visible, ownTag) || containsIgnoreCase(profile, ownTag)
+                || containsIgnoreCase(targetTeam, ownTag)
+                || containsIgnoreCase(visible, selected) || containsIgnoreCase(profile, selected)
                 || containsIgnoreCase(targetTeam, selected);
     }
 
