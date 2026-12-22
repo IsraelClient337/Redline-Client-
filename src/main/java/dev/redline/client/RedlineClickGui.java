@@ -235,11 +235,24 @@ public final class RedlineClickGui extends Screen {
     }
 
     private void refreshCurrent() {
-        List<Setting> all = settings();
+        List<Setting> all;
         if (RedlineConfig.guiSearch && !searchQuery.isBlank()) {
+            // Pulse-style global search: search every category, not only the open tab.
+            int previousCategory = selected;
+            List<Setting> everyCategory = new ArrayList<>();
+            try {
+                for (int category = 0; category < CATEGORIES.length; category++) {
+                    selected = category;
+                    everyCategory.addAll(settings());
+                }
+            } finally {
+                selected = previousCategory;
+            }
             String query = searchQuery.toLowerCase(java.util.Locale.ROOT);
-            all = all.stream().filter(setting -> setting.name().toLowerCase(java.util.Locale.ROOT).contains(query)
+            all = everyCategory.stream().filter(setting -> setting.name().toLowerCase(java.util.Locale.ROOT).contains(query)
                     || setting.description().toLowerCase(java.util.Locale.ROOT).contains(query)).toList();
+        } else {
+            all = settings();
         }
         current = all;
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
