@@ -275,6 +275,7 @@ public final class RedlineModules {
 
         if (RedlineConfig.triggerBot && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target != self && target.isAlive()
+                && !isProtectedTarget(self, target)
                 && self.distanceTo(target) <= AIM_RANGE && self.getAttackCooldownProgress(0.5F) >= 1.0F
                 && prepareCriticalAttack(self, target) && client.interactionManager != null) {
             if (RedlineConfig.autoWeapon && !self.isUsingItem()) selectBestWeapon(self);
@@ -350,6 +351,7 @@ public final class RedlineModules {
             if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                     && hit.getEntity() instanceof LivingEntity target
                     && target != self && target.isAlive() && target.isAttackable()
+                    && !isProtectedTarget(self, target)
                     && !target.isRemoved() && !target.isSpectator()
                     && !(target instanceof ArmorStandEntity)
                     && !(target instanceof PlayerEntity player && player.isCreative())
@@ -370,6 +372,31 @@ public final class RedlineModules {
             currentAuraTarget = null;
             lastAuraAttackTick = -1;
         }
+    }
+
+
+    /**
+     * On ReallyWorld, clan identity is exposed inconsistently by server-side
+     * scoreboard teams and visible name prefixes. Check both, and always protect
+     * the local player's own scoreboard team plus the manually selected clan tag.
+     */
+    private static boolean isProtectedTarget(PlayerEntity self, LivingEntity target) {
+        if (!RedlineConfig.clanProtection || !(target instanceof PlayerEntity player)) return false;
+        String ownTeam = self.getScoreboardTeam() == null ? "" : self.getScoreboardTeam().getName();
+        String targetTeam = player.getScoreboardTeam() == null ? "" : player.getScoreboardTeam().getName();
+        if (!ownTeam.isBlank() && ownTeam.equalsIgnoreCase(targetTeam)) return true;
+
+        String selected = RedlineConfig.protectedClanTag == null ? "" : RedlineConfig.protectedClanTag.trim();
+        if (selected.isEmpty()) return false;
+        String visible = player.getDisplayName().getString();
+        String profile = player.getName().getString();
+        return containsIgnoreCase(visible, selected) || containsIgnoreCase(profile, selected)
+                || containsIgnoreCase(targetTeam, selected);
+    }
+
+    private static boolean containsIgnoreCase(String value, String needle) {
+        return value != null && needle != null && !needle.isBlank()
+                && value.toLowerCase(java.util.Locale.ROOT).contains(needle.toLowerCase(java.util.Locale.ROOT));
     }
 
     private static void equipTotem(MinecraftClient client, PlayerEntity player) {
@@ -438,6 +465,7 @@ public final class RedlineModules {
                 && candidate != self && candidate.isAlive() && candidate.isAttackable()
                 && !candidate.isRemoved() && !candidate.isSpectator()
                 && !(candidate instanceof ArmorStandEntity)
+                    && !isProtectedTarget(self, candidate)
                 && !(candidate instanceof PlayerEntity player && player.isCreative())
                 && self.distanceTo(candidate) <= AIM_RANGE) {
             return candidate;
