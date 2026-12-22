@@ -58,7 +58,13 @@ public final class RedlineConfig {
     public static boolean guiSearch = false;
     public static boolean guiThemes = false;
     public static boolean guiTransparency = false;
-    public static boolean guiSmoothAnimations = false;
+    public static boolean guiSmoothAnimations = true;
+    public static int guiStyle = 0; // 0 Glass, 1 Solid, 2 Minimal
+    public static int guiOpacity = 82;
+    public static int guiCornerRadius = 8;
+    public static boolean guiBoldFont = false;
+    public static boolean guiTextShadow = true;
+    public static int guiAccentColor = 0xFFFFC928;
     public static boolean fps = true;
     public static boolean coordinates = true;
     public static boolean armor = true;
@@ -162,7 +168,13 @@ public final class RedlineConfig {
             guiSearch = readBoolean(json, "guiSearch", false);
             guiThemes = readBoolean(json, "guiThemes", false);
             guiTransparency = readBoolean(json, "guiTransparency", false);
-            guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", false);
+            guiSmoothAnimations = readBoolean(json, "guiSmoothAnimations", true);
+            if (json.has("guiStyle")) guiStyle = Math.max(0, Math.min(2, json.get("guiStyle").getAsInt()));
+            if (json.has("guiOpacity")) guiOpacity = Math.max(35, Math.min(100, json.get("guiOpacity").getAsInt()));
+            if (json.has("guiCornerRadius")) guiCornerRadius = Math.max(2, Math.min(18, json.get("guiCornerRadius").getAsInt()));
+            guiBoldFont = readBoolean(json, "guiBoldFont", false);
+            guiTextShadow = readBoolean(json, "guiTextShadow", true);
+            if (json.has("guiAccentColor")) guiAccentColor = json.get("guiAccentColor").getAsInt();
             fps = readBoolean(json, "fps", true);
             coordinates = readBoolean(json, "coordinates", true);
             armor = readBoolean(json, "armor", true);
@@ -275,6 +287,12 @@ public final class RedlineConfig {
         json.addProperty("guiThemes", guiThemes);
         json.addProperty("guiTransparency", guiTransparency);
         json.addProperty("guiSmoothAnimations", guiSmoothAnimations);
+        json.addProperty("guiStyle", guiStyle);
+        json.addProperty("guiOpacity", guiOpacity);
+        json.addProperty("guiCornerRadius", guiCornerRadius);
+        json.addProperty("guiBoldFont", guiBoldFont);
+        json.addProperty("guiTextShadow", guiTextShadow);
+        json.addProperty("guiAccentColor", guiAccentColor);
         json.addProperty("fps", fps);
         json.addProperty("coordinates", coordinates);
         json.addProperty("armor", armor);
