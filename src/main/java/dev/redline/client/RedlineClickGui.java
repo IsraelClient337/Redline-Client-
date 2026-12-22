@@ -26,29 +26,26 @@ public final class RedlineClickGui extends Screen {
     private static final int MUTED = 0xFFC5B58D;
     private static final int GREEN = 0xFFFFE28A;
     private static final String[] CATEGORIES = {
-            "Visuals", "HUD", "Combat", "Movement", "Player", "Optimization", "Sounds", "ClickGUI"
+            "Combat", "Visuals", "HUD", "Movement", "Player", "Misc"
     };
     private static final String[] TABS = {"Combat", "Render", "Cosmetic"};
-    // Pulse-style top tabs; keep Lunaris' existing module categories intact.
-    private static final int[][] TAB_CATEGORIES = {{2, 3}, {0, 1, 5}, {4, 6, 7}};
+    // Pulse-inspired three-column navigation, while retaining Lunaris' original six categories.
+    private static final int[][] TAB_CATEGORIES = {{0, 3}, {1, 2}, {4, 5}};
 
-    // Map the visible Pulse-style tab order to the existing module providers.
     private int settingsCategory() {
         return switch (selected) {
-            case 0 -> 1; // Visuals
-            case 1 -> 0; // HUD
-            case 2 -> 5; // Combat
+            case 0 -> 5; // Combat
+            case 1 -> 1; // Visuals
+            case 2 -> 0; // HUD
             case 3 -> 2; // Movement
             case 4 -> 3; // Player
-            case 5 -> 4; // Optimization
-            case 6 -> 6; // Sounds
-            default -> 7; // ClickGUI
+            default -> 4; // Misc (optimization, sounds and GUI settings)
         };
     }
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
-    private int selected;
+    private int selected = 2;
     private int selectedTab = 1;
     private boolean previewMode;
     private boolean accentPickerOpen;
@@ -71,6 +68,8 @@ public final class RedlineClickGui extends Screen {
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
     private List<Setting> current = List.of();
     private final Map<String, Float> switchProgress = new HashMap<>();
+    private final Map<String, Float> rowProgress = new HashMap<>();
+    private float categoryTransition = 1.0F;
     private float logoAngle;
     private float toggleSpin;
     private float openAnimation = 0.0F;
@@ -333,6 +332,30 @@ public final class RedlineClickGui extends Screen {
                 }));
             }
         }
+        if (selected == 5) {
+            list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
+            list.add(s("Выбор звука", "Откройте список и выберите понравившийся звук", () -> true, () -> {}));
+            list.add(s("Громкость звука", "Настройте громкость от 0% до 100%", () -> RedlineConfig.hitSoundVolume > 0.0F, () -> {
+                RedlineConfig.hitSoundVolume = RedlineConfig.hitSoundVolume >= 0.99F ? 0.25F : RedlineConfig.hitSoundVolume + 0.25F;
+            }));
+            list.add(s("Прослушать", "Воспроизвести пример выбранного звука", () -> false, () -> {}));
+            list.add(s("Поиск функций", "Включает строку поиска по всем категориям", () -> RedlineConfig.guiSearch, () -> RedlineConfig.guiSearch = !RedlineConfig.guiSearch));
+            list.add(s("Стиль меню: " + styleName(), "Glass / Solid / Minimal — стиль панели Lunaris", () -> true, () -> RedlineConfig.guiStyle = (RedlineConfig.guiStyle + 1) % 3));
+            list.add(s("Прозрачность: " + RedlineConfig.guiOpacity + "%", "Меняет прозрачность фона меню", () -> true, () -> RedlineConfig.guiOpacity = RedlineConfig.guiOpacity >= 100 ? 35 : Math.min(100, RedlineConfig.guiOpacity + 5)));
+            list.add(s("Скругление: " + RedlineConfig.guiCornerRadius, "Меняет радиус углов панелей", () -> true, () -> RedlineConfig.guiCornerRadius = RedlineConfig.guiCornerRadius >= 18 ? 2 : Math.min(18, RedlineConfig.guiCornerRadius + 2)));
+            list.add(s("Шрифт: " + (RedlineConfig.guiBoldFont ? "Bold" : "Default"), "Переключает обычный и жирный шрифт", () -> RedlineConfig.guiBoldFont, () -> RedlineConfig.guiBoldFont = !RedlineConfig.guiBoldFont));
+            list.add(s("Тень текста", "Включает тень текста интерфейса", () -> RedlineConfig.guiTextShadow, () -> RedlineConfig.guiTextShadow = !RedlineConfig.guiTextShadow));
+            list.add(s("Цвет темы", "Открывает RGB-палитру жёлтого акцента Lunaris", () -> true, () -> {}));
+            list.add(s("Плавные анимации", "Включает плавные анимации интерфейса", () -> RedlineConfig.guiSmoothAnimations, () -> RedlineConfig.guiSmoothAnimations = !RedlineConfig.guiSmoothAnimations));
+            list.add(s("Ширина меню: " + RedlineConfig.guiWidthPercent + "%", "Нажмите, чтобы изменить ширину на 5%", () -> true,
+                    () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
+            list.add(s("Высота меню: " + RedlineConfig.guiHeightPercent + "%", "Нажмите, чтобы изменить высоту на 5%", () -> true,
+                    () -> RedlineConfig.guiHeightPercent = RedlineConfig.guiHeightPercent >= 95 ? 25 : RedlineConfig.guiHeightPercent + 5));
+            list.add(s("Сбросить размер меню", "Вернуть стандартный размер окна", () -> false, () -> {
+                RedlineConfig.guiWidthPercent = 50;
+                RedlineConfig.guiHeightPercent = 50;
+            }));
+        }
         return list;
     }
 
@@ -406,6 +429,7 @@ public final class RedlineClickGui extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         openAnimation = Math.min(1.0F, openAnimation + 0.12F);
+        categoryTransition = Math.max(0.0F, categoryTransition - 0.075F);
         logoAngle = (logoAngle + 5.0F) % 360.0F;
         if (toggleSpin > 0.0F) toggleSpin = Math.max(0.0F, toggleSpin - 9.0F);
         // Animated yellow geometric cubes: fixed budget, no world scans or per-frame objects.
@@ -502,8 +526,11 @@ public final class RedlineClickGui extends Screen {
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         int end = Math.min(current.size(), scroll + visible);
         for (int i = scroll; i < end; i++) {
-            int y = listTop + (i - scroll) * rowHeight;
             Setting setting = current.get(i);
+            float rowIn = rowProgress.getOrDefault(setting.name(), 0.0F);
+            rowIn = RedlineConfig.guiSmoothAnimations ? Math.min(1.0F, rowIn + 0.18F) : 1.0F;
+            rowProgress.put(setting.name(), rowIn);
+            int y = listTop + (i - scroll) * rowHeight + Math.round((1.0F - rowIn) * 9.0F);
             boolean enabled = setting.enabled().getAsBoolean();
             boolean hover = mouseX >= contentX && mouseX <= contentX + contentW - 14 && mouseY >= y && mouseY <= y + rowHeight;
             boolean toggle = hasSwitch(setting.name());
@@ -724,6 +751,8 @@ public final class RedlineClickGui extends Screen {
             if (nextTab != selectedTab) {
                 selectedTab = nextTab;
                 selected = visibleCategoryGroup()[0];
+                categoryTransition = 1.0F;
+                rowProgress.clear();
                 categoryScroll = 0;
                 int categoryVisible = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
                 categoryMaxScroll = Math.max(0, visibleCategoryGroup().length - categoryVisible);
@@ -741,6 +770,8 @@ public final class RedlineClickGui extends Screen {
             if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
                 selected = category;
                 scroll = 0;
+                categoryTransition = 1.0F;
+                rowProgress.clear();
                 refreshCurrent();
                 RedlineUiSound.play(false);
                 return true;
