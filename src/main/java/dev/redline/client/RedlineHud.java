@@ -5,6 +5,8 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
 
 import java.util.Locale;
 
@@ -127,6 +129,49 @@ public final class RedlineHud {
             context.fill(tx, tyHud, tx + 2, tyHud + 34, RED);
             draw(context, client, target.getName().getString(), tx, tyHud + 5);
             draw(context, client, String.format(Locale.ROOT, "%.1f / %.1f HP", target.getHealth(), target.getMaxHealth()), tx, tyHud + 19);
+        }
+        if (RedlineConfig.pvpStatusHud) {
+            int right = client.getWindow().getScaledWidth() - 8;
+            int bottom = client.getWindow().getScaledHeight() - 8;
+            int panelW = 142, panelH = 48;
+            int px = right - panelW, py = bottom - panelH;
+            context.fill(px, py, right, bottom, PANEL);
+            context.fill(px, py, px + 2, bottom, RED);
+            context.drawItem(Items.TOTEM_OF_UNDYING.getDefaultStack(), px + 7, py + 5);
+            context.drawTextWithShadow(client.textRenderer, "×" + player.getInventory().count(Items.TOTEM_OF_UNDYING), px + 27, py + 10, 0xFFFFD65A);
+            context.drawItem(Items.ENDER_PEARL.getDefaultStack(), px + 62, py + 5);
+            context.drawTextWithShadow(client.textRenderer, "×" + player.getInventory().count(Items.ENDER_PEARL), px + 82, py + 10, 0xFFF1F6FC);
+            context.drawItem(Items.GOLDEN_APPLE.getDefaultStack(), px + 7, py + 27);
+            context.drawTextWithShadow(client.textRenderer, "×" + player.getInventory().count(Items.GOLDEN_APPLE), px + 27, py + 32, 0xFFF1F6FC);
+            int armorX = px + 62;
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                ItemStack stack = player.getEquippedStack(slot);
+                if (stack.isEmpty()) continue;
+                int remaining = stack.isDamageable() ? Math.max(0, stack.getMaxDamage() - stack.getDamage()) : 0;
+                int percent = stack.isDamageable() ? remaining * 100 / Math.max(1, stack.getMaxDamage()) : 100;
+                context.drawItem(stack, armorX, py + 25);
+                context.drawTextWithShadow(client.textRenderer, percent + "%", armorX + 18, py + 32,
+                        percent <= 20 ? 0xFFFF5555 : percent <= 45 ? 0xFFFFC928 : 0xFF8FE39A);
+                armorX += 20;
+                if (armorX > right - 18) break;
+            }
+        }
+        if (RedlineConfig.targetDistanceHud && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult distanceHit) {
+            double distance = player.distanceTo(distanceHit.getEntity());
+            String value = String.format(Locale.ROOT, "DIST  %.1f m", distance);
+            int tx = client.getWindow().getScaledWidth() / 2 + 12;
+            int tyHud = client.getWindow().getScaledHeight() / 2 + 52;
+            context.fill(tx, tyHud, tx + client.textRenderer.getWidth(value) + 18, tyHud + 18, PANEL);
+            context.drawTextWithShadow(client.textRenderer, value, tx + 8, tyHud + 5, RED);
+        }
+        if (RedlineConfig.cooldownHud) {
+            float progress = player.getAttackCooldownProgress(1.0F);
+            int cx = client.getWindow().getScaledWidth() / 2 - 42;
+            int cy = client.getWindow().getScaledHeight() / 2 + 34;
+            context.fill(cx, cy, cx + 84, cy + 7, PANEL);
+            context.fill(cx, cy, cx + Math.round(84 * progress), cy + 7, RED);
+            String state = progress >= 0.99F ? "READY" : Math.round(progress * 100) + "%";
+            context.drawCenteredTextWithShadow(client.textRenderer, state, cx + 42, cy + 9, 0xFFF1F6FC);
         }
         if (RedlineConfig.arrayList) {
             String[] active = {
