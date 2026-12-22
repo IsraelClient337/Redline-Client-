@@ -28,6 +28,9 @@ public final class RedlineClickGui extends Screen {
     private static final String[] CATEGORIES = {
             "Visuals", "HUD", "Combat", "Movement", "Player", "Optimization", "Sounds", "ClickGUI"
     };
+    private static final String[] TABS = {"Combat", "Render", "Cosmetic"};
+    // Pulse-style top tabs; keep Lunaris' existing module categories intact.
+    private static final int[][] TAB_CATEGORIES = {{2, 3}, {0, 1, 5}, {4, 6, 7}};
 
     // Map the visible Pulse-style tab order to the existing module providers.
     private int settingsCategory() {
@@ -46,6 +49,11 @@ public final class RedlineClickGui extends Screen {
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
     private int selected;
+    private int selectedTab = 1;
+    private boolean previewMode;
+    private boolean accentPickerOpen;
+    private int accentDragChannel = -1;
+    private int accentPickerX, accentPickerY;
     private int categoryScroll;
     private int categoryMaxScroll;
     private int categoryListTop, categoryListBottom;
@@ -84,7 +92,73 @@ public final class RedlineClickGui extends Screen {
         };
     }
 
-    private int accentColor() { return 0xFFFFC928; }
+    private int accentColor() { return RedlineConfig.guiAccentColor; }
+
+    private int tabY() { return panelY + 44; }
+    private int tabHeight() { return 23; }
+    private int[] visibleCategoryGroup() { return TAB_CATEGORIES[selectedTab]; }
+    private String styleName() {
+        return switch (RedlineConfig.guiStyle) { case 1 -> "Solid"; case 2 -> "Minimal"; default -> "Glass"; };
+    }
+
+    private void drawUiText(DrawContext ctx, String value, int x, int y, int color) {
+        Text label = Text.literal(value).styled(style -> style.withBold(RedlineConfig.guiBoldFont));
+        if (RedlineConfig.guiTextShadow) ctx.drawTextWithShadow(textRenderer, label, x, y, color);
+        else ctx.drawText(textRenderer, label, x, y, color, false);
+    }
+
+    private static void fillRounded(DrawContext ctx, int x, int y, int w, int h, int radius, int color) {
+        if (w <= 0 || h <= 0) return;
+        int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
+        for (int row = 0; row < h; row++) {
+            int inset = 0;
+            if (r > 0 && row < r) {
+                double dy = r - row - 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            } else if (r > 0 && row >= h - r) {
+                double dy = row - (h - r) + 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            }
+            ctx.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
+    }
+
+    private void setAccentChannel(int channel, double mouseX) {
+        int barX = accentPickerX + 42;
+        int barW = 150;
+        int value = Math.max(0, Math.min(255, (int)Math.round((mouseX - barX) / (double)barW * 255.0)));
+        int color = RedlineConfig.guiAccentColor;
+        if (channel == 0) color = (color & 0xFF00FFFF) | (value << 16);
+        else if (channel == 1) color = (color & 0xFFFF00FF) | (value << 8);
+        else color = (color & 0xFFFFFF00) | value;
+        RedlineConfig.guiAccentColor = color;
+        RedlineConfig.save();
+    }
+
+    private void renderAccentPicker(DrawContext ctx) {
+        int w = 214, h = 112;
+        accentPickerX = Math.max(4, Math.min(width - w - 4, panelX + (panelW - w) / 2));
+        accentPickerY = Math.max(4, Math.min(height - h - 4, panelY + (panelH - h) / 2));
+        fillRounded(ctx, accentPickerX, accentPickerY, w, h, 8, 0xF21A150B);
+        fillRounded(ctx, accentPickerX, accentPickerY, w, 3, 2, accentColor());
+        drawUiText(ctx, "LUNARIS ACCENT", accentPickerX + 10, accentPickerY + 10, TEXT);
+        String[] names = {"R", "G", "B"};
+        int color = RedlineConfig.guiAccentColor;
+        int[] values = {(color >> 16) & 255, (color >> 8) & 255, color & 255};
+        for (int ch = 0; ch < 3; ch++) {
+            int yy = accentPickerY + 31 + ch * 23;
+            drawUiText(ctx, names[ch], accentPickerX + 10, yy + 2, MUTED);
+            for (int px = 0; px < 150; px++) {
+                int v = px * 255 / 149;
+                int sample = ch == 0 ? (color & 0xFF00FFFF) | (v << 16)
+                        : ch == 1 ? (color & 0xFFFF00FF) | (v << 8) : (color & 0xFFFFFF00) | v;
+                ctx.fill(accentPickerX + 42 + px, yy, accentPickerX + 43 + px, yy + 9, sample);
+            }
+            int marker = accentPickerX + 42 + values[ch] * 149 / 255;
+            ctx.fill(marker - 2, yy - 2, marker + 3, yy + 11, TEXT);
+        }
+        fillRounded(ctx, accentPickerX + w - 23, accentPickerY + 7, 15, 15, 4, accentColor());
+    }
 
     /** Draw a small isometric solid cube from three shaded faces. */
     private static void drawCube(DrawContext ctx, int x, int y, int size, int top, int left, int right) {
@@ -217,9 +291,13 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Прослушать", "Воспроизвести пример выбранного звука", () -> false, () -> {}));
             }
             case 7 -> {
-                list.add(s("Поиск функций", "Включает строку поиска в списке модулей", () -> RedlineConfig.guiSearch, () -> RedlineConfig.guiSearch = !RedlineConfig.guiSearch));
-                list.add(s("Темы", "Переключает доступные цветовые темы", () -> RedlineConfig.guiThemes, () -> RedlineConfig.guiThemes = !RedlineConfig.guiThemes));
-                list.add(s("Прозрачность", "Переключает прозрачный фон ClickGUI", () -> RedlineConfig.guiTransparency, () -> RedlineConfig.guiTransparency = !RedlineConfig.guiTransparency));
+                list.add(s("Поиск функций", "Включает строку поиска по всем категориям", () -> RedlineConfig.guiSearch, () -> RedlineConfig.guiSearch = !RedlineConfig.guiSearch));
+                list.add(s("Стиль меню: " + styleName(), "Glass / Solid / Minimal — стиль панели Pulse", () -> true, () -> RedlineConfig.guiStyle = (RedlineConfig.guiStyle + 1) % 3));
+                list.add(s("Прозрачность: " + RedlineConfig.guiOpacity + "%", "Меняет прозрачность фона меню", () -> true, () -> RedlineConfig.guiOpacity = RedlineConfig.guiOpacity >= 100 ? 35 : Math.min(100, RedlineConfig.guiOpacity + 5)));
+                list.add(s("Скругление: " + RedlineConfig.guiCornerRadius, "Меняет радиус углов панелей", () -> true, () -> RedlineConfig.guiCornerRadius = RedlineConfig.guiCornerRadius >= 18 ? 2 : Math.min(18, RedlineConfig.guiCornerRadius + 2)));
+                list.add(s("Шрифт: " + (RedlineConfig.guiBoldFont ? "Bold" : "Default"), "Переключает обычный и жирный шрифт", () -> RedlineConfig.guiBoldFont, () -> RedlineConfig.guiBoldFont = !RedlineConfig.guiBoldFont));
+                list.add(s("Тень текста", "Включает тень текста интерфейса", () -> RedlineConfig.guiTextShadow, () -> RedlineConfig.guiTextShadow = !RedlineConfig.guiTextShadow));
+                list.add(s("Цвет темы", "Открывает RGB-палитру жёлтого акцента Lunaris", () -> true, () -> {}));
                 list.add(s("Плавные анимации", "Включает плавные анимации интерфейса", () -> RedlineConfig.guiSmoothAnimations, () -> RedlineConfig.guiSmoothAnimations = !RedlineConfig.guiSmoothAnimations));
                 list.add(s("Ширина меню: " + RedlineConfig.guiWidthPercent + "%", "Нажмите, чтобы изменить ширину на 5%", () -> true,
                         () -> RedlineConfig.guiWidthPercent = RedlineConfig.guiWidthPercent >= 95 ? 25 : RedlineConfig.guiWidthPercent + 5));
