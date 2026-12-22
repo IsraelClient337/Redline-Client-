@@ -508,7 +508,7 @@ public final class RedlineClickGui extends Screen {
             fillRounded(ctx, contentX, y, contentW - 14, cardH, RedlineConfig.guiStyle == 2 ? 2 : Math.max(3, RedlineConfig.guiCornerRadius - 2),
                     selectedTab == 1 ? (hover ? 0x805C3C08 : 0x702B1D08) : (hover ? CARD_HOVER : CARD));
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
-            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") || setting.name().startsWith("Стиль меню:") || setting.name().startsWith("Прозрачность:") || setting.name().startsWith("Скругление:") || setting.name().startsWith("Шрифт:") || setting.name().equals("Цвет темы") ? 132 : 18);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") || setting.name().startsWith("Стиль меню:") || setting.name().startsWith("Прозрачность:") || setting.name().startsWith("Скругление:") || setting.name().startsWith("Шрифт:") || setting.name().equals("Цвет темы") || setting.name().startsWith("Тег клана для защиты:") ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             drawUiText(ctx, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
@@ -795,6 +795,12 @@ public final class RedlineClickGui extends Screen {
                 }
                 if (setting.name().equals("Прослушать")) {
                     RedlineHitSounds.playPreview();
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+                if (setting.name().startsWith("Тег клана для защиты:")) {
+                    clanTagEditing = true;
+                    searchActive = false;
                     RedlineUiSound.play(false);
                     return true;
                 }
