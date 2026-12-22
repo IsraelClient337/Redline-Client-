@@ -183,7 +183,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("FPS Monitor", "Мониторит текущую частоту кадров", () -> RedlineConfig.fpsMonitor, () -> RedlineConfig.fpsMonitor = !RedlineConfig.fpsMonitor));
             }
             case 5 -> {
-                list.add(s("Киллаура", "Наводится на ближайшую цель и атакует её", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
+                list.add(s("Киллаура", "Атакует только существо под прицелом: игроков и мобов", () -> RedlineConfig.killAura, () -> RedlineConfig.killAura = !RedlineConfig.killAura));
                 list.add(s("CPS Counter", "Счётчик атак в секунду", () -> RedlineConfig.cpsCounter, () -> RedlineConfig.cpsCounter = !RedlineConfig.cpsCounter));
                 list.add(s("Aim Assist", "Плавная помощь при наведении", () -> RedlineConfig.aimAssist, () -> RedlineConfig.aimAssist = !RedlineConfig.aimAssist));
                 list.add(s("TriggerBot", "Атака при наведении на цель", () -> RedlineConfig.triggerBot, () -> RedlineConfig.triggerBot = !RedlineConfig.triggerBot));
