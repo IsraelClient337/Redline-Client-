@@ -65,6 +65,7 @@ public final class RedlineClickGui extends Screen {
     private boolean soundPickerOpen;
     private boolean searchActive;
     private boolean clanTagEditing;
+    private boolean ownClanTagEditing;
     private String searchQuery = "";
     private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingHandScale, draggingHandPosition;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
@@ -301,7 +302,8 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Duel Info", "Счётчик попаданий, серии ударов и статистика текущего боя", () -> RedlineConfig.duelInfoHud, () -> RedlineConfig.duelInfoHud = !RedlineConfig.duelInfoHud));
                 list.add(s("Trajectories", "Показывает расчётную траекторию жемчуга и стрел", () -> RedlineConfig.projectileTrajectoryHud, () -> RedlineConfig.projectileTrajectoryHud = !RedlineConfig.projectileTrajectoryHud));
                 list.add(s("Защита клана", "Не выбирает для атаки игроков из твоего scoreboard-клана и выбранного клана", () -> RedlineConfig.clanProtection, () -> RedlineConfig.clanProtection = !RedlineConfig.clanProtection));
-                list.add(s("Тег клана для защиты: " + (RedlineConfig.protectedClanTag.isBlank() ? "не задан" : RedlineConfig.protectedClanTag), "Нажми, затем введи тег клана. Enter — сохранить, Backspace — удалить.", () -> clanTagEditing, () -> clanTagEditing = true));
+                list.add(s("Мой тег клана: " + (RedlineConfig.ownClanTag.isBlank() ? "авто" : RedlineConfig.ownClanTag), "Тег своего клана вручную, если сервер не передаёт его через scoreboard. Enter — сохранить.", () -> ownClanTagEditing, () -> ownClanTagEditing = true));
+                list.add(s("Тег союзного клана: " + (RedlineConfig.protectedClanTag.isBlank() ? "не задан" : RedlineConfig.protectedClanTag), "Клан, который тоже нельзя атаковать. Enter — сохранить, Backspace — удалить.", () -> clanTagEditing, () -> clanTagEditing = true));
             }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
@@ -508,7 +510,7 @@ public final class RedlineClickGui extends Screen {
             fillRounded(ctx, contentX, y, contentW - 14, cardH, RedlineConfig.guiStyle == 2 ? 2 : Math.max(3, RedlineConfig.guiCornerRadius - 2),
                     selectedTab == 1 ? (hover ? 0x805C3C08 : 0x702B1D08) : (hover ? CARD_HOVER : CARD));
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
-            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") || setting.name().startsWith("Стиль меню:") || setting.name().startsWith("Прозрачность:") || setting.name().startsWith("Скругление:") || setting.name().startsWith("Шрифт:") || setting.name().equals("Цвет темы") || setting.name().startsWith("Тег клана для защиты:") ? 132 : 18);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") || setting.name().startsWith("Стиль меню:") || setting.name().startsWith("Прозрачность:") || setting.name().startsWith("Скругление:") || setting.name().startsWith("Шрифт:") || setting.name().equals("Цвет темы") || (setting.name().startsWith("Тег клана для защиты:") || setting.name().startsWith("Мой тег клана:") || setting.name().startsWith("Тег союзного клана:")) ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             drawUiText(ctx, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
@@ -549,7 +551,7 @@ public final class RedlineClickGui extends Screen {
                 ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, accentColor());
                 drawUiText(ctx, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
-            if (setting.name().startsWith("Тег клана для защиты:")) {
+            if (setting.name().startsWith("Мой тег клана:") || setting.name().startsWith("Тег союзного клана:") || setting.name().startsWith("Тег клана для защиты:")) {
                 drawUiText(ctx, clanTagEditing ? "ВВОД..." : "EDIT", contentX + contentW - 75, y + 23, clanTagEditing ? GREEN : accentColor());
             }
             if (setting.name().equals("Прослушать")) {
@@ -798,7 +800,13 @@ public final class RedlineClickGui extends Screen {
                     RedlineUiSound.play(false);
                     return true;
                 }
-                if (setting.name().startsWith("Тег клана для защиты:")) {
+                if (setting.name().startsWith("Мой тег клана:")) {
+                    ownClanTagEditing = true;
+                    searchActive = false;
+                    RedlineUiSound.play(false);
+                    return true;
+                }
+                if (setting.name().startsWith("Тег союзного клана:") || setting.name().startsWith("Тег клана для защиты:")) {
                     clanTagEditing = true;
                     searchActive = false;
                     RedlineUiSound.play(false);
@@ -853,8 +861,10 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean charTyped(CharInput input) {
-        if (clanTagEditing && input.isValidChar() && RedlineConfig.protectedClanTag.length() < 24) {
-            RedlineConfig.protectedClanTag += input.asString();
+        if ((clanTagEditing || ownClanTagEditing) && input.isValidChar()
+                && (clanTagEditing ? RedlineConfig.protectedClanTag.length() : RedlineConfig.ownClanTag.length()) < 24) {
+            if (clanTagEditing) RedlineConfig.protectedClanTag += input.asString();
+            else RedlineConfig.ownClanTag += input.asString();
             RedlineConfig.save();
             refreshCurrent();
             return true;
@@ -871,16 +881,19 @@ public final class RedlineClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
-        if (clanTagEditing) {
+        if (clanTagEditing || ownClanTagEditing) {
             if (keyCode == 259) {
-                if (!RedlineConfig.protectedClanTag.isEmpty())
+                if (clanTagEditing && !RedlineConfig.protectedClanTag.isEmpty())
                     RedlineConfig.protectedClanTag = RedlineConfig.protectedClanTag.substring(0, RedlineConfig.protectedClanTag.length() - 1);
+                else if (ownClanTagEditing && !RedlineConfig.ownClanTag.isEmpty())
+                    RedlineConfig.ownClanTag = RedlineConfig.ownClanTag.substring(0, RedlineConfig.ownClanTag.length() - 1);
                 RedlineConfig.save();
                 refreshCurrent();
                 return true;
             }
             if (keyCode == 257 || keyCode == 256) {
                 clanTagEditing = false;
+                ownClanTagEditing = false;
                 RedlineConfig.save();
                 refreshCurrent();
                 return true;
