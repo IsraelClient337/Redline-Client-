@@ -468,7 +468,7 @@ public final class RedlineClickGui extends Screen {
         drawUiText(ctx, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 76 : 77), TEXT);
         if (RedlineConfig.guiSearch) {
             int searchY = panelY + (compactLayout ? 91 : 96);
-            ctx.fill(contentX, searchY, contentX + contentW - 14, searchY + 20, 0xA81B160B);
+            fillRounded(ctx, contentX, searchY, contentW - 14, 20, 6, 0xA81B160B);
             drawUiText(ctx, "⌕ " + (searchQuery.isEmpty() ? "Поиск функций..." : searchQuery), contentX + 8, searchY + 6,
                     searchActive ? accentColor() : MUTED);
         } else if (!compactLayout) {
@@ -542,9 +542,9 @@ public final class RedlineClickGui extends Screen {
                 progress = RedlineConfig.guiSmoothAnimations ? progress + (target - progress) * 0.28F : target;
                 if (Math.abs(target - progress) < 0.01F) progress = target;
                 switchProgress.put(setting.name(), progress);
-                ctx.fill(sx, sy, sx + sw, sy + sh, progress > 0.5F ? 0xFFB8790B : 0xFF2B1D08);
+                fillRounded(ctx, sx, sy, sw, sh, sh / 2, progress > 0.5F ? 0xFFB8790B : 0xFF2B1D08);
                 int knobX = sx + 3 + Math.round((sw - 22) * progress);
-                ctx.fill(knobX, sy + 3, knobX + 16, sy + sh - 3, progress > 0.5F ? accentColor() : 0xFFD7C69B);
+                fillRounded(ctx, knobX, sy + 3, 16, sh - 6, (sh - 6) / 2, progress > 0.5F ? accentColor() : 0xFFD7C69B);
                 drawUiText(ctx, progress > 0.5F ? "ВКЛ" : "ВЫКЛ", sx - 27, sy + 7, progress > 0.5F ? GREEN : MUTED);
             }
         }
@@ -567,9 +567,9 @@ public final class RedlineClickGui extends Screen {
                 int dh = compactLayout ? 92 : 116;
                 int dx = panelX + (panelW - dw) / 2;
                 int dy = panelY + (panelH - dh) / 2 + Math.round((1.0F - detailAnimation) * 18.0F);
-                ctx.fill(dx - 3, dy - 3, dx + dw + 3, dy + dh + 3, 0xA0000000);
-                ctx.fill(dx, dy, dx + dw, dy + dh, 0xF21A150B);
-                ctx.fill(dx, dy, dx + dw, dy + 3, accentColor());
+                fillRounded(ctx, dx - 3, dy - 3, dw + 6, dh + 6, 10, 0xA0000000);
+                fillRounded(ctx, dx, dy, dw, dh, 8, 0xF21A150B);
+                fillRounded(ctx, dx, dy, dw, 3, 2, accentColor());
                 drawUiText(ctx, fitText(detail.name(), dw - 42), dx + 12, dy + 12, TEXT);
                 drawUiText(ctx, "×", dx + dw - 18, dy + 12, MUTED);
                 drawUiText(ctx, fitText(detail.description(), dw - 24), dx + 12, dy + 34, MUTED);
@@ -586,8 +586,8 @@ public final class RedlineClickGui extends Screen {
             int ph = Math.min(270, height - 20);
             int px = (width - pw) / 2;
             int py = (height - ph) / 2;
-            ctx.fill(px, py, px + pw, py + ph, 0xFF221B0C);
-            ctx.fill(px, py, px + pw, py + 3, accentColor());
+            fillRounded(ctx, px, py, pw, ph, 10, 0xFF221B0C);
+            fillRounded(ctx, px, py, pw, 3, 2, accentColor());
             drawUiText(ctx, "ВЫБЕРИТЕ ЗВУК", px + 14, py + 13, TEXT);
             drawUiText(ctx, "×", px + pw - 20, py + 13, MUTED);
             int cols = pw < 190 ? 1 : (pw < 270 ? 2 : 3);
@@ -599,7 +599,7 @@ public final class RedlineClickGui extends Screen {
                 int cx = px + 14 + col * cellW;
                 int cy = py + 40 + row * cellH;
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
-                ctx.fill(cx, cy, cx + cellW - 6, cy + 21, chosen ? 0xFF8A5A08 : CARD);
+                fillRounded(ctx, cx, cy, cellW - 6, 21, 5, chosen ? 0xFF8A5A08 : CARD);
                 drawUiText(ctx, RedlineHitSounds.getStyleName(n), cx + 8, cy + 7, chosen ? TEXT : MUTED);
                 if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, accentColor());
             }
