@@ -552,7 +552,7 @@ public final class RedlineClickGui extends Screen {
                 drawUiText(ctx, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
             }
             if (setting.name().startsWith("Мой тег клана:") || setting.name().startsWith("Тег союзного клана:") || setting.name().startsWith("Тег клана для защиты:")) {
-                drawUiText(ctx, clanTagEditing ? "ВВОД..." : "EDIT", contentX + contentW - 75, y + 23, clanTagEditing ? GREEN : accentColor());
+                drawUiText(ctx, (clanTagEditing || ownClanTagEditing) ? "ВВОД..." : "EDIT", contentX + contentW - 75, y + 23, (clanTagEditing || ownClanTagEditing) ? GREEN : accentColor());
             }
             if (setting.name().equals("Прослушать")) {
                 ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, 0xFFB8790B);
