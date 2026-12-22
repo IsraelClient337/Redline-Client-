@@ -513,7 +513,11 @@ public final class RedlineClickGui extends Screen {
             ctx.fill(categoryTrackX + 2, categoryThumbY + 5, categoryTrackX + 8, categoryThumbY + categoryThumbH - 5, 0xFFFFE39A);
         }
 
-        drawUiText(ctx, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX, panelY + (compactLayout ? 76 : 77), TEXT);
+        float categoryIn = 1.0F - categoryTransition;
+        int categoryTextAlpha = Math.max(0, Math.min(255, Math.round(categoryIn * 255.0F)));
+        int categoryTextColor = (categoryTextAlpha << 24) | 0x00F1F6FC;
+        drawUiText(ctx, fitText(CATEGORIES[selected].toUpperCase(), contentW), contentX + Math.round(categoryTransition * 10.0F),
+                panelY + (compactLayout ? 76 : 77), categoryTextColor);
         if (RedlineConfig.guiSearch) {
             int searchY = panelY + (compactLayout ? 91 : 96);
             fillRounded(ctx, contentX, searchY, contentW - 14, 20, 6, 0xA81B160B);
