@@ -18,16 +18,30 @@ public final class RedlineClickGui extends Screen {
     // LUNARIS custom-drawn controls use Minecraft 1.21.11 Click input events.
     private static final int RED = 0xFFFFC928;
     private static final int RED_SOFT = 0xFF8A5A08;
-    private static final int BG = 0xE6100D05;
-    private static final int PANEL = 0xE6100D05;
-    private static final int CARD = 0xB02B1D08;
-    private static final int CARD_HOVER = 0xC05C3C08;
+    private static final int BG = 0xE611100A;
+    private static final int PANEL = 0xE611100A;
+    private static final int CARD = 0xC0181713;
+    private static final int CARD_HOVER = 0xD02A251A;
     private static final int TEXT = 0xFFF1F6FC;
     private static final int MUTED = 0xFFC5B58D;
     private static final int GREEN = 0xFFFFE28A;
     private static final String[] CATEGORIES = {
-            "HUD", "Visuals", "Movement", "Player", "Optimization", "Combat", "Sounds", "ClickGUI"
+            "Visuals", "HUD", "Combat", "Movement", "Player", "Optimization", "Sounds", "ClickGUI"
     };
+
+    // Keep the module providers stable while presenting the Pulse-inspired tab order.
+    private int settingsCategory() {
+        return switch (settingsCategory()) {
+            case 0 -> 1; // Visuals
+            case 1 -> 0; // HUD
+            case 2 -> 5; // Combat
+            case 3 -> 2; // Movement
+            case 4 -> 3; // Player
+            case 5 -> 4; // Optimization
+            case 6 -> 6; // Sounds
+            default -> 7; // ClickGUI
+        };
+    }
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
