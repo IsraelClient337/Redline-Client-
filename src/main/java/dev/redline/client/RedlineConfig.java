@@ -46,6 +46,13 @@ public final class RedlineConfig {
     public static boolean pvpStatusHud = true;
     public static boolean targetDistanceHud = false;
     public static boolean cooldownHud = false;
+    public static boolean inventoryHud = false;
+    public static boolean duelInfoHud = false;
+    public static boolean playerRadarHud = false;
+    public static boolean potionStatusHud = false;
+    public static boolean projectileTrajectoryHud = false;
+    public static boolean clanProtection = true;
+    public static String protectedClanTag = "";
     public static boolean step = false;
     public static boolean parkour = false;
     public static boolean inventoryMove = false;
@@ -169,6 +176,14 @@ public final class RedlineConfig {
             pvpStatusHud = readBoolean(json, "pvpStatusHud", true);
             targetDistanceHud = readBoolean(json, "targetDistanceHud", false);
             cooldownHud = readBoolean(json, "cooldownHud", false);
+            inventoryHud = readBoolean(json, "inventoryHud", false);
+            duelInfoHud = readBoolean(json, "duelInfoHud", false);
+            playerRadarHud = readBoolean(json, "playerRadarHud", false);
+            potionStatusHud = readBoolean(json, "potionStatusHud", false);
+            projectileTrajectoryHud = readBoolean(json, "projectileTrajectoryHud", false);
+            clanProtection = readBoolean(json, "clanProtection", true);
+            if (json.has("protectedClanTag") && json.get("protectedClanTag").isJsonPrimitive())
+                protectedClanTag = json.get("protectedClanTag").getAsString().substring(0, Math.min(24, json.get("protectedClanTag").getAsString().length()));
             step = readBoolean(json, "step", false);
             parkour = readBoolean(json, "parkour", false);
             inventoryMove = readBoolean(json, "inventoryMove", false);
@@ -300,6 +315,13 @@ public final class RedlineConfig {
         json.addProperty("pvpStatusHud", pvpStatusHud);
         json.addProperty("targetDistanceHud", targetDistanceHud);
         json.addProperty("cooldownHud", cooldownHud);
+        json.addProperty("inventoryHud", inventoryHud);
+        json.addProperty("duelInfoHud", duelInfoHud);
+        json.addProperty("playerRadarHud", playerRadarHud);
+        json.addProperty("potionStatusHud", potionStatusHud);
+        json.addProperty("projectileTrajectoryHud", projectileTrajectoryHud);
+        json.addProperty("clanProtection", clanProtection);
+        json.addProperty("protectedClanTag", protectedClanTag);
         json.addProperty("step", step);
         json.addProperty("parkour", parkour);
         json.addProperty("inventoryMove", inventoryMove);
