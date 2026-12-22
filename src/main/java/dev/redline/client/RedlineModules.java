@@ -332,14 +332,25 @@ public final class RedlineModules {
         }
 
 
-        if (RedlineConfig.projectileTrails && !RedlineConfig.lowEffects && self.age % 2 == 0
-                && lastTrailTick != self.age) {
+        if ((RedlineConfig.projectileTrails || RedlineConfig.projectileTrajectoryHud)
+                && !RedlineConfig.lowEffects && self.age % 2 == 0 && lastTrailTick != self.age) {
             lastTrailTick = self.age;
             for (ProjectileEntity projectile : client.world.getEntitiesByClass(
                     ProjectileEntity.class, self.getBoundingBox().expand(64.0),
                     entity -> !entity.isRemoved())) {
-                client.particleManager.addParticle(ParticleTypes.CRIT,
-                        projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
+                if (RedlineConfig.projectileTrails) {
+                    client.particleManager.addParticle(ParticleTypes.CRIT,
+                            projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
+                }
+                if (RedlineConfig.projectileTrajectoryHud) {
+                    var velocity = projectile.getVelocity();
+                    for (int step = 1; step <= 8; step += 2) {
+                        double px = projectile.getX() + velocity.x * step;
+                        double py = projectile.getY() + velocity.y * step - 0.025D * step * step;
+                        double pz = projectile.getZ() + velocity.z * step;
+                        client.particleManager.addParticle(ParticleTypes.END_ROD, px, py, pz, 0.0, 0.0, 0.0);
+                    }
+                }
             }
         }
 
