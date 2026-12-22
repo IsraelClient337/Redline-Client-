@@ -356,26 +356,28 @@ public final class RedlineModules {
 
         // Square particles are drawn in the HUD renderer with a fixed 14-sprite budget.
 
-        // KillAura attacks only the living entity currently hit by the crosshair.
-        // It never scans for a target, rotates the camera, or attacks after aim is moved away.
+        // KillAura acquires targets independently of the crosshair, keeps a stable
+        // target lock, rotates the player's view toward the target, and attacks when ready.
+        // The scan includes players and ordinary living mobs; armor stands and protected
+        // teammates are excluded by the shared target filter.
         if (RedlineConfig.killAura) {
-            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
-                    && hit.getEntity() instanceof LivingEntity target
-                    && target != self && target.isAlive() && target.isAttackable()
-                    && !isProtectedTarget(self, target)
-                    && !target.isRemoved() && !target.isSpectator()
-                    && !(target instanceof ArmorStandEntity)
-                    && !(target instanceof PlayerEntity player && player.isCreative())
-                    && self.distanceTo(target) <= AIM_RANGE
-                    && self.canSee(target)
-                    && client.interactionManager != null
-                    && self.getAttackCooldownProgress(0.5F) >= 1.0F
-                    && prepareCriticalAttack(self, target)) {
-                if (RedlineConfig.autoWeapon) selectBestWeapon(self);
-                client.interactionManager.attackEntity(self, target);
-                self.swingHand(Hand.MAIN_HAND);
-                lastAuraAttackTick = self.age;
-                currentAuraTarget = target.getUuid();
+            LivingEntity auraTarget = findTargetByUuid(client, self, currentAuraTarget);
+            if (auraTarget == null) {
+                auraTarget = findNextTarget(client, self, null);
+                currentAuraTarget = auraTarget == null ? null : auraTarget.getUuid();
+            }
+            if (auraTarget != null) {
+                aimAt(self, auraTarget);
+                if (client.interactionManager != null
+                        && self.distanceTo(auraTarget) <= AIM_RANGE
+                        && self.canSee(auraTarget)
+                        && self.getAttackCooldownProgress(0.5F) >= 1.0F
+                        && prepareCriticalAttack(self, auraTarget)) {
+                    if (RedlineConfig.autoWeapon) selectBestWeapon(self);
+                    client.interactionManager.attackEntity(self, auraTarget);
+                    self.swingHand(Hand.MAIN_HAND);
+                    lastAuraAttackTick = self.age;
+                }
             } else {
                 currentAuraTarget = null;
             }
