@@ -88,6 +88,7 @@ public final class RedlineClient implements ClientModInitializer {
             safe("startup options", () -> RedlineOptimization.applyOnStartup(client));
             safe("HUD tick", () -> RedlineHud.tick(client));
             safe("module tick", () -> RedlineModules.tick(client));
+            safe("atmosphere visuals", () -> RedlineAtmosphere.tick(client));
             safe("through-wall player hitboxes", RedlineClient::syncPlayerHitboxes);
             safe("target ESP outline", () -> syncTargetEsp(client));
             safe("X-Ray state sync", RedlineClient::syncXray);
@@ -118,8 +119,10 @@ public final class RedlineClient implements ClientModInitializer {
             }
         });
 
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) ->
-                safe("HUD rendering", () -> RedlineHud.render(drawContext)));
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            safe("HUD rendering", () -> RedlineHud.render(drawContext));
+            safe("atmosphere overlay", () -> RedlineAtmosphere.render(drawContext));
+        });
         WorldRenderEvents.AFTER_ENTITIES.register(context ->
                 safe("X-Ray and player hitbox rendering", () -> RedlineWorldRender.render(context)));
     }
