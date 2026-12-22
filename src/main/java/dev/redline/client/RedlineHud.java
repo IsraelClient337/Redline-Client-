@@ -173,6 +173,67 @@ public final class RedlineHud {
             String state = progress >= 0.99F ? "READY" : Math.round(progress * 100) + "%";
             context.drawCenteredTextWithShadow(client.textRenderer, state, cx + 42, cy + 9, 0xFFF1F6FC);
         }
+
+        if (RedlineConfig.duelInfoHud) {
+            int dx = 8, dy = client.getWindow().getScaledHeight() - 54;
+            context.fill(dx, dy, dx + 126, dy + 42, PANEL);
+            context.fill(dx, dy, dx + 2, dy + 42, RED);
+            draw(context, client, "DUEL STATS", dx, dy + 5);
+            draw(context, client, "HITS  " + combo + "   LAST  " + String.format(Locale.ROOT, "%.1f", lastDamage),
+                    dx, dy + 21);
+        }
+
+        if (RedlineConfig.inventoryHud) {
+            int slots = 9, cell = 20;
+            int totalW = slots * cell;
+            int ix = (client.getWindow().getScaledWidth() - totalW) / 2;
+            int iy = client.getWindow().getScaledHeight() - 52;
+            context.fill(ix - 3, iy - 3, ix + totalW + 3, iy + cell + 3, PANEL);
+            for (int slot = 0; slot < slots; slot++) {
+                int sx = ix + slot * cell;
+                context.fill(sx, iy, sx + 18, iy + 18, slot == player.getInventory().getSelectedSlot()
+                        ? 0xAA9B6A16 : 0x7730200A);
+                ItemStack stack = player.getInventory().getStack(slot);
+                if (!stack.isEmpty()) context.drawItem(stack, sx + 1, iy + 1);
+                if (!stack.isEmpty() && stack.getCount() > 1)
+                    context.drawStackOverlay(client.textRenderer, stack, sx + 1, iy + 1);
+            }
+        }
+
+        if (RedlineConfig.potionStatusHud) {
+            int px = client.getWindow().getScaledWidth() - 138;
+            int py = 8;
+            int row = 0;
+            for (var effect : player.getStatusEffects()) {
+                if (row >= 6) break;
+                String name = effect.getEffectType().value().getName().getString();
+                int seconds = Math.max(0, effect.getDuration() / 20);
+                String duration = String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+                context.fill(px, py + row * 15, px + 130, py + row * 15 + 13, PANEL);
+                context.drawTextWithShadow(client.textRenderer, name + " " + duration,
+                        px + 4, py + row * 15 + 3, 0xFFF1F6FC);
+                row++;
+            }
+        }
+
+        if (RedlineConfig.playerRadarHud && client.world != null) {
+            int rx = client.getWindow().getScaledWidth() - 58;
+            int ry = client.getWindow().getScaledHeight() / 2;
+            context.fill(rx - 42, ry - 42, rx + 42, ry + 42, PANEL);
+            context.fill(rx - 1, ry - 1, rx + 2, ry + 2, RED);
+            double yaw = Math.toRadians(player.getYaw());
+            for (var other : client.world.getPlayers()) {
+                if (other == player || !other.isAlive()) continue;
+                double dx = other.getX() - player.getX();
+                double dz = other.getZ() - player.getZ();
+                double forward = -(dx * -Math.sin(yaw) + dz * Math.cos(yaw));
+                double side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+                int dotX = rx + (int) Math.round(Math.max(-34, Math.min(34, side * 1.1)));
+                int dotY = ry + (int) Math.round(Math.max(-34, Math.min(34, forward * 1.1)));
+                context.fill(dotX - 2, dotY - 2, dotX + 3, dotY + 3, 0xFFFF5B5B);
+            }
+        }
+
         if (RedlineConfig.arrayList) {
             String[] active = {
                     RedlineConfig.killAura ? "KillAura" : null, RedlineConfig.spider ? "Spider" : null,
