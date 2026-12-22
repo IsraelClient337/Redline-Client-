@@ -64,6 +64,7 @@ public final class RedlineClickGui extends Screen {
     private boolean compactLayout;
     private boolean soundPickerOpen;
     private boolean searchActive;
+    private boolean clanTagEditing;
     private String searchQuery = "";
     private boolean draggingPanel, draggingSettingsScrollbar, draggingCategoryScrollbar, draggingHandScale, draggingHandPosition;
     private double dragOffsetX, dragOffsetY, settingsThumbGrabOffset, categoryThumbGrabOffset;
@@ -208,6 +209,9 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Keystrokes", "Отображает нажатия WASD и прыжок", () -> RedlineConfig.keystrokes, () -> RedlineConfig.keystrokes = !RedlineConfig.keystrokes));
                 list.add(s("CPS Display", "Показывает клики в секунду", () -> RedlineConfig.cpsDisplay, () -> RedlineConfig.cpsDisplay = !RedlineConfig.cpsDisplay));
                 list.add(s("Ping Display", "Показывает сетевую задержку", () -> RedlineConfig.pingDisplay, () -> RedlineConfig.pingDisplay = !RedlineConfig.pingDisplay));
+                list.add(s("Inventory HUD", "Показывает содержимое хотбара и инвентаря прямо на экране", () -> RedlineConfig.inventoryHud, () -> RedlineConfig.inventoryHud = !RedlineConfig.inventoryHud));
+                list.add(s("Potion Status", "Показывает активные эффекты и оставшееся время", () -> RedlineConfig.potionStatusHud, () -> RedlineConfig.potionStatusHud = !RedlineConfig.potionStatusHud));
+                list.add(s("Player Radar", "Мини-радар ближайших игроков вокруг тебя", () -> RedlineConfig.playerRadarHud, () -> RedlineConfig.playerRadarHud = !RedlineConfig.playerRadarHud));
             }
             case 1 -> {
                 list.add(s("Particles", "Летающие квадратные частицы вокруг прицела; лёгкий HUD-эффект", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
@@ -294,6 +298,10 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("PvP Status HUD", "Счётчик тотемов, золотых яблок, жемчуга и прочности брони справа снизу", () -> RedlineConfig.pvpStatusHud, () -> RedlineConfig.pvpStatusHud = !RedlineConfig.pvpStatusHud));
                 list.add(s("Target Distance", "Показывает дистанцию до существа под прицелом", () -> RedlineConfig.targetDistanceHud, () -> RedlineConfig.targetDistanceHud = !RedlineConfig.targetDistanceHud));
                 list.add(s("Attack Cooldown", "Показывает готовность следующего удара", () -> RedlineConfig.cooldownHud, () -> RedlineConfig.cooldownHud = !RedlineConfig.cooldownHud));
+                list.add(s("Duel Info", "Счётчик попаданий, серии ударов и статистика текущего боя", () -> RedlineConfig.duelInfoHud, () -> RedlineConfig.duelInfoHud = !RedlineConfig.duelInfoHud));
+                list.add(s("Trajectories", "Показывает расчётную траекторию жемчуга и стрел", () -> RedlineConfig.projectileTrajectoryHud, () -> RedlineConfig.projectileTrajectoryHud = !RedlineConfig.projectileTrajectoryHud));
+                list.add(s("Защита клана", "Не выбирает для атаки игроков из твоего scoreboard-клана и выбранного клана", () -> RedlineConfig.clanProtection, () -> RedlineConfig.clanProtection = !RedlineConfig.clanProtection));
+                list.add(s("Тег клана для защиты: " + (RedlineConfig.protectedClanTag.isBlank() ? "не задан" : RedlineConfig.protectedClanTag), "Нажми, затем введи тег клана. Enter — сохранить, Backspace — удалить.", () -> clanTagEditing, () -> clanTagEditing = true));
             }
             case 6 -> {
                 list.add(s("Звуки попаданий", "Воспроизводит выбранный звук при нанесении урона", () -> RedlineConfig.hitSounds, () -> RedlineConfig.hitSounds = !RedlineConfig.hitSounds));
@@ -540,6 +548,9 @@ public final class RedlineClickGui extends Screen {
                 ctx.fill(vx, vy, vx + vw, vy + 5, 0xFF5A4824);
                 ctx.fill(vx, vy, vx + Math.round(vw * RedlineConfig.hitSoundVolume), vy + 5, accentColor());
                 drawUiText(ctx, Math.round(RedlineConfig.hitSoundVolume * 100) + "%", vx + vw + 5, vy - 3, TEXT);
+            }
+            if (setting.name().startsWith("Тег клана для защиты:")) {
+                drawUiText(ctx, clanTagEditing ? "ВВОД..." : "EDIT", contentX + contentW - 75, y + 23, clanTagEditing ? GREEN : accentColor());
             }
             if (setting.name().equals("Прослушать")) {
                 ctx.fill(contentX + contentW - 69, y + 16, contentX + contentW - 20, y + 40, 0xFFB8790B);
@@ -836,6 +847,12 @@ public final class RedlineClickGui extends Screen {
 
     @Override
     public boolean charTyped(CharInput input) {
+        if (clanTagEditing && input.isValidChar() && RedlineConfig.protectedClanTag.length() < 24) {
+            RedlineConfig.protectedClanTag += input.asString();
+            RedlineConfig.save();
+            refreshCurrent();
+            return true;
+        }
         if (RedlineConfig.guiSearch && searchActive && input.isValidChar() && searchQuery.length() < 32) {
             searchQuery += input.asString();
             scroll = 0;
@@ -848,6 +865,21 @@ public final class RedlineClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
+        if (clanTagEditing) {
+            if (keyCode == 259) {
+                if (!RedlineConfig.protectedClanTag.isEmpty())
+                    RedlineConfig.protectedClanTag = RedlineConfig.protectedClanTag.substring(0, RedlineConfig.protectedClanTag.length() - 1);
+                RedlineConfig.save();
+                refreshCurrent();
+                return true;
+            }
+            if (keyCode == 257 || keyCode == 256) {
+                clanTagEditing = false;
+                RedlineConfig.save();
+                refreshCurrent();
+                return true;
+            }
+        }
         if (accentPickerOpen && keyCode == 256) {
             accentPickerOpen = false;
             accentDragChannel = -1;
