@@ -86,7 +86,7 @@ public final class RedlineClickGui extends Screen {
                     "Damage Indicator", "Kill Effect", "Player Chams", "CPS Counter", "Aim Assist", "TriggerBot",
                     "Criticals", "Auto Weapon", "Auto Totem", "Target Selector", "Combo Counter", "Hit Particles", "PvP Status HUD", "Target Distance", "Attack Cooldown",
                     "Step", "Parkour", "Inventory Move", "Speed", "Elytra Fly", "No Slow", "Safe Walk", "Auto Jump", "Jesus", "Air Jump", "Target HUD", "Array List", "Keystrokes",
-                    "CPS Display", "Ping Display", "Entity Culling", "Particle Limiter", "Dynamic FPS",
+                    "CPS Display", "Ping Display", "Inventory HUD", "Duel Info", "Player Radar", "Potion Status", "Trajectories", "Защита клана", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы", "Particles",
                     "Прозрачность", "Плавные анимации", "Тень текста", "Автосбор", "World Time", "Render Effects" -> true;
             default -> false;
