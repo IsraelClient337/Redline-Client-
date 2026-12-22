@@ -489,7 +489,7 @@ public final class RedlineModules {
                 LivingEntity.class, self.getBoundingBox().expand(AIM_RANGE), candidate ->
                         candidate != self && !(candidate instanceof ArmorStandEntity)
                                 && candidate.isAlive() && candidate.isAttackable() && !candidate.isRemoved()
-                                && !candidate.isSpectator() && self.canSee(candidate)
+                                && !isProtectedTarget(self, candidate) && !candidate.isSpectator() && self.canSee(candidate)
                                 && !(candidate instanceof PlayerEntity player && player.isCreative())
                                 && self.distanceTo(candidate) <= AIM_RANGE);
         if (targets.isEmpty()) return null;
