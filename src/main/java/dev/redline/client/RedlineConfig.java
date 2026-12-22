@@ -43,6 +43,9 @@ public final class RedlineConfig {
     public static boolean targetSelector = false;
     public static boolean comboCounter = false;
     public static boolean hitParticles = false;
+    public static boolean pvpStatusHud = true;
+    public static boolean targetDistanceHud = false;
+    public static boolean cooldownHud = false;
     public static boolean step = false;
     public static boolean parkour = false;
     public static boolean inventoryMove = false;
@@ -163,6 +166,9 @@ public final class RedlineConfig {
             targetSelector = readBoolean(json, "targetSelector", false);
             comboCounter = readBoolean(json, "comboCounter", false);
             hitParticles = readBoolean(json, "hitParticles", false);
+            pvpStatusHud = readBoolean(json, "pvpStatusHud", true);
+            targetDistanceHud = readBoolean(json, "targetDistanceHud", false);
+            cooldownHud = readBoolean(json, "cooldownHud", false);
             step = readBoolean(json, "step", false);
             parkour = readBoolean(json, "parkour", false);
             inventoryMove = readBoolean(json, "inventoryMove", false);
@@ -291,6 +297,9 @@ public final class RedlineConfig {
         json.addProperty("targetSelector", targetSelector);
         json.addProperty("comboCounter", comboCounter);
         json.addProperty("hitParticles", hitParticles);
+        json.addProperty("pvpStatusHud", pvpStatusHud);
+        json.addProperty("targetDistanceHud", targetDistanceHud);
+        json.addProperty("cooldownHud", cooldownHud);
         json.addProperty("step", step);
         json.addProperty("parkour", parkour);
         json.addProperty("inventoryMove", inventoryMove);
