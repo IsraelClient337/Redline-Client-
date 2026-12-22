@@ -412,7 +412,7 @@ public final class RedlineClickGui extends Screen {
         categoryListTop = panelY + u(95);
         categoryListBottom = panelY + panelH - u(36);
         rowHeight = u(47);
-        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + u(10)) / u(31));
         categoryMaxScroll = Math.max(0, visibleCategoryGroup().length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
         listTop = categoryListTop + (RedlineConfig.guiSearch ? u(27) : 0);
@@ -475,22 +475,22 @@ public final class RedlineClickGui extends Screen {
         drawUiText(ctx, previewMode ? "FULL" : "PREVIEW", panelX + panelW - 91, panelY + 18, previewMode ? 0xFF171108 : TEXT);
         drawUiText(ctx, compactLayout ? "МЕНЮ" : "КАТЕГОРИИ", panelX + 16, panelY + (compactLayout ? 62 : 67), MUTED);
 
-        int tabWidth = Math.max(1, (contentW - 14) / TABS.length);
+        int tabWidth = u(92);
         for (int tab = 0; tab < TABS.length; tab++) {
             int tx = contentX + tab * tabWidth;
             boolean activeTab = tab == selectedTab;
-            fillRounded(ctx, tx, tabY(), tabWidth - 4, tabHeight(), 6,
+            fillRounded(ctx, tx, tabY(), u(86), tabHeight(), u(6),
                     activeTab ? ((panelAlpha << 24) | 0x003B2A0B) : ((panelAlpha / 2 << 24) | 0x001B1508));
             drawUiText(ctx, fitText(TABS[tab], tabWidth - 12), tx + 7, tabY() + 8, activeTab ? accentColor() : MUTED);
         }
 
         int[] categoryGroup = visibleCategoryGroup();
-        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + u(10)) / u(31));
         for (int i = categoryScroll; i < Math.min(categoryGroup.length, categoryScroll + visibleCategories); i++) {
             int category = categoryGroup[i];
-            int y = categoryListTop + (i - categoryScroll) * 37;
+            int y = categoryListTop + (i - categoryScroll) * u(31);
             boolean active = category == selected;
-            boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29;
+            boolean hover = mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + u(21);
             if (active) {
                 fillRounded(ctx, panelX + 10, y, sideW - 20, 29, 6, 0xB83A2A0B);
                 ctx.fill(panelX + 10, y + 3, panelX + 13, y + 26, accentColor());
@@ -656,7 +656,7 @@ public final class RedlineClickGui extends Screen {
                 boolean chosen = n == RedlineConfig.hitSoundStyle;
                 fillRounded(ctx, cx, cy, cellW - 6, 21, 5, chosen ? 0xFF8A5A08 : CARD);
                 drawUiText(ctx, RedlineHitSounds.getStyleName(n), cx + 8, cy + 7, chosen ? TEXT : MUTED);
-                if (chosen) ctx.fill(cx, cy, cx + 3, cy + 29, accentColor());
+                if (chosen) ctx.fill(cx, cy, cx + 3, cy + u(21), accentColor());
             }
         }
 
@@ -746,7 +746,7 @@ public final class RedlineClickGui extends Screen {
             close();
             return true;
         }
-        int tabWidth = Math.max(1, (contentW - 14) / TABS.length);
+        int tabWidth = u(92);
         if (mouseY >= tabY() && mouseY <= tabY() + tabHeight() && mouseX >= contentX && mouseX <= contentX + contentW - 14) {
             int nextTab = Math.max(0, Math.min(TABS.length - 1, (int)((mouseX - contentX) / tabWidth)));
             if (nextTab != selectedTab) {
@@ -755,7 +755,7 @@ public final class RedlineClickGui extends Screen {
                 categoryTransition = 1.0F;
                 rowProgress.clear();
                 categoryScroll = 0;
-                int categoryVisible = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+                int categoryVisible = Math.max(1, (categoryListBottom - categoryListTop + u(10)) / u(31));
                 categoryMaxScroll = Math.max(0, visibleCategoryGroup().length - categoryVisible);
                 scroll = 0;
                 refreshCurrent();
@@ -764,11 +764,11 @@ public final class RedlineClickGui extends Screen {
             return true;
         }
         int[] categoryGroup = visibleCategoryGroup();
-        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+        int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + u(10)) / u(31));
         for (int i = categoryScroll; i < Math.min(categoryGroup.length, categoryScroll + visibleCategories); i++) {
             int category = categoryGroup[i];
-            int y = categoryListTop + (i - categoryScroll) * 37;
-            if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + 29) {
+            int y = categoryListTop + (i - categoryScroll) * u(31);
+            if (mouseX >= panelX + 10 && mouseX <= panelX + sideW - 10 && mouseY >= y && mouseY <= y + u(21)) {
                 selected = category;
                 scroll = 0;
                 categoryTransition = 1.0F;
@@ -797,7 +797,7 @@ public final class RedlineClickGui extends Screen {
         }
         int categoryTrackX = panelX + sideW - 15;
         int categoryTrackH = categoryListBottom - categoryListTop;
-        int visibleCategoriesForDrag = Math.max(1, (categoryTrackH + 7) / 37);
+        int visibleCategoriesForDrag = Math.max(1, (categoryTrackH + u(10)) / u(31));
         int categoryThumbH = Math.max(34, categoryTrackH * visibleCategoriesForDrag / visibleCategoryGroup().length);
         int categoryThumbY = categoryMaxScroll == 0 ? categoryListTop : categoryListTop
                 + (categoryTrackH - categoryThumbH) * categoryScroll / categoryMaxScroll;
@@ -1000,7 +1000,7 @@ public final class RedlineClickGui extends Screen {
         }
         if (draggingCategoryScrollbar && categoryMaxScroll > 0) {
             int trackH = categoryListBottom - categoryListTop;
-            int visible = Math.max(1, (trackH + 7) / 37);
+            int visible = Math.max(1, (trackH + u(10)) / u(31));
             int thumbH = Math.max(34, trackH * visible / visibleCategoryGroup().length);
             double usable = Math.max(1, trackH - thumbH);
             double thumbTop = Math.max(categoryListTop, Math.min(categoryListBottom - thumbH, mouseY - categoryThumbGrabOffset));
