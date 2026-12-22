@@ -421,7 +421,7 @@ public final class RedlineClickGui extends Screen {
         drawUiText(ctx, "LUNARIS", panelX + 39, panelY + 16, TEXT);
         if (!compactLayout && panelW >= 560) {
             drawUiText(ctx, "КЛИЕНТ  /  ПАНЕЛЬ УПРАВЛЕНИЯ", panelX + 150, panelY + 19, accentColor());
-            drawUiText(ctx, "ПРАВЫЙ SHIFT", panelX + panelW - 103, panelY + 21, MUTED);
+            drawUiText(ctx, "R-SHIFT", panelX + panelW - 160, panelY + 21, MUTED);
         }
         fillRounded(ctx, panelX + panelW - 38, panelY + 10, 24, 24, 6, 0xFF3B2A0B);
         drawUiText(ctx, "X", panelX + panelW - 30, panelY + 18, TEXT);
@@ -486,7 +486,7 @@ public final class RedlineClickGui extends Screen {
             fillRounded(ctx, contentX, y, contentW - 14, cardH, RedlineConfig.guiStyle == 2 ? 2 : Math.max(3, RedlineConfig.guiCornerRadius - 2),
                     selectedTab == 1 ? (hover ? 0x805C3C08 : 0x702B1D08) : (hover ? CARD_HOVER : CARD));
             ctx.fill(contentX, y, contentX + 2, y + cardH, enabled ? accentColor() : 0xFF5A4824);
-            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") ? 132 : 18);
+            int titleSpace = toggle ? 94 : (setting.name().equals("Выбор звука") || setting.name().equals("Размер пикселя") || setting.name().equals("Громкость звука") || setting.name().equals("Прослушать") || setting.name().equals("Размер предметов") || setting.name().equals("Перемещение предметов") || setting.name().startsWith("Стиль меню:") || setting.name().startsWith("Прозрачность:") || setting.name().startsWith("Скругление:") || setting.name().startsWith("Шрифт:") || setting.name().equals("Цвет темы") ? 132 : 18);
             int titleX = contentX + (compactLayout ? 7 : 13);
             int titleWidth = Math.max(12, contentW - titleSpace - (compactLayout ? 7 : 13));
             drawUiText(ctx, fitText(setting.name(), titleWidth), titleX, y + (compactLayout ? 7 : 11), TEXT);
@@ -697,6 +697,8 @@ public final class RedlineClickGui extends Screen {
                 selectedTab = nextTab;
                 selected = visibleCategoryGroup()[0];
                 categoryScroll = 0;
+                int categoryVisible = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
+                categoryMaxScroll = Math.max(0, visibleCategoryGroup().length - categoryVisible);
                 scroll = 0;
                 refreshCurrent();
                 RedlineUiSound.play(false);
@@ -832,6 +834,11 @@ public final class RedlineClickGui extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
+        if (accentPickerOpen && keyCode == 256) {
+            accentPickerOpen = false;
+            accentDragChannel = -1;
+            return true;
+        }
         if (detailModule != null && keyCode == 256) {
             detailModule = null;
             return true;
