@@ -400,6 +400,7 @@ public final class RedlineClickGui extends Screen {
         }
         // Pulse-inspired floating panel; the world remains visible around it.
         int panelAlpha = RedlineConfig.guiStyle == 1 ? 245 : Math.max(90, Math.min(235, RedlineConfig.guiOpacity * 255 / 100));
+        if (RedlineConfig.guiSmoothAnimations) panelAlpha = Math.round(panelAlpha * openAnimation);
         if (RedlineConfig.guiStyle == 2) panelAlpha = Math.min(panelAlpha, 155);
         int panelColor = (panelAlpha << 24) | 0x00110D05;
         int panelRadius = RedlineConfig.guiStyle == 2 ? 2 : RedlineConfig.guiCornerRadius;
@@ -435,7 +436,7 @@ public final class RedlineClickGui extends Screen {
             boolean activeTab = tab == selectedTab;
             fillRounded(ctx, tx, tabY(), tabWidth - 4, tabHeight(), 6,
                     activeTab ? ((panelAlpha << 24) | 0x003B2A0B) : ((panelAlpha / 2 << 24) | 0x001B1508));
-            drawUiText(ctx, TABS[tab], tx + 7, tabY() + 8, activeTab ? accentColor() : MUTED);
+            drawUiText(ctx, fitText(TABS[tab], tabWidth - 12), tx + 7, tabY() + 8, activeTab ? accentColor() : MUTED);
         }
 
         int[] categoryGroup = visibleCategoryGroup();
