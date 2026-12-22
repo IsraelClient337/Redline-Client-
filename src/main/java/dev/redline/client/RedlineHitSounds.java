@@ -92,7 +92,6 @@ public final class RedlineHitSounds {
             boolean lostHealth = previousHealth != null && health < previousHealth - 0.01F;
             if (tookHit || lostHealth) {
                 float damage = previousHealth == null ? 0.0F : Math.max(0.0F, previousHealth - health);
-                RedlineHud.recordConfirmedHit(damage);
                 if (RedlineConfig.hitParticles) {
                     for (int particle = 0; particle < 5; particle++) {
                         double angle = Math.PI * 2.0 * particle / 5.0;
@@ -112,6 +111,7 @@ public final class RedlineHitSounds {
                 Integer attackTick = RECENT_LOCAL_ATTACKS.get(id);
                 boolean damagedByLocalPlayer = attackTick != null && client.player.age - attackTick >= 0
                         && client.player.age - attackTick <= 10;
+                if (damagedByLocalPlayer) RedlineHud.recordConfirmedHit(damage);
                 if (RedlineConfig.hitSounds && damagedByLocalPlayer) playSelected(client);
             }
         }
