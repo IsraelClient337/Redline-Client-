@@ -235,6 +235,7 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Player Chams", "Цветные бирюзовые ESP-рамки игроков сквозь стены", () -> RedlineConfig.playerChams, () -> RedlineConfig.playerChams = !RedlineConfig.playerChams));
                 list.add(s("Render Effects", "Переключает облегчённые визуальные эффекты", () -> RedlineConfig.lowEffects, () -> RedlineConfig.lowEffects = !RedlineConfig.lowEffects));
                 list.add(s("Fog / Туман", "Многослойная атмосферная дымка на экране; сила настраивается ниже", () -> RedlineConfig.atmosphereFog, () -> RedlineConfig.atmosphereFog = !RedlineConfig.atmosphereFog));
+                list.add(s("No Fog / Убрать игровой туман", "Отключает дальний игровой туман в мире; не отключает воду и лаву", () -> RedlineConfig.worldNoFog, () -> RedlineConfig.worldNoFog = !RedlineConfig.worldNoFog));
                 list.add(s("Fog Strength: " + RedlineConfig.atmosphereFogStrength, "Меняет плотность тумана от 1 до 5", () -> true, () -> RedlineConfig.atmosphereFogStrength = RedlineConfig.atmosphereFogStrength >= 5 ? 1 : RedlineConfig.atmosphereFogStrength + 1));
                 list.add(s("Snowfall", "Локальный снегопад вокруг игрока", () -> RedlineConfig.atmosphereSnow, () -> RedlineConfig.atmosphereSnow = !RedlineConfig.atmosphereSnow));
                 list.add(s("Rain Streaks", "Капли дождя вокруг игрока", () -> RedlineConfig.atmosphereRain, () -> RedlineConfig.atmosphereRain = !RedlineConfig.atmosphereRain));
