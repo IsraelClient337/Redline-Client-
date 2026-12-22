@@ -394,10 +394,10 @@ public final class RedlineClickGui extends Screen {
         compactLayout = width < 520 || height < 360;
         panelW = compactLayout
                 ? Math.max(210, Math.min(width - 20, Math.max(width * 88 / 100, width * RedlineConfig.guiWidthPercent / 100)))
-                : Math.min(width - 32, Math.max(300, width * RedlineConfig.guiWidthPercent / 100));
+                : Math.min(width - 32, Math.max(300, Math.max(width * 78 / 100, width * RedlineConfig.guiWidthPercent / 100)));
         panelH = compactLayout
                 ? Math.max(170, Math.min(height - 20, Math.max(height * 82 / 100, height * RedlineConfig.guiHeightPercent / 100)))
-                : Math.min(height - 32, Math.max(240, height * RedlineConfig.guiHeightPercent / 100));
+                : Math.min(height - 32, Math.max(240, Math.max(height * 80 / 100, height * RedlineConfig.guiHeightPercent / 100)));
         panelW = Math.min(panelW, Math.max(1, width - 20));
         panelH = Math.min(panelH, Math.max(1, height - 20));
         if (previewMode) {
@@ -451,7 +451,7 @@ public final class RedlineClickGui extends Screen {
         if (RedlineConfig.guiSmoothAnimations) panelAlpha = Math.round(panelAlpha * openAnimation);
         if (RedlineConfig.guiStyle == 2) panelAlpha = Math.min(panelAlpha, 155);
         int panelColor = (panelAlpha << 24) | 0x00110D05;
-        int panelRadius = RedlineConfig.guiStyle == 2 ? 2 : RedlineConfig.guiCornerRadius;
+        int panelRadius = RedlineConfig.guiStyle == 2 ? 2 : Math.max(12, RedlineConfig.guiCornerRadius);
         fillRounded(ctx, panelX, panelY, panelW, panelH, panelRadius, panelColor);
         fillRounded(ctx, panelX, panelY, panelW, 3, Math.min(2, panelRadius), accentColor());
         fillRounded(ctx, panelX + 1, panelY + 3, sideW, panelH - 4, panelRadius, (Math.min(220, panelAlpha + 10) << 24) | 0x001B1508);
