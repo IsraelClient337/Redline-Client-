@@ -59,6 +59,8 @@ public final class RedlineClickGui extends Screen {
     private int listTop, listBottom, maxScroll;
     private int rowHeight = 56;
     private boolean compactLayout;
+    private float layoutScale = 1.0F;
+    private int u(int value) { return Math.max(1, Math.round(value * layoutScale)); }
     private boolean soundPickerOpen;
     private boolean searchActive;
     private boolean clanTagEditing;
@@ -95,8 +97,8 @@ public final class RedlineClickGui extends Screen {
 
     private int accentColor() { return RedlineConfig.guiAccentColor; }
 
-    private int tabY() { return panelY + 44; }
-    private int tabHeight() { return 23; }
+    private int tabY() { return panelY + u(48); }
+    private int tabHeight() { return u(21); }
     private int[] visibleCategoryGroup() { return TAB_CATEGORIES[selectedTab]; }
     private String styleName() {
         return switch (RedlineConfig.guiStyle) { case 1 -> "Solid"; case 2 -> "Minimal"; default -> "Glass"; };
@@ -392,34 +394,29 @@ public final class RedlineClickGui extends Screen {
     @Override
     protected void init() {
         compactLayout = width < 520 || height < 360;
-        panelW = compactLayout
-                ? Math.max(210, Math.min(width - 20, Math.max(width * 88 / 100, width * RedlineConfig.guiWidthPercent / 100)))
-                : Math.min(width - 32, Math.max(300, Math.max(width * 78 / 100, width * RedlineConfig.guiWidthPercent / 100)));
-        panelH = compactLayout
-                ? Math.max(170, Math.min(height - 20, Math.max(height * 82 / 100, height * RedlineConfig.guiHeightPercent / 100)))
-                : Math.min(height - 32, Math.max(240, Math.max(height * 80 / 100, height * RedlineConfig.guiHeightPercent / 100)));
-        panelW = Math.min(panelW, Math.max(1, width - 20));
-        panelH = Math.min(panelH, Math.max(1, height - 20));
+        // Pulse Visuals 2.2.1 reference proportions: 650x440 canvas,
+        // 142px navigation rail, 158px content inset, 95px content top.
+        layoutScale = Math.max(0.50F, Math.min(1.0F,
+                Math.min((width - 20) / 650.0F, (height - 20) / 330.0F)));
+        panelW = Math.min(width - 20, u(650));
+        panelH = Math.min(height - 20, u(440));
         if (previewMode) {
-            panelW = Math.min(panelW, Math.max(210, width * 72 / 100));
-            panelH = Math.min(panelH, Math.max(170, height * 78 / 100));
+            panelW = Math.min(panelW, Math.max(u(210), width * 72 / 100));
+            panelH = Math.min(panelH, Math.max(u(170), height * 78 / 100));
         }
         panelX = previewMode ? 8 : (RedlineConfig.guiX < 0 ? Math.max(8, width - panelW - 12) : Math.max(0, Math.min(width - panelW, RedlineConfig.guiX)));
         panelY = RedlineConfig.guiY < 0 ? 12 : Math.max(0, Math.min(height - panelH, RedlineConfig.guiY));
-        sideW = compactLayout ? Math.min(78, Math.max(64, panelW / 4))
-                : Math.min(150, Math.max(112, panelW / 4));
-        contentX = panelX + sideW + (compactLayout ? 10 : 20);
-        contentW = Math.max(40, panelW - sideW - (compactLayout ? 26 : 40));
-        categoryListTop = panelY + (compactLayout ? 78 : 82);
-        categoryListBottom = panelY + panelH - (compactLayout ? 28 : 54);
-        rowHeight = compactLayout
-                ? Math.max(32, Math.min(38, (panelH - 88) / 4))
-                : 56;
+        sideW = u(142);
+        contentX = panelX + u(142);
+        contentW = Math.max(u(40), panelW - u(158));
+        categoryListTop = panelY + u(95);
+        categoryListBottom = panelY + panelH - u(36);
+        rowHeight = u(47);
         int visibleCategories = Math.max(1, (categoryListBottom - categoryListTop + 7) / 37);
         categoryMaxScroll = Math.max(0, visibleCategoryGroup().length - visibleCategories);
         categoryScroll = Math.max(0, Math.min(categoryScroll, categoryMaxScroll));
-        listTop = panelY + (compactLayout ? (RedlineConfig.guiSearch ? 116 : 92) : (RedlineConfig.guiSearch ? 138 : 116));
-        listBottom = panelY + panelH - (compactLayout ? 24 : 48);
+        listTop = categoryListTop + (RedlineConfig.guiSearch ? u(27) : 0);
+        listBottom = categoryListBottom;
         refreshCurrent();
         int visible = Math.max(1, Math.min(4, (listBottom - listTop + 6) / rowHeight));
         maxScroll = Math.max(0, current.size() - visible);
