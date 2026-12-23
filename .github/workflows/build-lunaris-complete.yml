@@ -101,8 +101,14 @@ jobs:
 
       - name: Package corresponding sources
         run: |
-          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-client-source.tar.gz .
-          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-modules-source.tar.gz -C upstream .
+          tar --exclude='.git' --exclude='build' --exclude='node_modules' \
+              --exclude='lunaris-client-source.tar.gz' \
+              --exclude='lunaris-modules-source.tar.gz' \
+              -czf lunaris-client-source.tar.gz .
+          tar --exclude='.git' --exclude='build' --exclude='node_modules' \
+              --exclude='lunaris-client-source.tar.gz' \
+              --exclude='lunaris-modules-source.tar.gz' \
+              -czf lunaris-modules-source.tar.gz -C upstream .
 
       - name: Upload one-JAR client and corresponding sources
         uses: actions/upload-artifact@v4
