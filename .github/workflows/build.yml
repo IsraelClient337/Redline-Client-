@@ -2,9 +2,9 @@ name: Build Lunaris Universal Client
 # Build with Java 25; the selected Fabric Loom version requires a Java 25 runtime.
 on:
   push:
-    branches: [ main, redline/rebuild-clean ]
+    branches: [ main, redline/rebuild-clean, lunaris/soupvisuals-feature-audit ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, redline/rebuild-clean ]
   workflow_dispatch:
 permissions:
   contents: read

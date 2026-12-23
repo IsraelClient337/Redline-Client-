@@ -45,8 +45,9 @@ public final class RedlineClickGui extends Screen {
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
-    private int selected = 2;
-    private int selectedTab = 1;
+    // Open on the Combat tab with Combat selected at the top of the category rail.
+    private int selected = 0;
+    private int selectedTab = 0;
     private boolean previewMode;
     private boolean accentPickerOpen;
     private int accentDragChannel = -1;
@@ -90,7 +91,8 @@ public final class RedlineClickGui extends Screen {
                     "Step", "Parkour", "Inventory Move", "Speed", "Elytra Fly", "No Slow", "Safe Walk", "Auto Jump", "Jesus", "Air Jump", "Target HUD", "Array List", "Keystrokes",
                     "CPS Display", "Ping Display", "Inventory HUD", "Duel Info", "Player Radar", "Potion Status", "Trajectories", "Защита клана", "Entity Culling", "Particle Limiter", "Dynamic FPS",
                     "Low Graphics Profile", "FPS Monitor", "Оптимизация игроков", "Поиск функций", "Темы", "Particles",
-                    "Прозрачность", "Плавные анимации", "Тень текста", "Автосбор", "World Time", "Render Effects" -> true;
+                    "Прозрачность", "Плавные анимации", "Тень текста", "Автосбор", "World Time", "Render Effects",
+                    "Watermark", "Notifications", "Consumable HUD", "Player Info", "Ambient Particles", "Hit Bubbles" -> true;
             default -> false;
         };
     }
@@ -214,6 +216,12 @@ public final class RedlineClickGui extends Screen {
                 list.add(s("Inventory HUD", "Показывает содержимое хотбара и инвентаря прямо на экране", () -> RedlineConfig.inventoryHud, () -> RedlineConfig.inventoryHud = !RedlineConfig.inventoryHud));
                 list.add(s("Potion Status", "Показывает активные эффекты и оставшееся время", () -> RedlineConfig.potionStatusHud, () -> RedlineConfig.potionStatusHud = !RedlineConfig.potionStatusHud));
                 list.add(s("Player Radar", "Мини-радар ближайших игроков вокруг тебя", () -> RedlineConfig.playerRadarHud, () -> RedlineConfig.playerRadarHud = !RedlineConfig.playerRadarHud));
+                list.add(s("Watermark", "Компактный логотип Lunaris с текущим FPS", () -> RedlineConfig.watermarkHud, () -> RedlineConfig.watermarkHud = !RedlineConfig.watermarkHud));
+                list.add(s("Notifications", "Показывает уведомления при включении и выключении модулей", () -> RedlineConfig.notificationsHud, () -> RedlineConfig.notificationsHud = !RedlineConfig.notificationsHud));
+                list.add(s("Consumable HUD", "Отдельные счётчики тотемов, жемчуга, яблок и кристаллов", () -> RedlineConfig.consumableHud, () -> RedlineConfig.consumableHud = !RedlineConfig.consumableHud));
+                list.add(s("Player Info", "Имя, здоровье, пинг и FPS в компактной панели", () -> RedlineConfig.playerInfoHud, () -> RedlineConfig.playerInfoHud = !RedlineConfig.playerInfoHud));
+                list.add(s("Ambient Particles", "Лёгкие фоновые частицы с ограничением количества", () -> RedlineConfig.ambientParticles, () -> RedlineConfig.ambientParticles = !RedlineConfig.ambientParticles));
+                list.add(s("Hit Bubbles", "Короткий эффект пузырьков при подтверждённом попадании", () -> RedlineConfig.hitBubbles, () -> RedlineConfig.hitBubbles = !RedlineConfig.hitBubbles));
             }
             case 1 -> {
                 list.add(s("Particles", "Летающие квадратные частицы вокруг прицела; лёгкий HUD-эффект", () -> RedlineConfig.particles, () -> RedlineConfig.particles = !RedlineConfig.particles));
@@ -860,6 +868,7 @@ public final class RedlineClickGui extends Screen {
                 } else {
                     setting.toggle().run();
                 }
+                if (hasSwitch(setting.name())) RedlineExtraHud.notifyToggle(setting.name(), setting.enabled().getAsBoolean());
                 RedlineConfig.save();
                 toggleSpin = 180.0F;
                 if (selected == 7) init();

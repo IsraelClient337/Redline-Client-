@@ -34,6 +34,7 @@ public final class RedlineHud {
         if (comboTicks > 0) comboTicks--;
         else combo = 0;
         if (damageTicks > 0) damageTicks--;
+        RedlineExtraHud.tick(client);
     }
 
     public static void recordConfirmedHit(float damage) {
@@ -43,6 +44,7 @@ public final class RedlineHud {
             lastDamage = damage;
             damageTicks = 40;
         }
+        RedlineExtraHud.onConfirmedHit(damage);
     }
 
     public static void render(DrawContext context) {
@@ -57,7 +59,7 @@ public final class RedlineHud {
                 + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
                 + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
                 + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
-        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList || RedlineConfig.inventoryHud || RedlineConfig.duelInfoHud || RedlineConfig.playerRadarHud || RedlineConfig.potionStatusHud;
+        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList || RedlineConfig.inventoryHud || RedlineConfig.duelInfoHud || RedlineConfig.playerRadarHud || RedlineConfig.potionStatusHud || RedlineConfig.watermarkHud || RedlineConfig.notificationsHud || RedlineConfig.consumableHud || RedlineConfig.playerInfoHud || RedlineConfig.ambientParticles || RedlineConfig.hitBubbles;
         if (rows == 0 && !hasHudExtras && !RedlineConfig.particles) return;
         if (RedlineConfig.particles && !RedlineConfig.lowEffects) renderSquareParticles(context, client, player);
         if (rows == 0 && !hasHudExtras) return;
@@ -270,6 +272,7 @@ public final class RedlineHud {
                 ay += 13;
             }
         }
+        RedlineExtraHud.render(context, client);
     }
 
     // Tiny screen-space squares: fixed particle count, no entity scans or per-frame allocations.
