@@ -59,7 +59,7 @@ public final class RedlineHud {
                 + (RedlineConfig.cpsDisplay || RedlineConfig.cpsCounter ? 1 : 0)
                 + (RedlineConfig.comboCounter ? 1 : 0) + (RedlineConfig.fpsMonitor ? 1 : 0)
                 + (RedlineConfig.damageIndicator && damageTicks > 0 ? 1 : 0);
-        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList || RedlineConfig.inventoryHud || RedlineConfig.duelInfoHud || RedlineConfig.playerRadarHud || RedlineConfig.potionStatusHud;
+        boolean hasHudExtras = RedlineConfig.keystrokes || RedlineConfig.targetHud || RedlineConfig.arrayList || RedlineConfig.inventoryHud || RedlineConfig.duelInfoHud || RedlineConfig.playerRadarHud || RedlineConfig.potionStatusHud || RedlineConfig.watermarkHud || RedlineConfig.notificationsHud || RedlineConfig.consumableHud || RedlineConfig.playerInfoHud || RedlineConfig.ambientParticles || RedlineConfig.hitBubbles;
         if (rows == 0 && !hasHudExtras && !RedlineConfig.particles) return;
         if (RedlineConfig.particles && !RedlineConfig.lowEffects) renderSquareParticles(context, client, player);
         if (rows == 0 && !hasHudExtras) return;
