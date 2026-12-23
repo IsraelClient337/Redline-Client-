@@ -99,23 +99,9 @@ jobs:
           print("Verified nested module package and Kotlin runtime in", sys.argv[1])
           PY
 
-      - name: Package corresponding sources
-        run: |
-          tar --exclude='.git' --exclude='build' --exclude='node_modules' \
-              --exclude='lunaris-client-source.tar.gz' \
-              --exclude='lunaris-modules-source.tar.gz' \
-              -czf lunaris-client-source.tar.gz .
-          tar --exclude='.git' --exclude='build' --exclude='node_modules' \
-              --exclude='lunaris-client-source.tar.gz' \
-              --exclude='lunaris-modules-source.tar.gz' \
-              -czf lunaris-modules-source.tar.gz -C upstream .
-
-      - name: Upload one-JAR client and corresponding sources
+      - name: Upload single Lunaris JAR
         uses: actions/upload-artifact@v4
         with:
           name: Lunaris-Complete-MC-1.21.11
-          path: |
-            build/libs/lunaris-client-*.jar
-            lunaris-client-source.tar.gz
-            lunaris-modules-source.tar.gz
+          path: build/libs/lunaris-client-*.jar
           if-no-files-found: error
