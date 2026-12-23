@@ -45,8 +45,9 @@ public final class RedlineClickGui extends Screen {
 
     private record Setting(String name, String description, BooleanSupplier enabled, Runnable toggle) {}
 
-    private int selected = 2;
-    private int selectedTab = 1;
+    // Open on the Combat tab with Combat selected at the top of the category rail.
+    private int selected = 0;
+    private int selectedTab = 0;
     private boolean previewMode;
     private boolean accentPickerOpen;
     private int accentDragChannel = -1;
