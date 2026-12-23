@@ -1,0 +1,5 @@
+Lunaris includes the LiquidBounce v0.35.3 module package as a nested Fabric mod.
+Upstream project: https://github.com/CCBlueX/LiquidBounce
+Upstream license: GNU General Public License v3.0 (GPL-3.0).
+The corresponding upstream source is packaged alongside the release artifact.
+The original Lunaris client code and its existing modules are retained unchanged.
