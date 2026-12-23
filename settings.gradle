@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Israel-Client"
+rootProject.name = "Lunaris Client"
