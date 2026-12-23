@@ -20,8 +20,11 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import net.minecraft.util.math.Vec3d;
 
 public final class RedlineModules {
     private static final double AIM_RANGE = 4.2D;
@@ -32,6 +35,8 @@ public final class RedlineModules {
     private static int lastAuraAttackTick = -1;
     private static int lastTotemSwapTick = -1000;
     private static int lastTrailTick = -1;
+    private static final Map<UUID, Vec3d> PROJECTILE_TRAIL_POSITIONS = new HashMap<>();
+    private static final Map<UUID, Vec3d> PLAYER_TRAIL_POSITIONS = new HashMap<>();
     private static int lastPlayerParticleTick = -1;
     private static boolean respawnRequested;
     private static boolean noFallActive;
@@ -225,13 +230,31 @@ public final class RedlineModules {
             }
         }
 
-        if (RedlineConfig.playerTrail && !RedlineConfig.lowEffects && self.age % 3 == 0) {
-            for (PlayerEntity other : client.world.getPlayers()) {
-                if (other != self && other.isAlive() && self.distanceTo(other) <= 25.0F) {
+        if (RedlineConfig.playerTrail && !RedlineConfig.lowEffects && self.age % 2 == 0) {
+            Set<UUID> seenPlayers = new HashSet<>();
+            for (PlayerEntity tracked : client.world.getPlayers()) {
+                if (!tracked.isAlive() || (tracked != self && self.distanceTo(tracked) > 25.0F)) continue;
+                UUID id = tracked.getUuid();
+                seenPlayers.add(id);
+                Vec3d current = tracked.getPos();
+                Vec3d previous = PLAYER_TRAIL_POSITIONS.put(id, current);
+                if (previous == null) continue;
+                Vec3d movement = current.subtract(previous);
+                double distance = movement.length();
+                if (distance < 0.025D || distance > 4.0D) continue;
+                int points = Math.min(5, Math.max(1, (int) Math.ceil(distance / 0.18D)));
+                for (int point = 0; point < points; point++) {
+                    double t = (point + 1.0D) / (points + 1.0D);
                     client.particleManager.addParticle(ParticleTypes.END_ROD,
-                            other.getX(), other.getY() + 0.08, other.getZ(), 0.0, 0.015, 0.0);
+                            previous.x + movement.x * t,
+                            previous.y + movement.y * t + 0.08D,
+                            previous.z + movement.z * t,
+                            -movement.x * 0.08D, 0.012D, -movement.z * 0.08D);
                 }
             }
+            PLAYER_TRAIL_POSITIONS.keySet().retainAll(seenPlayers);
+        } else {
+            PLAYER_TRAIL_POSITIONS.clear();
         }
 
         // Step only jumps when the obstruction is a single-block step with clear space above.
@@ -332,6 +355,7 @@ public final class RedlineModules {
         }
 
 
+        if (!RedlineConfig.projectileTrails) PROJECTILE_TRAIL_POSITIONS.clear();
         if ((RedlineConfig.projectileTrails || RedlineConfig.projectileTrajectoryHud)
                 && !RedlineConfig.lowEffects && self.age % 2 == 0 && lastTrailTick != self.age) {
             lastTrailTick = self.age;
@@ -339,8 +363,24 @@ public final class RedlineModules {
                     ProjectileEntity.class, self.getBoundingBox().expand(64.0),
                     entity -> !entity.isRemoved())) {
                 if (RedlineConfig.projectileTrails) {
-                    client.particleManager.addParticle(ParticleTypes.CRIT,
-                            projectile.getX(), projectile.getY(), projectile.getZ(), 0.0, 0.0, 0.0);
+                    UUID projectileId = projectile.getUuid();
+                    Vec3d current = projectile.getPos();
+                    Vec3d previous = PROJECTILE_TRAIL_POSITIONS.put(projectileId, current);
+                    if (previous != null) {
+                        Vec3d movement = current.subtract(previous);
+                        double distance = movement.length();
+                        if (distance >= 0.015D && distance <= 8.0D) {
+                            int points = Math.min(6, Math.max(1, (int) Math.ceil(distance / 0.16D)));
+                            for (int point = 0; point < points; point++) {
+                                double t = (point + 1.0D) / (points + 1.0D);
+                                client.particleManager.addParticle(ParticleTypes.CRIT,
+                                        previous.x + movement.x * t,
+                                        previous.y + movement.y * t,
+                                        previous.z + movement.z * t,
+                                        0.0D, 0.0D, 0.0D);
+                            }
+                        }
+                    }
                 }
                 if (RedlineConfig.projectileTrajectoryHud) {
                     var velocity = projectile.getVelocity();
