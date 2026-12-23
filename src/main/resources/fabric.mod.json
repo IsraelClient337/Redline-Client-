@@ -20,6 +20,12 @@
   "jars": [
     {
       "file": "META-INF/jars/skyboxify.jar"
+    },
+    {
+      "file": "META-INF/jars/lunaris-modules.jar"
+    },
+    {
+      "file": "META-INF/jars/fabric-language-kotlin.jar"
     }
   ],
   "mixins": [
