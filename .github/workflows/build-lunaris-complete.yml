@@ -1,0 +1,106 @@
+name: Build Lunaris with all additional modules (Minecraft 1.21.11)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "lunaris/liquidbounce-all" ]
+  pull_request:
+    branches: [ "lunaris/liquidbounce-all" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout existing Lunaris client
+        uses: actions/checkout@v4
+
+      - name: Checkout LiquidBounce module source
+        uses: actions/checkout@v4
+        with:
+          repository: CCBlueX/LiquidBounce
+          ref: v0.35.3
+          path: upstream
+
+      - name: Set up Java 21 for additional modules
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js for module ClickGUI
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: upstream/src-theme/package-lock.json
+
+      - name: Apply Lunaris identity and yellow theme to additional modules
+        run: bash scripts/apply-lunaris-modules.sh "$GITHUB_WORKSPACE/upstream"
+
+      - name: Build additional module package
+        working-directory: upstream
+        run: ./gradlew build --no-daemon
+
+      - name: Stage additional module package
+        run: |
+          mkdir -p build/lunaris-nested
+          MODULE_JAR="$(find upstream/build/libs -maxdepth 1 -type f -name 'lunaris-modules-*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$MODULE_JAR"
+          cp "$MODULE_JAR" build/lunaris-nested/lunaris-modules.jar
+          curl -fL --retry 3             'https://maven.fabricmc.net/net/fabricmc/fabric-language-kotlin/1.13.5+kotlin.2.2.10/fabric-language-kotlin-1.13.5+kotlin.2.2.10.jar'             -o build/lunaris-nested/fabric-language-kotlin.jar
+
+      - name: Set up Java 25 for existing Lunaris build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install sound build dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Build existing Lunaris client unchanged
+        run: |
+          python tools/generate_sounds.py
+          gradle build --no-daemon
+
+      - name: Bundle additional modules inside the single Lunaris JAR
+        run: |
+          python3 scripts/bundle-lunaris-modules.py             build/lunaris-nested/lunaris-modules.jar             build/lunaris-nested/fabric-language-kotlin.jar
+
+      - name: Verify final JAR and nested modules
+        run: |
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'lunaris-client-*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          python3 - "$JAR" <<'PY'
+          import sys, zipfile
+          jar = zipfile.ZipFile(sys.argv[1])
+          names = set(jar.namelist())
+          required = {
+              "META-INF/jars/lunaris-modules.jar",
+              "META-INF/jars/fabric-language-kotlin.jar",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"Missing nested jars: {sorted(missing)}")
+          print("Verified nested module package and Kotlin runtime in", sys.argv[1])
+          PY
+
+      - name: Package corresponding sources
+        run: |
+          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-client-source.tar.gz .
+          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-modules-source.tar.gz -C upstream .
+
+      - name: Upload one-JAR client and corresponding sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunaris-Complete-MC-1.21.11
+          path: |
+            build/libs/lunaris-client-*.jar
+            lunaris-client-source.tar.gz
+            lunaris-modules-source.tar.gz
+          if-no-files-found: error
