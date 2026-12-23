@@ -1,0 +1,6 @@
+Lunaris includes the Meteor Client 1.21.11 module package as a nested Fabric mod.
+Upstream project: https://github.com/MeteorDevelopment/meteor-client/tree/1.21.11
+Upstream license: GNU General Public License v3.0 (GPL-3.0).
+The corresponding upstream source is packaged alongside the release artifact.
+The original Lunaris client code, menu, theme, and existing modules are retained.
+The nested module GUI uses F10; the original Lunaris menu remains on Right Shift.
