@@ -57,7 +57,7 @@ public final class RedlineClient implements ClientModInitializer {
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.redlineclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "key.redlineclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         killAuraKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.redlineclient.toggle_killaura", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
         playerEspKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
