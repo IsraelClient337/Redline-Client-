@@ -42,9 +42,9 @@ if loading.exists():
     import re
     s = loading.read_text(encoding="utf-8")
     if "import net.minecraft.client.Minecraft;" not in s:
-        s = s.replace("import net.minecraft.client.gui.GuiGraphics;", "import net.minecraft.client.Minecraft;\\nimport net.minecraft.client.gui.GuiGraphics;")
-    pattern = r"        int screenWidth = context\\.guiWidth\\(\\);.*?\\n        \\);"
-    replacement = '        int screenWidth = context.guiWidth();\\n        int screenHeight = context.guiHeight();\\n        context.drawCenteredString(Minecraft.getInstance().font, "Lunaris Client", screenWidth / 2, screenHeight / 2, color);'
+        s = s.replace("import net.minecraft.client.gui.GuiGraphics;", "import net.minecraft.client.Minecraft;\nimport net.minecraft.client.gui.GuiGraphics;")
+    pattern = r"        int screenWidth = context\.guiWidth\(\);.*?\n        \);"
+    replacement = '        int screenWidth = context.guiWidth();\n        int screenHeight = context.guiHeight();\n        context.drawCenteredString(Minecraft.getInstance().font, "Lunaris Client", screenWidth / 2, screenHeight / 2, color);'
     s, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
     if count != 1:
         raise SystemExit("Could not safely replace the LiquidBounce splash logo renderer")
