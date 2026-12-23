@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "redlineclient",
   "version": "${version}",
-  "name": "Lunaris",
-  "description": "Lunaris — Fabric visual and interface client with bundled custom sky support.",
+  "name": "Lunaris Client",
+  "description": "Lunaris Client — Fabric visual and interface client for Minecraft 1.21.11.",
   "environment": "client",
   "entrypoints": {
     "client": [
