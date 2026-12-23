@@ -236,7 +236,7 @@ public final class RedlineModules {
                 if (!tracked.isAlive() || (tracked != self && self.distanceTo(tracked) > 25.0F)) continue;
                 UUID id = tracked.getUuid();
                 seenPlayers.add(id);
-                Vec3d current = tracked.getPos();
+                Vec3d current = new Vec3d(tracked.getX(), tracked.getY(), tracked.getZ());
                 Vec3d previous = PLAYER_TRAIL_POSITIONS.put(id, current);
                 if (previous == null) continue;
                 Vec3d movement = current.subtract(previous);
@@ -364,7 +364,7 @@ public final class RedlineModules {
                     entity -> !entity.isRemoved())) {
                 if (RedlineConfig.projectileTrails) {
                     UUID projectileId = projectile.getUuid();
-                    Vec3d current = projectile.getPos();
+                    Vec3d current = new Vec3d(projectile.getX(), projectile.getY(), projectile.getZ());
                     Vec3d previous = PROJECTILE_TRAIL_POSITIONS.put(projectileId, current);
                     if (previous != null) {
                         Vec3d movement = current.subtract(previous);
