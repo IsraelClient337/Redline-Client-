@@ -1,0 +1,1 @@
+Lunaris integration branch includes and modifies LiquidBounce v0.35.3, Copyright (c) 2015-2025 CCBlueX, licensed under GNU GPL version 3.0. The upstream LICENSE and source notices are retained in the build source. This derivative must be distributed under GPL-3.0. See https://www.gnu.org/licenses/gpl-3.0.html and https://github.com/CCBlueX/LiquidBounce/tree/v0.35.3.
