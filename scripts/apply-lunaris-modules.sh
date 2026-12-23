@@ -42,6 +42,20 @@ for root in roots:
             updated_lines.append(updated)
         if changed:
             p.write_text("".join(updated_lines), encoding="utf-8")
+# Disable the upstream custom loading-overlay mixin. It hooks every loading
+# frame and dispatches client render events while resource packs are reloading;
+# keep Minecraft's vanilla loading overlay as a safe fallback during startup.
+python3 - <<'PY'
+import json
+from pathlib import Path
+mixins = Path("src/main/resources/liquidbounce.mixins.json")
+if mixins.exists():
+    data = json.loads(mixins.read_text(encoding="utf-8"))
+    client = data.get("client", [])
+    data["client"] = [name for name in client if name != "minecraft.gui.MixinLoadingOverlay"]
+    mixins.write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
+PY
+
 # Replace the upstream splash logo with a native Minecraft text title so the
 # loading screen itself displays the Lunaris Client name, not the old bitmap.
 loading = Path("src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/gui/MixinLoadingOverlay.java")
