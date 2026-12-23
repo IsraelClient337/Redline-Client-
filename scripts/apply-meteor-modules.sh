@@ -32,4 +32,30 @@ PY
 
 grep -q 'GLFW_KEY_F10' src/main/java/meteordevelopment/meteorclient/utils/misc/input/KeyBinds.java
 grep -q 'Modules.registerCategory(Combat)' src/main/java/meteordevelopment/meteorclient/systems/modules/Categories.java
-echo "Lunaris module branding applied; Combat remains first; native ClickGUI uses F10."
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("src/main/java/meteordevelopment/meteorclient/systems/modules/Modules.java")
+s = p.read_text()
+marker = "    private void initCombat() {"
+helper = """    // Do not register modules that already exist in the original Lunaris client.
+    private static final Set<String> LUNARIS_EXISTING_MODULES = Set.of(
+        "KillAura", "AutoTotem", "AutoWeapon", "Criticals",
+        "Step", "Parkour", "Speed", "ElytraFly", "NoSlow", "SafeWalk",
+        "AutoJump", "Jesus", "AirJump", "Spider", "Sprint", "NoFall",
+        "AutoRespawn", "Xray", "Fullbright", "Tracers"
+    );
+
+    private void addLunaris(Module module) {
+        if (!LUNARIS_EXISTING_MODULES.contains(module.getClass().getSimpleName())) add(module);
+    }
+
+"""
+if marker not in s:
+    raise SystemExit("Could not find module registration section")
+s = s.replace(marker, helper + marker, 1)
+s = s.replace("add(new ", "addLunaris(new ")
+p.write_text(s)
+PY
+
+echo "Lunaris module branding applied; Combat remains first; native ClickGUI uses F10; existing Lunaris modules are deduplicated."
