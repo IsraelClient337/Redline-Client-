@@ -34,6 +34,7 @@ public final class RedlineHud {
         if (comboTicks > 0) comboTicks--;
         else combo = 0;
         if (damageTicks > 0) damageTicks--;
+        RedlineExtraHud.tick(client);
     }
 
     public static void recordConfirmedHit(float damage) {
@@ -43,6 +44,7 @@ public final class RedlineHud {
             lastDamage = damage;
             damageTicks = 40;
         }
+        RedlineExtraHud.onConfirmedHit(damage);
     }
 
     public static void render(DrawContext context) {
@@ -270,6 +272,7 @@ public final class RedlineHud {
                 ay += 13;
             }
         }
+        RedlineExtraHud.render(context, client);
     }
 
     // Tiny screen-space squares: fixed particle count, no entity scans or per-frame allocations.
