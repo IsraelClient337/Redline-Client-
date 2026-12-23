@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, redline/rebuild-clean, lunaris/soupvisuals-feature-audit ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, redline/rebuild-clean ]
   workflow_dispatch:
 permissions:
   contents: read
