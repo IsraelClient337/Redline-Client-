@@ -1,0 +1,112 @@
+name: Build Lunaris with native additional modules (Minecraft 1.21.11)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "lunaris/meteor-module-port" ]
+  pull_request:
+    branches: [ "lunaris/meteor-module-port" ]
+
+concurrency:
+  group: lunaris-meteor-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout existing Lunaris client
+        uses: actions/checkout@v4
+
+      - name: Checkout Meteor modules for Minecraft 1.21.11
+        uses: actions/checkout@v4
+        with:
+          repository: MeteorDevelopment/meteor-client
+          ref: 1.21.11
+          path: upstream
+
+      - name: Set up Java 21 for additional modules
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Apply Lunaris identity and yellow theme to native modules
+        run: bash scripts/apply-meteor-modules.sh "$GITHUB_WORKSPACE/upstream"
+
+      - name: Build native additional module package
+        working-directory: upstream
+        run: ./gradlew build --no-daemon
+
+      - name: Stage native module package
+        run: |
+          mkdir -p build/lunaris-nested
+          MODULE_JAR="$(find upstream/build/libs -maxdepth 1 -type f -name 'meteor-client-1.21.11-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          test -n "$MODULE_JAR"
+          cp "$MODULE_JAR" build/lunaris-nested/meteor-modules.jar
+
+      - name: Set up Java 25 for existing Lunaris build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install sound build dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Gradle for existing Lunaris build
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+
+      - name: Build existing Lunaris client unchanged
+        run: |
+          python tools/generate_sounds.py
+          gradle build --no-daemon
+
+      - name: Bundle all native modules inside the single Lunaris JAR
+        run: python3 scripts/bundle-meteor-modules.py build/lunaris-nested/meteor-modules.jar
+
+      - name: Verify final JAR and nested modules
+        run: |
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'lunaris-client-*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          python3 - "$JAR" <<'PY'
+          import json, sys, zipfile
+          jar = zipfile.ZipFile(sys.argv[1])
+          names = set(jar.namelist())
+          nested = "META-INF/jars/meteor-modules.jar"
+          if nested not in names:
+              raise SystemExit("Nested Meteor module package is missing")
+          metadata = json.loads(jar.read("fabric.mod.json"))
+          listed = {entry["file"] for entry in metadata.get("jars", [])}
+          if nested not in listed:
+              raise SystemExit("fabric.mod.json does not declare the nested module package")
+          with zipfile.ZipFile(__import__("io").BytesIO(jar.read(nested))) as module_jar:
+              module_metadata = json.loads(module_jar.read("fabric.mod.json"))
+              if module_metadata["id"] != "meteor-client":
+                  raise SystemExit("Unexpected nested mod id")
+              if module_metadata["name"] != "Lunaris Modules":
+                  raise SystemExit("Nested module package was not branded")
+          print("Verified one Lunaris JAR with nested native module package:", sys.argv[1])
+          PY
+
+      - name: Package corresponding sources
+        run: |
+          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-client-source.tar.gz .
+          tar --exclude='.git' --exclude='build' --exclude='node_modules'             -czf lunaris-modules-source.tar.gz -C upstream .
+
+      - name: Upload one-JAR client and corresponding sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunaris-Complete-MC-1.21.11
+          path: |
+            build/libs/lunaris-client-*.jar
+            lunaris-client-source.tar.gz
+            lunaris-modules-source.tar.gz
+          if-no-files-found: error
