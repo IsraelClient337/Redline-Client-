@@ -245,7 +245,7 @@ public final class RedlineHud {
                     RedlineConfig.playerChams ? "Player Chams" : null, RedlineConfig.cpsCounter ? "CPS Counter" : null,
                     RedlineConfig.aimAssist ? "Aim Assist" : null, RedlineConfig.triggerBot ? "TriggerBot" : null,
                     RedlineConfig.criticals ? "Criticals" : null, RedlineConfig.autoWeapon ? "Auto Weapon" : null,
-                    RedlineConfig.targetSelector ? "Target Selector" : null, RedlineConfig.comboCounter ? "Combo Counter" : null,
+                    RedlineConfig.comboCounter ? "Combo Counter" : null,
                     RedlineConfig.hitParticles ? "Hit Particles" : null, RedlineConfig.step ? "Step" : null,
                     RedlineConfig.parkour ? "Parkour" : null, RedlineConfig.inventoryMove ? "Inventory Move" : null,
                     RedlineConfig.targetHud ? "Target HUD" : null, RedlineConfig.keystrokes ? "Keystrokes" : null,
