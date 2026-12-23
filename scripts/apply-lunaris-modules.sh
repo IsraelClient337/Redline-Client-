@@ -28,7 +28,7 @@ p.write_text("\n".join(lines) + "\n")
 
 # Keep the existing Lunaris Right Shift menu. Put the additional module GUI on F10.
 p = Path("src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleClickGui.kt")
-s = p.read_text().replace("bind = GLFW.GLFW_KEY_RIGHT_SHIFT", "bind = GLFW.GLFW_KEY_RIGHT_SHIFT")
+s = p.read_text().replace("bind = GLFW.GLFW_KEY_0", "bind = GLFW.GLFW_KEY_RIGHT_SHIFT")
 p.write_text(s)
 
 # This API is published on Maven Central under its canonical lowercase artifact id.
@@ -49,4 +49,4 @@ p.write_text(s)
 PY
 
 grep -RIl --exclude='*.map' '#4677ff' src-theme/src | xargs -r sed -i 's/#4677ff/#f2c200/g'
-echo "Lunaris identity applied; Combat remains first; module GUI key changed to Right Shift (primary Lunaris menu)."
+echo "Lunaris identity applied; Combat remains first; module GUI key changed to 0 (primary Lunaris menu)."
