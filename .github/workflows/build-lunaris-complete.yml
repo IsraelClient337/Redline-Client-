@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ "lunaris/liquidbounce-all" ]
 
+concurrency:
+  group: lunaris-complete-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
