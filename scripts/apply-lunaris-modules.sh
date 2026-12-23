@@ -9,9 +9,8 @@ grep -q 'COMBAT("Combat")' src/main/kotlin/net/ccbluex/liquidbounce/features/mod
 python3 - <<'PY'
 from pathlib import Path
 
-# Replace user-visible upstream branding throughout the source, theme, and
-# resource trees. Keep package names, dependency coordinates, and internal
-# paths intact; only exact display-name text is changed.
+# Replace user-visible upstream branding while preserving upstream license
+# headers and copyright notices verbatim.
 roots = [Path("src/main"), Path("src-theme/src"), Path("src-theme/public")]
 replacements = (
     ("LiquidBounce", "Lunaris Client"),
@@ -19,6 +18,9 @@ replacements = (
     ("LIQUIDBOUNCE", "LUNARIS CLIENT"),
     ("Liquidbounce", "Lunaris Client"),
 )
+def is_comment_or_license(line):
+    stripped = line.lstrip()
+    return stripped.startswith(("//", "/*", "*", "<!--", "-->", "#"))
 for root in roots:
     if not root.exists():
         continue
@@ -29,12 +31,17 @@ for root in roots:
             original = p.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        updated = original
-        for old, new in replacements:
-            updated = updated.replace(old, new)
-        if updated != original:
-            p.write_text(updated, encoding="utf-8")
-
+        updated_lines = []
+        changed = False
+        for line in original.splitlines(keepends=True):
+            updated = line
+            if not is_comment_or_license(line):
+                for old, new in replacements:
+                    updated = updated.replace(old, new)
+            changed |= updated != line
+            updated_lines.append(updated)
+        if changed:
+            p.write_text("".join(updated_lines), encoding="utf-8")
 # Replace the upstream splash logo with a native Minecraft text title so the
 # loading screen itself displays the Lunaris Client name, not the old bitmap.
 loading = Path("src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/gui/MixinLoadingOverlay.java")
@@ -103,17 +110,18 @@ block = '''        maven {
 '''
 p.write_text(s.replace(block, ""), encoding="utf-8")
 
-# Ensure no old product name remains in user-facing source text.
+# Verify no old product name remains in non-comment user-facing source lines.
 for root in roots:
     if root.exists():
         for p in root.rglob("*"):
             if p.is_file():
                 try:
-                    text = p.read_text(encoding="utf-8")
+                    lines = p.read_text(encoding="utf-8").splitlines()
                 except (UnicodeDecodeError, OSError):
                     continue
-                if "LiquidBounce" in text or "Liquid Bounce" in text:
-                    raise SystemExit(f"Old branding remains in {p}")
+                for line in lines:
+                    if not is_comment_or_license(line) and ("LiquidBounce" in line or "Liquid Bounce" in line):
+                        raise SystemExit(f"Old branding remains in {p}")
 PY
 
 grep -RIl --exclude='*.map' '#4677ff' src-theme/src | xargs -r sed -i 's/#4677ff/#f2c200/g'
