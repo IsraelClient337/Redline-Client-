@@ -12,7 +12,7 @@ from pathlib import Path
 # Replace user-visible upstream branding throughout the source, theme, and
 # resource trees. Keep package names, dependency coordinates, and internal
 # paths intact; only exact display-name text is changed.
-roots = [Path("src/main"), Path("src-theme/src")]
+roots = [Path("src/main"), Path("src-theme/src"), Path("src-theme/public")]
 replacements = (
     ("LiquidBounce", "Lunaris Client"),
     ("Liquid Bounce", "Lunaris Client"),
@@ -34,6 +34,32 @@ for root in roots:
             updated = updated.replace(old, new)
         if updated != original:
             p.write_text(updated, encoding="utf-8")
+
+# Replace the upstream splash logo with a native Minecraft text title so the
+# loading screen itself displays the Lunaris Client name, not the old bitmap.
+loading = Path("src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/gui/MixinLoadingOverlay.java")
+if loading.exists():
+    import re
+    s = loading.read_text(encoding="utf-8")
+    if "import net.minecraft.client.Minecraft;" not in s:
+        s = s.replace("import net.minecraft.client.gui.GuiGraphics;", "import net.minecraft.client.Minecraft;\\nimport net.minecraft.client.gui.GuiGraphics;")
+    pattern = r"        int screenWidth = context\\.guiWidth\\(\\);.*?\\n        \\);"
+    replacement = '        int screenWidth = context.guiWidth();\\n        int screenHeight = context.guiHeight();\\n        context.drawCenteredString(Minecraft.getInstance().font, "Lunaris Client", screenWidth / 2, screenHeight / 2, color);'
+    s, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit("Could not safely replace the LiquidBounce splash logo renderer")
+    loading.write_text(s, encoding="utf-8")
+
+# Replace the LiquidBounce wordmark asset used by the upstream ClickGUI/menu.
+logo = Path("src-theme/public/img/lb-logo.svg")
+if logo.parent.exists():
+    logo.write_text("""<svg xmlns="http://www.w3.org/2000/svg" width="460" height="100" viewBox="0 0 460 100">
+  <circle cx="48" cy="50" r="34" fill="none" stroke="#f2c200" stroke-width="8"/>
+  <path d="M48 16 A34 34 0 1 0 82 50 A27 27 0 1 1 48 16" fill="#f2c200"/>
+  <text x="105" y="61" fill="#ffffff" font-family="Arial, sans-serif" font-size="43" font-weight="800" letter-spacing="2">LUNARIS</text>
+  <text x="318" y="61" fill="#f2c200" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="1">CLIENT</text>
+</svg>
+""", encoding="utf-8")
 
 # Explicitly set the canonical client identity and author constants.
 p = Path("src/main/kotlin/net/ccbluex/liquidbounce/LiquidBounce.kt")
