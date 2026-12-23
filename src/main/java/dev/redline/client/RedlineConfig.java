@@ -136,6 +136,12 @@ public final class RedlineConfig {
     public static String savedCloudRenderMode = "FANCY";
     public static int watermarkX = -1;
     public static int watermarkY = -1;
+    public static boolean watermarkHud = true;
+    public static boolean notificationsHud = true;
+    public static boolean consumableHud = false;
+    public static boolean playerInfoHud = false;
+    public static boolean ambientParticles = false;
+    public static boolean hitBubbles = false;
 
     private RedlineConfig() {}
 
@@ -276,6 +282,12 @@ public final class RedlineConfig {
                 savedCloudRenderMode = json.get("savedCloudRenderMode").getAsString();
             if (json.has("watermarkX")) watermarkX = json.get("watermarkX").getAsInt();
             if (json.has("watermarkY")) watermarkY = json.get("watermarkY").getAsInt();
+            watermarkHud = readBoolean(json, "watermarkHud", true);
+            notificationsHud = readBoolean(json, "notificationsHud", true);
+            consumableHud = readBoolean(json, "consumableHud", false);
+            playerInfoHud = readBoolean(json, "playerInfoHud", false);
+            ambientParticles = readBoolean(json, "ambientParticles", false);
+            hitBubbles = readBoolean(json, "hitBubbles", false);
         } catch (Exception ignored) {
             // Keep safe defaults if the file is missing, malformed, or partially written.
         }
@@ -410,6 +422,12 @@ public final class RedlineConfig {
         json.addProperty("savedCloudRenderMode", savedCloudRenderMode);
         json.addProperty("watermarkX", watermarkX);
         json.addProperty("watermarkY", watermarkY);
+        json.addProperty("watermarkHud", watermarkHud);
+        json.addProperty("notificationsHud", notificationsHud);
+        json.addProperty("consumableHud", consumableHud);
+        json.addProperty("playerInfoHud", playerInfoHud);
+        json.addProperty("ambientParticles", ambientParticles);
+        json.addProperty("hitBubbles", hitBubbles);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
