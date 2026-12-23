@@ -63,6 +63,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
+      - name: Set up Gradle for existing Lunaris build
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+
       - name: Build existing Lunaris client unchanged
         run: |
           python tools/generate_sounds.py
