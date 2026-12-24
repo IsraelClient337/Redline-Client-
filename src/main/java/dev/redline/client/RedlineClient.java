@@ -52,7 +52,6 @@ public final class RedlineClient implements ClientModInitializer {
         RedlineConfig.save();
 
         safe("cosmetics registration", RedlineCosmetics::register);
-        safe("PvP compact item models", () -> RedlinePvpModelsInstaller.setEnabled(MinecraftClient.getInstance(), true));
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("redlineclient", "modules"));
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
