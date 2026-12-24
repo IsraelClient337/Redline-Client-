@@ -53,7 +53,6 @@ if mixins.exists():
     client = data.get("client", [])
     data["client"] = [name for name in client if name != "minecraft.gui.MixinLoadingOverlay"]
     mixins.write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
-PY
 
 # Replace the upstream splash logo with a native Minecraft text title so the
 # loading screen itself displays the Lunaris Client name, not the old bitmap.
