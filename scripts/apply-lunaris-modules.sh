@@ -11,7 +11,7 @@ from pathlib import Path
 
 # Replace user-visible upstream branding while preserving upstream license
 # headers and copyright notices verbatim.
-roots = [Path("src/main"), Path("src-theme/src"), Path("src-theme/public")]
+roots = [Path("src-theme/src"), Path("src-theme/public")]
 replacements = (
     ("LiquidBounce", "Lunaris Client"),
     ("Liquid Bounce", "Lunaris Client"),
