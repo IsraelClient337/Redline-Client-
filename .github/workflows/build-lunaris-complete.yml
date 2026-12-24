@@ -56,11 +56,11 @@ jobs:
           cp "$MODULE_JAR" build/lunaris-nested/lunaris-modules.jar
           curl -fL --retry 3             'https://maven.fabricmc.net/net/fabricmc/fabric-language-kotlin/1.13.5+kotlin.2.2.10/fabric-language-kotlin-1.13.5+kotlin.2.2.10.jar'             -o build/lunaris-nested/fabric-language-kotlin.jar
 
-      - name: Set up Java 21 for existing Lunaris build
+      - name: Set up Java 25 for existing Lunaris build
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Install sound build dependency
         run: |
