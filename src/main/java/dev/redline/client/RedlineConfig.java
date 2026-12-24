@@ -118,7 +118,7 @@ public final class RedlineConfig {
     public static float spiderSpeed = 0.20F;
     public static boolean noFall = false;
     public static boolean autoRespawn = false;
-    public static boolean resourcePackEnabled = true;
+    public static boolean resourcePackEnabled = false;
     public static boolean hitSounds = true;
     public static float hitSoundVolume = 0.75F;
     public static int hitSoundStyle = 0;
@@ -254,7 +254,7 @@ public final class RedlineConfig {
             if (json.has("spiderSpeed")) spiderSpeed = Math.max(0.08F, Math.min(0.42F, json.get("spiderSpeed").getAsFloat()));
             noFall = readBoolean(json, "noFall", false);
             autoRespawn = readBoolean(json, "autoRespawn", false);
-            resourcePackEnabled = readBoolean(json, "resourcePackEnabled", true);
+            resourcePackEnabled = readBoolean(json, "resourcePackEnabled", false);
             hitSounds = readBoolean(json, "hitSounds", true);
             if (json.has("hitSoundVolume") && json.get("hitSoundVolume").isJsonPrimitive())
                 hitSoundVolume = Math.max(0.0F, Math.min(1.0F, json.get("hitSoundVolume").getAsFloat()));
