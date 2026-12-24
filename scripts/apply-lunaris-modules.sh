@@ -45,7 +45,6 @@ for root in roots:
 # Disable the upstream custom loading-overlay mixin. It hooks every loading
 # frame and dispatches client render events while resource packs are reloading;
 # keep Minecraft's vanilla loading overlay as a safe fallback during startup.
-python3 - <<'PY'
 import json
 from pathlib import Path
 mixins = Path("src/main/resources/liquidbounce.mixins.json")
