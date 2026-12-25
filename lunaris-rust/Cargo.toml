@@ -1,0 +1,42 @@
+[package]
+name = "lunaris-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Lunaris FPS mobile prototype built with Rust and Bevy"
+license = "MIT"
+
+[lib]
+name = "lunaris_rust"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "lunaris-rust"
+path = "src/main.rs"
+
+[dependencies]
+bevy = { version = "0.14.2", default-features = false, features = [
+  "android-native-activity",
+  "bevy_asset",
+  "bevy_winit",
+  "bevy_render",
+  "bevy_core_pipeline",
+  "bevy_pbr",
+  "bevy_sprite",
+  "bevy_ui",
+  "bevy_text",
+  "multi_threaded",
+  "png",
+  "x11"
+] }
+
+[package.metadata.android]
+package = "com.lunaris.fps"
+apk_name = "LunarisFPS"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 31
+
+[package.metadata.android.application]
+label = "Lunaris FPS"
