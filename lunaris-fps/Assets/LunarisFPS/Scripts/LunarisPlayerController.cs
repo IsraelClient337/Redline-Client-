@@ -21,7 +21,7 @@ namespace LunarisFPS
         private float standingHeight;
         private Vector3 standingCenter;
 
-        private void Awake()
+        public void ConfigureInput(MobileFPSInput mobileInput, Transform pivot)\n        {\n            input = mobileInput;\n            cameraPivot = pivot;\n        }\n\n        private void Awake()
         {
             controller = GetComponent<CharacterController>();
             standingHeight = controller.height;
