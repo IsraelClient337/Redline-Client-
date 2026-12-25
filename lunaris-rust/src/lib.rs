@@ -26,6 +26,7 @@ struct MatchState {
 struct TouchState {
     movement: Vec2,
     look: Vec2,
+    firing: bool,
 }
 
 pub fn run_game() {
@@ -183,17 +184,21 @@ fn player_control(
 fn touch_control(
     time: Res<Time>,
     touches: Res<Touches>,
+    windows: Query<&Window, With<PrimaryWindow>>,
     mut state: ResMut<TouchState>,
     mut player: Query<&mut Transform, With<Player>>,
 ) {
     state.movement = Vec2::ZERO;
     state.look = Vec2::ZERO;
-    let size = Vec2::new(1280.0, 720.0);
+    state.firing = false;
+    let size = windows.get_single().map(|w| Vec2::new(w.width(), w.height())).unwrap_or(Vec2::new(1280.0, 720.0));
     for touch in touches.iter() {
         let p = touch.position();
         if p.x < size.x * 0.48 {
             let center = Vec2::new(size.x * 0.22, size.y * 0.72);
             state.movement = ((p - center) / 90.0).clamp_length_max(1.0);
+        } else if p.x > size.x * 0.84 && p.y > size.y * 0.68 {
+            state.firing = true;
         } else {
             state.look += touch.delta();
         }
@@ -228,12 +233,13 @@ fn bot_ai(
 fn shooting(
     mouse: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
+    touch: Res<TouchState>,
     mut state: ResMut<MatchState>,
     player: Query<&Transform, With<Player>>,
     mut bots: Query<(Entity, &mut Bot, &Transform)>,
     mut commands: Commands,
 ) {
-    let fire = mouse.just_pressed(MouseButton::Left) || keys.just_pressed(KeyCode::Space);
+    let fire = mouse.just_pressed(MouseButton::Left) || keys.just_pressed(KeyCode::Space) || touch.firing;
     if !fire || state.ammo == 0 || state.reloading { return; }
     let Ok(player) = player.get_single() else { return; };
     state.ammo -= 1;
