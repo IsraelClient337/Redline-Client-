@@ -1,29 +1,37 @@
-# Lunaris FPS — mobile prototype
+# Lunaris FPS — offline Android prototype
 
-A separate Unity URP Android FPS prototype in the existing REDLINE repository. It does not replace or modify the Minecraft Fabric client.
+A separate Unity URP Android FPS prototype in the existing REDLINE repository. It does not replace or modify the Minecraft Fabric client. Current scope is an offline visual/gameplay prototype; bots are intentionally simple test opponents and there are no online services.
 
-## Source features
+## Current prototype source
 - Landscape mobile bootstrap and a 90 FPS target request.
-- Multi-touch movement and camera-look areas.
+- Multi-touch movement and camera-look zones; look deltas are accumulated between frames.
 - Generated mobile HUD: crosshair, health/ammo readouts, held-fire, aim, jump, crouch, reload and inspect controls.
-- First-person greybox rifle with hitscan firing, magazine/reserve ammo, reload, aim-aware spread and optional headshot multiplier.
+- Procedural first-person rifle viewmodel with receiver, handguard, barrel, optic, magazine, stock, tactical gloves and sleeves.
+- Hitscan firing, magazine/reserve ammo, reload, camera FOV aiming transition, hip-fire/aim spread and target damage.
 - CharacterController movement, jump, crouch and gravity.
-- Offline training bots with pursuit, facing, line-of-sight checks and timed damage.
-- Player/target health, target respawn, local Gold and cosmetic inventory.
-- 20 cosmetic catalog entries, local unlock/equip state and material tint application.
+- Five offline prototype bots with simple pursuit/line-of-sight/attack logic and basic CT/T-inspired character silhouettes.
+- Procedural industrial training yard: warehouse, loading bay, shipping containers, cover, crates, barrels, perimeter walls, ground markings, directional sunlight, ambient lighting, skybox and fog.
+- Player/target health, target respawn, local Gold and cosmetic inventory foundations.
 - Separate local rating tracks for Duel, Wingman and Competitive; Team Deathmatch score tracking and match result rewards.
 
-## Generate a starter scene
+## Generate the visual test scene
 1. Open the Unity project in Unity Editor with URP.
 2. Wait for script compilation to finish.
 3. Choose `Lunaris > Build Starter FPS Scene` from the Unity menu.
 4. Open `Assets/LunarisFPS/Scenes/Lunaris_Training.unity`.
-5. Press Play to inspect the greybox training scene. The generator creates the player, prototype rifle, five simple bots, EventSystem, mobile HUD and touch controls.
+5. Press Play to inspect the offline greybox/art-direction prototype on desktop, then make an Android build for touch-device testing.
 
-The generated scene is a functional starting layout, not a finished art level. The project uses legacy Unity UI Text and StandaloneInputModule; confirm Active Input Handling supports the legacy input module.
+The environment, rifle and bot visuals are generated from primitive meshes and procedural materials. They are a first visual pass, not final photogrammetry-quality art, production character rigs, or finished weapon assets. They let the scene show composition, lighting, scale, weapon framing and the mobile HUD before final art is imported.
 
-## Important limitations
-This is source code, not a finished game or APK. The editor scene builder and scripts have not been run in Unity in this environment and have not been tested on the target phone. There are no finished production maps, detailed weapon/player models, UV-mapped skin textures, final animation clips, full CT/T team and round economy, bomb planting/defusal, complete mode rules, matchmaking, or online services. Bot movement is a simple prototype and does not use a baked NavMesh. The local profile/rating can be edited by the device owner and is not secure competitive data. The 90 FPS value is only a request; actual performance must be measured on the target device.
+## Not implemented yet
+- Production-quality textured maps, detailed UV-mapped character/weapon models, final animation clips, polished VFX and sound.
+- Full CT/T match rules, working 1v1/2v2/5v5 offline match simulation, full economy/buy phase, bomb planting/defusal and complete mode flow.
+- Full weapon inventory and functional weapon switching.
+- Final cosmetic rendering and complete profile/shop screens.
+- Online services, matchmaking, accounts or server-authoritative rating.
 
-## Manual setup notes
-For a custom scene, add a player root with CharacterController, camera pivot, main camera, MobileFPSInput and LunarisPlayerController. Add LunarisSceneWiring to a scene object, add WeaponHitscan to the weapon object, and add TargetHealth to targets. Use the generated scene as the wiring reference. Real weapon rigs, Animator clips and material textures must be authored/imported separately.
+## Build and test status
+This repository contains source code and an Editor scene generator, not a finished APK. The scripts and generated scene have not yet been imported/run in Unity in this environment, and no Android APK or target-phone performance test has been produced. The 90 FPS setting is a request only; actual FPS on the Tecno Spark 40 Pro Plus must be measured in a built player. Unity Editor with Android Build Support is required to produce the APK.
+
+## Input setup
+The generated UI uses legacy Unity UI Text and StandaloneInputModule. Confirm the project's Active Input Handling setting includes the legacy Input Manager (or Both) before testing the generated scene.
