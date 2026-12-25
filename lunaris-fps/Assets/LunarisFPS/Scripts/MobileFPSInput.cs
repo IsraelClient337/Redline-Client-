@@ -79,7 +79,14 @@ namespace LunarisFPS
             lookFingerId = -1;
         }
 
-        private void Update()\n        {\n            // Keep the fire event alive while the fire control is held. Weapon fire-rate\n            // limiting remains authoritative, so frame rate does not change RPM.\n            if (IsFiring) onFire?.Invoke();\n        }\n\n        private void LateUpdate()
+        private void Update()
+        {
+            // Keep the fire event alive while the fire control is held. Weapon fire-rate
+            // limiting remains authoritative, so frame rate does not change RPM.
+            if (IsFiring) onFire?.Invoke();
+        }
+
+        private void LateUpdate()
         {
             // The player controller consumes this delta during Update.
             // Clear it every frame so a stationary finger does not repeat old movement.
