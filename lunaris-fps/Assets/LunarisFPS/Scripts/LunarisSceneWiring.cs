@@ -25,7 +25,12 @@ namespace LunarisFPS
                 input.onReload.AddListener(weapon.Reload);
                 input.onAimPressed.AddListener(weapon.AimDown);
                 input.onAimReleased.AddListener(weapon.AimUp);
-                if (weaponMotion != null)\n                    input.onInspect.AddListener(weaponMotion.Inspect);\n                if (weaponMotion != null)\n                    weapon.ShotFired += weaponMotion.Fire;\n                if (weaponMotion != null)\n                    weapon.ReloadStarted += weaponMotion.Reload;
+                if (weaponMotion != null)
+                    input.onInspect.AddListener(weaponMotion.Inspect);
+                if (weaponMotion != null)
+                    weapon.ShotFired += weaponMotion.Fire;
+                if (weaponMotion != null)
+                    weapon.ReloadStarted += weaponMotion.Reload;
             }
 
             if (input != null && movement != null)
