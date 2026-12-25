@@ -33,7 +33,7 @@ namespace LunarisFPS
         private void Update()
         {
             if (input == null || cameraPivot == null) return;
-            Vector2 look = input.LookDelta;
+            Vector2 look = input.ConsumeLookDelta();
             transform.Rotate(Vector3.up, look.x * lookSensitivity, Space.World);
             pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -maxLookAngle, maxLookAngle);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
