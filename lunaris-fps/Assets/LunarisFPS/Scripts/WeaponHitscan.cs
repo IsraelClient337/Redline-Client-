@@ -74,15 +74,6 @@ namespace LunarisFPS
                     if (target != null) target.ApplyDamage(damage);
                 }
             }
-            /*
-            if (aimCamera != null && Physics.Raycast(aimCamera.transform.position,
-                aimCamera.transform.forward, out RaycastHit hit, range, hitMask,
-                QueryTriggerInteraction.Ignore))
-            {
-                TargetHealth target = hit.collider.GetComponentInParent<TargetHealth>();
-                if (target != null) target.ApplyDamage(damage);
-            }
-            */
             NotifyAmmo();
         }
 
