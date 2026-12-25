@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
     if distance <= attack_range and attack_cooldown <= 0.0:
         attack_cooldown = 1.1
         if target.has_method("take_damage"):
-            target.take_damage(damage_per_hit)
+            target.call("take_damage", damage_per_hit)
 
 func take_damage(amount: float) -> void:
     if not alive:
