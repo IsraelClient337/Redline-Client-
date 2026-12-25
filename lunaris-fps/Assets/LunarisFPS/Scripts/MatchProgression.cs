@@ -67,12 +67,12 @@ namespace LunarisFPS
         {
             ModeRating rating = GetRating(mode);
             int points = rating == null ? 0 : rating.rating;
-            if (points >= 3600) return LunarisRank.EliteChampion;
-            if (points >= 3300) return LunarisRank.Legend;
-            if (points >= 3000) return LunarisRank.Grandmaster;
-            if (points >= 2700) return LunarisRank.Master;
-            int tier = Mathf.Clamp(points / 150, 0, 17);
-            return (LunarisRank)(tier + 1);
+            if (points >= 3300) return LunarisRank.EliteChampion;
+            if (points >= 3000) return LunarisRank.Legend;
+            if (points >= 2700) return LunarisRank.Grandmaster;
+            if (points >= 2400) return LunarisRank.Master;
+            int tier = Mathf.Clamp(points / 150, 0, 15);
+            return (LunarisRank)tier;
         }
 
         private void Load()
