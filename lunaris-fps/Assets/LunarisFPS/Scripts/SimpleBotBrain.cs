@@ -69,7 +69,8 @@ namespace LunarisFPS
             foreach (RaycastHit hit in hits)
             {
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
-                return hit.transform == target || hit.transform.IsChildOf(target);
+                Transform playerRoot = target.root;
+                return hit.transform == playerRoot || hit.transform.IsChildOf(playerRoot);
             }
             return true;
         }
