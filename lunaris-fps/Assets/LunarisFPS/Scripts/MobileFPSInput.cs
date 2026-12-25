@@ -86,11 +86,11 @@ namespace LunarisFPS
             if (IsFiring) onFire?.Invoke();
         }
 
-        private void LateUpdate()
+        public Vector2 ConsumeLookDelta()
         {
-            // The player controller consumes this delta during Update.
-            // Clear it every frame so a stationary finger does not repeat old movement.
+            Vector2 delta = LookDelta;
             LookDelta = Vector2.zero;
+            return delta;
         }
 
         private void UpdateMove()
