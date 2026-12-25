@@ -67,7 +67,9 @@ namespace LunarisFPS.Editor
                     AssetDatabase.CreateFolder("Assets", "LunarisFPS");
                 AssetDatabase.CreateFolder("Assets/LunarisFPS", "Scenes");
             }
-            EditorSceneManager.SaveScene(scene, folder + "/Lunaris_Training.unity");
+            string scenePath = folder + "/Lunaris_Training.unity";
+            EditorSceneManager.SaveScene(scene, scenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("Lunaris starter training scene created with greybox rifle, touch zones and mobile HUD. Replace prototype geometry and test input on device.");
         }
