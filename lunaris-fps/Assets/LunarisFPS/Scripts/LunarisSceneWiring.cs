@@ -11,6 +11,7 @@ namespace LunarisFPS
             LunarisPlayerController movement = FindObjectOfType<LunarisPlayerController>();
             Camera playerCamera = Camera.main;
             WeaponHitscan weapon = FindObjectOfType<WeaponHitscan>();
+            PrototypeWeaponMotion weaponMotion = FindObjectOfType<PrototypeWeaponMotion>();
             LunarisPlayerHealth health = FindObjectOfType<LunarisPlayerHealth>();
             LunarisHudReadout readout = FindObjectOfType<LunarisHudReadout>();
 
@@ -24,6 +25,7 @@ namespace LunarisFPS
                 input.onReload.AddListener(weapon.Reload);
                 input.onAimPressed.AddListener(weapon.AimDown);
                 input.onAimReleased.AddListener(weapon.AimUp);
+                if (weaponMotion != null)\n                    input.onInspect.AddListener(weaponMotion.Inspect);\n                if (weaponMotion != null)\n                    weapon.ShotFired += weaponMotion.Fire;\n                if (weaponMotion != null)\n                    weapon.ReloadStarted += weaponMotion.Reload;
             }
 
             if (input != null && movement != null)
