@@ -31,12 +31,13 @@ func shoot(view_camera: Camera3D) -> void:
     var origin := view_camera.global_position
     var direction := -view_camera.global_transform.basis.z
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 120.0)
-    query.exclude = [get_parent()]
+    var player_root := get_parent().get_parent()
+    query.exclude = [player_root]
     var hit := view_camera.get_world_3d().direct_space_state.intersect_ray(query)
     if not hit.is_empty():
         var collider: Object = hit.collider
         if collider and collider.has_method("take_damage"):
-            collider.take_damage(damage)
+            collider.call("take_damage", damage)
 
 func reload_weapon() -> void:
     if reloading or ammo == magazine_size or reserve_ammo <= 0:
