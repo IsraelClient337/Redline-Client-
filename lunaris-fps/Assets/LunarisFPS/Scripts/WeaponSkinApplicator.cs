@@ -15,6 +15,10 @@ namespace LunarisFPS
         private void Awake()
         {
             block = new MaterialPropertyBlock();
+        }
+
+        private void Start()
+        {
             if (profile == null) profile = FindObjectOfType<LunarisProfile>();
             ApplyEquippedSkin();
         }
