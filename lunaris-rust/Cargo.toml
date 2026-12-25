@@ -15,7 +15,6 @@ path = "src/main.rs"
 
 [dependencies]
 bevy = { version = "0.14.2", default-features = false, features = [
-  "android-native-activity",
   "bevy_asset",
   "bevy_winit",
   "bevy_render",
