@@ -11,6 +11,7 @@ namespace LunarisFPS
         [SerializeField] private WeaponAnimationController animations;
         [SerializeField] private ParticleSystem muzzleFlash;
         [SerializeField] private AudioSource shotAudio;
+        [SerializeField] private MatchSessionController matchSession;
 
         [Header("Weapon")]
         [SerializeField] private int magazineSize = 30;
@@ -46,6 +47,7 @@ namespace LunarisFPS
         {
             AmmoInMagazine = magazineSize;
             if (aimCamera == null) aimCamera = Camera.main;
+            if (matchSession == null) matchSession = FindObjectOfType<MatchSessionController>();
             if (aimCamera != null) hipFieldOfView = aimCamera.fieldOfView;
             NotifyAmmo();
         }
@@ -71,7 +73,17 @@ namespace LunarisFPS
                     QueryTriggerInteraction.Ignore))
                 {
                     TargetHealth target = hit.collider.GetComponentInParent<TargetHealth>();
-                    if (target != null) target.ApplyDamage(damage);
+                    if (target != null)
+                    {
+                        bool wasAlive = target.CurrentHealth > 0f;
+                        target.ApplyDamage(damage);
+                        if (wasAlive && target.CurrentHealth <= 0f)
+                        {
+                            if (matchSession == null)
+                                matchSession = FindObjectOfType<MatchSessionController>();
+                            matchSession?.RegisterPlayerKill();
+                        }
+                    }
                 }
             }
             NotifyAmmo();
