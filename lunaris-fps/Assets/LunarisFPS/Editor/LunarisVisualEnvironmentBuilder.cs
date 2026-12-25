@@ -98,12 +98,12 @@ namespace LunarisFPS.Editor
 
         private static void BuildCoverAndProps()
         {
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 4; i++)
             {
-                float x = -10f + i * 5f;
-                CreateBox("Tactical Concrete Cover", new Vector3(x, 0.72f, 4f + (i % 2) * 5f),
+                float x = i < 2 ? -13f + i * 3f : 10f + (i - 2) * 3f;
+                CreateBox("Tactical Concrete Cover", new Vector3(x, 0.72f, 5f + (i % 2) * 6f),
                     new Vector3(2.5f, 1.45f, 1.1f), concrete);
-                CreateBox("Cover Top Edge", new Vector3(x, 1.48f, 4f + (i % 2) * 5f),
+                CreateBox("Cover Top Edge", new Vector3(x, 1.48f, 5f + (i % 2) * 6f),
                     new Vector3(2.58f, 0.12f, 1.16f), concreteDark);
             }
 
