@@ -20,10 +20,7 @@ namespace LunarisFPS.Editor
             bootstrap.AddComponent<MatchProgression>();
             bootstrap.AddComponent<MatchSessionController>();
 
-            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            floor.name = "Training Ground";
-            floor.transform.position = new Vector3(0f, -0.5f, 0f);
-            floor.transform.localScale = new Vector3(40f, 1f, 40f);
+            LunarisVisualEnvironmentBuilder.Build();
 
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 1f, -8f);
@@ -69,12 +66,6 @@ namespace LunarisFPS.Editor
                 SimpleBotBrain bot = target.AddComponent<SimpleBotBrain>();
                 bot.SetTarget(cameraObject.transform);
             }
-
-            GameObject light = new GameObject("Training Area Light");
-            Light areaLight = light.AddComponent<Light>();
-            areaLight.type = LightType.Directional;
-            areaLight.intensity = 1.15f;
-            light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             string folder = "Assets/LunarisFPS/Scenes";
             if (!AssetDatabase.IsValidFolder(folder))
