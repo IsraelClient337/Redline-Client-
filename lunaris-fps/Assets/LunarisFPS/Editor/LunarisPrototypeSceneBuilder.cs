@@ -48,11 +48,13 @@ namespace LunarisFPS.Editor
 
             for (int i = 0; i < 5; i++)
             {
-                GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                target.name = "Training Bot " + (i + 1);
-                target.transform.position = new Vector3((i - 2) * 3.2f, 1f, 4f + (i % 2) * 3f);
-                Object.DestroyImmediate(target.GetComponent<CapsuleCollider>());
-                target.AddComponent<CharacterController>();
+                GameObject target = new GameObject("Training Bot " + (i + 1));
+                target.transform.position = new Vector3((i - 2) * 3.2f, 0f, 4f + (i % 2) * 3f);
+                CharacterController botController = target.AddComponent<CharacterController>();
+                botController.height = 1.8f;
+                botController.radius = 0.34f;
+                botController.center = new Vector3(0f, 0.9f, 0f);
+                LunarisBotVisualBuilder.Build(target.transform, i % 2 == 0);
                 target.AddComponent<TargetHealth>();
                 SimpleBotBrain bot = target.AddComponent<SimpleBotBrain>();
                 bot.SetTarget(cameraObject.transform);
