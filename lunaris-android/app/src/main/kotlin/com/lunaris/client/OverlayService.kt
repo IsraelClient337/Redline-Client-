@@ -28,6 +28,7 @@ class OverlayService : Service() {
     private var panel: LinearLayout? = null
     private var content: LinearLayout? = null
     private var timerLabel: TextView? = null
+    private var reticle: TextView? = null
     private var expanded = false
     private var selectedTab = "TOOLS"
     private var elapsedBeforeStart = 0L
@@ -50,6 +51,7 @@ class OverlayService : Service() {
             return
         }
         showBubble()
+        refreshReticle()
         handler.post(timerTick)
     }
 
@@ -199,6 +201,7 @@ class OverlayService : Service() {
                 val prefs = getSharedPreferences("lunaris_settings", MODE_PRIVATE)
                 target.addView(settingRow("Compact panel", "Uses a smaller menu", "compact_panel"))
                 target.addView(settingRow("Show status text", "Display companion status", "show_status"))
+                target.addView(settingRow("Screen crosshair", "Static visual marker; no aim assistance", "reticle_enabled"))
                 target.addView(action("THEME: " + if (prefs.getBoolean("red_theme", true)) "RED" else "BLUE", Color.rgb(55, 55, 65)) {
                     prefs.edit().putBoolean("red_theme", !prefs.getBoolean("red_theme", true)).apply()
                     refreshBubble()
@@ -240,8 +243,44 @@ class OverlayService : Service() {
             addView(label(subtitle, 10f, Color.LTGRAY, false))
             setOnClickListener {
                 prefs.edit().putBoolean(key, !prefs.getBoolean(key, key != "compact_panel")).apply()
+                if (key == "reticle_enabled") refreshReticle()
                 renderTab()
             }
+        }
+    }
+
+    private fun refreshReticle() {
+        val enabled = getSharedPreferences("lunaris_settings", MODE_PRIVATE)
+            .getBoolean("reticle_enabled", false)
+        if (!enabled) {
+            reticle?.let { runCatching { windowManager.removeView(it) } }
+            reticle = null
+            return
+        }
+        if (reticle != null) return
+        val marker = TextView(this).apply {
+            text = "+"
+            textSize = 27f
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setShadowLayer(dp(2).toFloat(), 0f, 0f, Color.BLACK)
+            includeFontPadding = false
+        }
+        @Suppress("DEPRECATION")
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else WindowManager.LayoutParams.TYPE_PHONE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.CENTER }
+        runCatching {
+            windowManager.addView(marker, params)
+            reticle = marker
         }
     }
 
@@ -283,7 +322,8 @@ class OverlayService : Service() {
         handler.removeCallbacks(timerTick)
         bubble?.let { runCatching { windowManager.removeView(it) } }
         panel?.let { runCatching { windowManager.removeView(it) } }
-        bubble = null; panel = null
+        reticle?.let { runCatching { windowManager.removeView(it) } }
+        bubble = null; panel = null; reticle = null
         super.onDestroy()
     }
 
