@@ -25,6 +25,8 @@ namespace LunarisFPS
         public int ReserveAmmo => reserveAmmo;
         public bool IsReloading { get; private set; }
         public event Action<int, int> AmmoChanged;
+        public event Action ShotFired;
+        public event Action ReloadStarted;
 
         private float nextShotTime;
 
@@ -49,6 +51,7 @@ namespace LunarisFPS
             if (animations != null) animations.PlayFire();
             if (muzzleFlash != null) muzzleFlash.Play();
             if (shotAudio != null) shotAudio.Play();
+            ShotFired?.Invoke();
 
             if (aimCamera != null && Physics.Raycast(aimCamera.transform.position,
                 aimCamera.transform.forward, out RaycastHit hit, range, hitMask,
@@ -69,6 +72,7 @@ namespace LunarisFPS
         private IEnumerator ReloadRoutine()
         {
             IsReloading = true;
+            ReloadStarted?.Invoke();
             if (animations != null) animations.TryReload();
             yield return new WaitForSeconds(reloadSeconds);
             int needed = magazineSize - AmmoInMagazine;
