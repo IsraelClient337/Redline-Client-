@@ -29,7 +29,7 @@ namespace LunarisFPS
 
         private void BuildList()
         {
-            if (listRoot == null || itemButtonPrefab == null) return;
+            if (listRoot == null) return;
             for (int i = listRoot.childCount - 1; i >= 0; i--)
                 Destroy(listRoot.GetChild(i).gameObject);
 
