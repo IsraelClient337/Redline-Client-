@@ -33,8 +33,12 @@ jobs:
 
       - name: Check Godot version and import project
         run: |
-          set -o pipefail
-          godot --headless --path lunaris-godot --editor --quit 2>&1 | tee /tmp/godot-import.log
+          set -e
+          if ! godot --headless --path lunaris-godot --editor --quit > /tmp/godot-import.log 2>&1; then
+            cat /tmp/godot-import.log
+            exit 1
+          fi
+          cat /tmp/godot-import.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/godot-import.log; then
             echo "GDScript validation failed"
             exit 1
