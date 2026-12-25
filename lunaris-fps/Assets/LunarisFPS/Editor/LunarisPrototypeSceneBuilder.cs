@@ -53,6 +53,7 @@ namespace LunarisFPS.Editor
             Object.DestroyImmediate(gun.GetComponent<BoxCollider>());
             WeaponHitscan weapon = gun.AddComponent<WeaponHitscan>();
             weapon.Configure(cameraObject.GetComponent<Camera>());
+            gun.AddComponent<PrototypeWeaponMotion>();
 
             CreateMobileHud(input);
             bootstrap.AddComponent<LunarisSceneWiring>();
