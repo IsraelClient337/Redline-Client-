@@ -123,6 +123,7 @@ namespace LunarisFPS.Editor
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.22f);
             EditorUtility.SetDirty(material);
             return material;
-        }    }
+        }
+    }
 }
 #endif
