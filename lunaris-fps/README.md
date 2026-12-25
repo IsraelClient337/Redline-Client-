@@ -8,6 +8,7 @@ A separate Unity URP Android FPS prototype in the existing REDLINE repository. I
 - Generated mobile HUD: crosshair, health/ammo readouts, held-fire, aim, jump, crouch, reload and inspect controls.
 - Procedural first-person rifle viewmodel with receiver, handguard, barrel, optic, magazine, stock, tactical gloves and sleeves.
 - Hitscan firing, magazine/reserve ammo, reload, camera FOV aiming transition, hip-fire/aim spread and target damage.
+- Player kills register with the local match session, score and Gold reward system.
 - CharacterController movement, jump, crouch and gravity.
 - Five offline prototype bots with simple pursuit/line-of-sight/attack logic and basic CT/T-inspired character silhouettes.
 - Procedural industrial training yard: warehouse, loading bay, shipping containers, cover, crates, barrels, perimeter walls, ground markings, directional sunlight, ambient lighting, skybox and fog.
@@ -32,6 +33,8 @@ The environment, rifle and bot visuals are generated from primitive meshes and p
 
 ## Build and test status
 This repository contains source code and an Editor scene generator, not a finished APK. The scripts and generated scene have not yet been imported/run in Unity in this environment, and no Android APK or target-phone performance test has been produced. The 90 FPS setting is a request only; actual FPS on the Tecno Spark 40 Pro Plus must be measured in a built player. Unity Editor with Android Build Support is required to produce the APK.
+
+The GitHub Actions Android workflow uses Unity 2022.3.62f1 and requires a valid repository Actions secret named `UNITY_LICENSE`. It uploads the resulting APK as the `Lunaris-FPS-Android-APK` workflow artifact when the build succeeds.
 
 ## Input setup
 The generated UI uses legacy Unity UI Text and StandaloneInputModule. Confirm the project's Active Input Handling setting includes the legacy Input Manager (or Both) before testing the generated scene.
