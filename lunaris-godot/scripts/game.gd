@@ -4,19 +4,16 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const BOT_SCRIPT = preload("res://scripts/bot.gd")
 const WEAPON_SCRIPT = preload("res://scripts/weapon.gd")
 const PROFILE_SCRIPT = preload("res://scripts/profile.gd")
-var player: CharacterBody3D
+var player: Node
 var profile: Node
-var weapon: Node3D
+var weapon: Node
 var hud: CanvasLayer
-var health := 100.0
 var kills := 0
 var ammo_label: Label
 var status_label: Label
 var joystick_origin := Vector2.ZERO
 var joystick_touch := -1
 var look_touch := -1
-var fire_held := false
-var bots: Array[Node] = []
 var skin_index := 0
 var skins := ["Default", "Crimson", "Neon", "Gold", "Frost", "Camo"]
 
@@ -38,7 +35,7 @@ func _material(color: Color, roughness := 0.8, metallic := 0.0) -> StandardMater
     return mat
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, collision := true) -> MeshInstance3D:
-    var body := StaticBody3D.new() if collision else Node3D.new()
+    var body: Node3D = StaticBody3D.new() if collision else Node3D.new()
     parent.add_child(body)
     body.position = pos
     var mesh := MeshInstance3D.new()
@@ -59,8 +56,9 @@ func _build_world() -> void:
     var env := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
-    environment.sky = Sky.new()
-    environment.sky.sky_material = ProceduralSkyMaterial.new()
+    var sky := Sky.new()
+    sky.sky_material = ProceduralSkyMaterial.new()
+    environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.48, 0.52, 0.58)
     environment.ambient_light_energy = 0.55
@@ -106,31 +104,34 @@ func _build_player() -> void:
     weapon.position = Vector3(0.28, -0.25, -0.55)
     _box(weapon, Vector3(0, 0, 0), Vector3(0.18, 0.16, 0.55), Color(0.12, 0.14, 0.17), false)
     _box(weapon, Vector3(0, -0.10, -0.12), Vector3(0.13, 0.23, 0.16), Color(0.08, 0.09, 0.1), false)
-    weapon.apply_skin(profile.equipped_skin)
+    player.weapon = weapon
+    weapon.call("apply_skin", profile.equipped_skin)
+
+func _spawn_bot(pos: Vector3, team := "T") -> void:
+    var bot := CharacterBody3D.new()
+    bot.set_script(BOT_SCRIPT)
+    bot.position = pos
+    bot.target = player
+    bot.team = team
+    add_child(bot)
+    var col := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.42
+    shape.height = 1.8
+    col.shape = shape
+    bot.add_child(col)
+    var body := MeshInstance3D.new()
+    var capsule_mesh := CapsuleMesh.new()
+    capsule_mesh.radius = 0.42
+    capsule_mesh.height = 1.8
+    body.mesh = capsule_mesh
+    body.material_override = _material(Color(0.28, 0.34, 0.40) if team == "CT" else Color(0.46, 0.25, 0.13))
+    bot.add_child(body)
+    bot.died.connect(_on_bot_died)
 
 func _build_bots() -> void:
     for i in range(5):
-        var bot := CharacterBody3D.new()
-        bot.set_script(BOT_SCRIPT)
-        bot.position = Vector3(-18 + i * 9, 1.0, -14 - (i % 2) * 7)
-        bot.target = player
-        bot.team = "T" if i % 2 == 0 else "CT"
-        add_child(bot)
-        var col := CollisionShape3D.new()
-        var shape := CapsuleShape3D.new()
-        shape.radius = 0.42
-        shape.height = 1.8
-        col.shape = shape
-        bot.add_child(col)
-        var body := MeshInstance3D.new()
-        var capsule_mesh := CapsuleMesh.new()
-        capsule_mesh.radius = 0.42
-        capsule_mesh.height = 1.8
-        body.mesh = capsule_mesh
-        body.material_override = _material(Color(0.28, 0.34, 0.40) if bot.team == "CT" else Color(0.46, 0.25, 0.13))
-        bot.add_child(body)
-        bot.died.connect(_on_bot_died)
-        bots.append(bot)
+        _spawn_bot(Vector3(-18 + i * 9, 1.0, -14 - (i % 2) * 7), "T" if i % 2 == 0 else "CT")
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -141,8 +142,8 @@ func _build_hud() -> void:
     var top := Label.new()
     top.position = Vector2(24, 18)
     top.add_theme_font_size_override("font_size", 24)
-    root.add_child(top)
     top.text = "LUNARIS  |  TRAINING"
+    root.add_child(top)
     status_label = Label.new()
     status_label.position = Vector2(24, 54)
     status_label.add_theme_font_size_override("font_size", 18)
@@ -223,53 +224,22 @@ func _process(_delta: float) -> void:
 func _refresh_hud() -> void:
     if not is_instance_valid(status_label):
         return
-    status_label.text = "HP %d   KILLS %d   GOLD %d" % [int(health), kills, profile.gold]
+    status_label.text = "HP %d   KILLS %d   GOLD %d" % [int(player.health), kills, profile.gold]
     ammo_label.text = "%d / %d" % [weapon.ammo, weapon.reserve_ammo]
 
-func take_damage(amount: float) -> void:
-    health = maxf(0.0, health - amount)
-    if health <= 0.0:
-        health = 100.0
-        profile.deaths += 1
-        profile.save_profile()
-        player.global_position = Vector3(0, 1.2, 12)
-
-func _on_bot_died(bot: Node) -> void:
+func _on_bot_died(_bot: Node) -> void:
     kills += 1
     profile.add_kill()
     await get_tree().create_timer(2.0).timeout
     if is_inside_tree():
-        _respawn_bot()
-
-func _respawn_bot() -> void:
-    var bot := CharacterBody3D.new()
-    bot.set_script(BOT_SCRIPT)
-    bot.position = Vector3(randf_range(-24, 24), 1.0, randf_range(-25, -8))
-    bot.target = player
-    bot.team = "T"
-    add_child(bot)
-    var col := CollisionShape3D.new()
-    var shape := CapsuleShape3D.new()
-    shape.radius = 0.42
-    shape.height = 1.8
-    col.shape = shape
-    bot.add_child(col)
-    var body := MeshInstance3D.new()
-    var mesh := CapsuleMesh.new()
-    mesh.radius = 0.42
-    mesh.height = 1.8
-    body.mesh = mesh
-    body.material_override = _material(Color(0.46, 0.25, 0.13))
-    bot.add_child(body)
-    bot.died.connect(_on_bot_died)
-    bots.append(bot)
+        _spawn_bot(Vector3(randf_range(-24, 24), 1.0, randf_range(-25, -8)), "T")
 
 func _cycle_skin() -> void:
     skin_index = (skin_index + 1) % skins.size()
-    var selected := skins[skin_index]
+    var selected: String = skins[skin_index]
     var prices := {"Default": 0, "Crimson": 0, "Neon": 60, "Gold": 100, "Frost": 80, "Camo": 40}
     if profile.buy_skin(selected, int(prices[selected])):
-        weapon.apply_skin(selected)
+        weapon.call("apply_skin", selected)
     else:
         status_label.text = "NOT ENOUGH GOLD"
 
