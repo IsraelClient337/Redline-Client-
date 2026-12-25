@@ -28,7 +28,7 @@ namespace LunarisFPS
 
         private float nextShotTime;
 
-        private void Awake()
+        public void Configure(Camera cameraReference)\n        {\n            aimCamera = cameraReference;\n        }\n\n        private void Awake()
         {
             AmmoInMagazine = magazineSize;
             if (aimCamera == null) aimCamera = Camera.main;
