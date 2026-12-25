@@ -1,24 +1,41 @@
-# Lunaris Client (Android overlay)
+# Lunaris Client — Android companion
 
-Standalone Android companion app for launching Standoff 2 and showing a floating Lunaris control panel over other apps.
+A standalone Android companion overlay for Standoff 2. This project is built with Kotlin and Android Gradle Plugin; it does not modify the game.
 
-## Current scope
-- Android 8.0+ (API 26+), Kotlin, Java 17.
-- Launches the installed Standoff 2 app (com.axlebolt.standoff2) from Lunaris.
-- Requests Android's "Display over other apps" permission.
-- Provides a movable floating L button and a compact dark/red panel.
-- Saves the sample panel toggle preferences locally.
+## Included in this build
+- Dark navy/black panel with red accent and movable floating **L** launcher.
+- Tabs for Tools, Visuals, and Settings.
+- Session stopwatch with start, pause, and reset.
+- Locally persisted appearance preferences: compact panel, status text, red/blue accent, and floating-button size.
+- Launch button for the installed Standoff 2 package.
+- Explicit Android overlay permission flow and foreground-service notification.
+- Stop-overlay and hide-floating-button controls.
 
-This is an independent companion overlay. It does not modify Standoff 2, inject code, read game memory, automate gameplay, or bypass anti-cheat.
+## Scope and safety
+This is a companion overlay only. It does not inject into Standoff 2, inspect game memory or network traffic, automate aiming/firing, reveal hidden players, or bypass anti-cheat. The panel controls affect Lunaris itself, not the game's internal state. No AimBot/ESP feature is implemented or represented as working.
 
-## Build
-Open this folder in Android Studio and sync Gradle. Use Android Gradle Plugin 8.7.3 and JDK 17. Build the debug APK from the app module.
+## Build requirements
+- Android Studio with Android Gradle Plugin 8.7.3
+- JDK 17
+- Gradle 8.9
+- Android SDK 35
+- Minimum Android API 26
 
-## First launch
-1. Install and open Lunaris.
-2. Grant the "Display over other apps" permission when prompted.
-3. Tap Launch Standoff 2.
-4. Use the floating L button to open or close the panel.
-5. Choose Stop overlay in the panel to dismiss the floating control.
+Build the debug APK:
+```bash
+gradle -p lunaris-android :app:assembleDebug --no-daemon
+```
 
-The overlay requires the user's explicit Android overlay permission. Launch it from the visible Lunaris activity; Android can restrict background service startup.
+Output:
+`lunaris-android/app/build/outputs/apk/debug/app-debug.apk`
+
+## Install and test
+1. Install the APK and open **Lunaris Client**.
+2. Grant **Display over other apps** when Android prompts.
+3. Tap **Enable floating panel** to show the draggable L bubble.
+4. Tap the bubble to open/close the panel; drag it to reposition.
+5. Test stopwatch controls and appearance settings.
+6. Tap **Launch Standoff 2** to open the installed game.
+7. Use **Stop overlay** to stop the foreground service.
+
+Android may show a foreground-service notification while the overlay is running. Overlay permission is controlled by Android and can be revoked in system settings.
