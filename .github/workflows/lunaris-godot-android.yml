@@ -30,6 +30,9 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
           mkdir -p lunaris-godot/build
           keytool -genkeypair -v -keystore lunaris-godot/build/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          JAVA_SDK_PATH="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          mkdir -p "$HOME/.config/godot"
+          printf '[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\n' "$JAVA_SDK_PATH" > "$HOME/.config/godot/editor_settings-4.tres"
 
       - name: Check Godot version and import project
         run: |
