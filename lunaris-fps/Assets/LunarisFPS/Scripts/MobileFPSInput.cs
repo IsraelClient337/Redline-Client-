@@ -81,8 +81,9 @@ namespace LunarisFPS
 
         private void LateUpdate()
         {
-            // Consumers read the delta once per frame; do not accumulate stale touch motion.
-            if (lookFingerId == -1) LookDelta = Vector2.zero;
+            // The player controller consumes this delta during Update.
+            // Clear it every frame so a stationary finger does not repeat old movement.
+            LookDelta = Vector2.zero;
         }
 
         private void UpdateMove()
