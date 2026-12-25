@@ -63,9 +63,14 @@ namespace LunarisFPS
             Vector3 origin = transform.position + Vector3.up * 1.4f;
             Vector3 destination = target.position;
             Vector3 direction = destination - origin;
-            if (Physics.Raycast(origin, direction.normalized, out RaycastHit hit,
-                direction.magnitude, lineOfSightMask, QueryTriggerInteraction.Ignore))
+            RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized,
+                direction.magnitude, lineOfSightMask, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 return hit.transform == target || hit.transform.IsChildOf(target);
+            }
             return true;
         }
 
