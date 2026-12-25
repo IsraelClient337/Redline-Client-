@@ -32,7 +32,7 @@ func shoot(view_camera: Camera3D) -> void:
     var direction := -view_camera.global_transform.basis.z
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 120.0)
     var player_root := get_parent().get_parent()
-    query.exclude = [player_root]
+    query.exclude = [player_root.get_rid()]
     var hit := view_camera.get_world_3d().direct_space_state.intersect_ray(query)
     if not hit.is_empty():
         var collider: Object = hit.collider
