@@ -69,7 +69,7 @@ namespace LunarisFPS
             if (eventData.pointerId != lookFingerId) return;
             Vector2 delta = (eventData.position - previousLookPosition) * lookSensitivity;
             if (invertLookY) delta.y = -delta.y;
-            LookDelta = delta;
+            LookDelta += delta;
             previousLookPosition = eventData.position;
         }
 
