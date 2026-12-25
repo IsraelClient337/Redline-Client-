@@ -41,16 +41,7 @@ namespace LunarisFPS.Editor
             movement.ConfigureInput(input, pivot);
             player.AddComponent<LunarisPlayerHealth>();
 
-            GameObject gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            gun.name = "Prototype Rifle";
-            gun.transform.SetParent(cameraObject.transform, false);
-            gun.transform.localPosition = new Vector3(0.28f, -0.22f, 0.52f);
-            gun.transform.localRotation = Quaternion.identity;
-            gun.transform.localScale = new Vector3(0.16f, 0.13f, 0.58f);
-            Object.DestroyImmediate(gun.GetComponent<BoxCollider>());
-            WeaponHitscan weapon = gun.AddComponent<WeaponHitscan>();
-            weapon.Configure(cameraObject.GetComponent<Camera>());
-            gun.AddComponent<PrototypeWeaponMotion>();
+            LunarisWeaponViewModelBuilder.Build(cameraObject.transform, cameraObject.GetComponent<Camera>());
 
             CreateMobileHud(input);
             bootstrap.AddComponent<LunarisSceneWiring>();
