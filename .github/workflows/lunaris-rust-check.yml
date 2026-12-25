@@ -25,11 +25,14 @@ jobs:
           sudo apt-get install -y pkg-config libx11-dev libxi-dev libxkbcommon-dev libwayland-dev libasound2-dev libudev-dev
       - name: Check desktop target
         run: cargo check --manifest-path lunaris-rust/Cargo.toml --bin lunaris-rust
-      - name: Set up Android SDK and NDK
-        uses: android-actions/setup-android@v3
       - name: Install Android NDK
         run: |
-          sdkmanager --install "ndk;26.3.11579264"
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --install "ndk;26.3.11579264"
           echo "$ANDROID_HOME/ndk/26.3.11579264/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Check Android ARM64 target
         run: cargo check --manifest-path lunaris-rust/Cargo.toml --lib --target aarch64-linux-android
