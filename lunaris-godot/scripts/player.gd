@@ -8,10 +8,10 @@ class_name LunarisPlayer
 @onready var camera: Camera3D = $Camera3D
 var mobile_move := Vector2.ZERO
 var mobile_look := Vector2.ZERO
-var fire_requested := false
 var aiming := false
 var crouching := false
-var weapon: Node3D
+var health := 100.0
+var weapon: Node
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -34,10 +34,6 @@ func _physics_process(delta: float) -> void:
         camera.rotate_x(-mobile_look.y * look_sensitivity)
         camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-82), deg_to_rad(82))
         mobile_look = Vector2.ZERO
-    if not OS.has_feature("mobile"):
-        var mouse_delta := Vector2.ZERO
-        if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-            pass
 
 func add_look(delta_pixels: Vector2) -> void:
     mobile_look += delta_pixels
@@ -59,4 +55,10 @@ func jump() -> void:
 
 func shoot() -> void:
     if weapon and weapon.has_method("shoot"):
-        weapon.shoot(camera)
+        weapon.call("shoot", camera)
+
+func take_damage(amount: float) -> void:
+    health = maxf(0.0, health - amount)
+    if health <= 0.0:
+        health = 100.0
+        global_position = Vector3(0, 1.2, 12)
