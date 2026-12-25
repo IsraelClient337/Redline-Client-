@@ -26,7 +26,8 @@ namespace LunarisFPS
             input = mobileInput;
             cameraPivot = pivot;
         }
-\n        private void Awake()
+
+        private void Awake()
         {
             controller = GetComponent<CharacterController>();
             standingHeight = controller.height;
