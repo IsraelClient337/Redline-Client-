@@ -40,6 +40,8 @@ namespace LunarisFPS.Editor
             BuildCoverAndProps();
             BuildGroundDetails();
             BuildLighting();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
         }
 
         private static void BuildPerimeter()
@@ -180,17 +182,49 @@ namespace LunarisFPS.Editor
 
         private static Material MakeMaterial(string name, Color color, float metallic, float smoothness, float tiling = 2f)
         {
+            EnsureGeneratedFolders();
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            Material material = new Material(shader);
-            material.name = name;
+            string safe = SafeName(name);
+            string materialPath = "Assets/LunarisFPS/Generated/Materials/" + safe + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(shader);
+                material.name = name;
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.shader = shader;
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-            Texture2D surface = MakeSurfaceTexture(name, 128, name.GetHashCode());
+
+            string texturePath = "Assets/LunarisFPS/Generated/Textures/" + safe + "_Surface.asset";
+            Texture2D surface = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (surface == null)
+            {
+                surface = MakeSurfaceTexture(name, 128, name.GetHashCode());
+                AssetDatabase.CreateAsset(surface, texturePath);
+            }
             material.mainTexture = surface;
             material.mainTextureScale = new Vector2(tiling, tiling);
+            EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static void EnsureGeneratedFolders()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/LunarisFPS/Generated"))
+                AssetDatabase.CreateFolder("Assets/LunarisFPS", "Generated");
+            if (!AssetDatabase.IsValidFolder("Assets/LunarisFPS/Generated/Materials"))
+                AssetDatabase.CreateFolder("Assets/LunarisFPS/Generated", "Materials");
+            if (!AssetDatabase.IsValidFolder("Assets/LunarisFPS/Generated/Textures"))
+                AssetDatabase.CreateFolder("Assets/LunarisFPS/Generated", "Textures");
+        }
+
+        private static string SafeName(string value)
+        {
+            return value.Replace("|", "").Replace(" ", "_").Replace("/", "_").Replace("\\", "_");
         }
 
         private static Texture2D MakeSurfaceTexture(string label, int size, int seed)
