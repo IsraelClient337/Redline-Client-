@@ -172,27 +172,23 @@ func _build_hud() -> void:
     _add_button(root, "SKIN", Vector2(24, 100), Vector2(110, 54), _cycle_skin)
     _add_button(root, "PROFILE", Vector2(24, 164), Vector2(110, 54), _show_profile)
     _refresh_hud()
-    get_viewport().size_changed.connect(_layout_hud)
 
 func _add_button(root: Control, label: String, offset: Vector2, size: Vector2, callback: Callable) -> void:
     var button := Button.new()
     button.text = label
     button.size = size
-    button.position = Vector2(get_viewport_rect().size.x + offset.x, get_viewport_rect().size.y + offset.y)
-    button.anchor_left = 1.0
-    button.anchor_right = 1.0
-    button.anchor_top = 1.0
-    button.anchor_bottom = 1.0
+    if label == "SKIN" or label == "PROFILE":
+        button.position = offset
+    else:
+        button.anchor_left = 1.0
+        button.anchor_right = 1.0
+        button.anchor_top = 1.0
+        button.anchor_bottom = 1.0
+        button.position = offset
     button.add_theme_font_size_override("font_size", 17)
     button.modulate = Color(1, 1, 1, 0.82)
     button.pressed.connect(callback)
     root.add_child(button)
-
-func _layout_hud() -> void:
-    for child in hud.get_child(0).get_children():
-        if child is Button:
-            var b: Button = child
-            b.position = Vector2(get_viewport_rect().size.x + b.position.x - 1280, get_viewport_rect().size.y + b.position.y - 720)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
