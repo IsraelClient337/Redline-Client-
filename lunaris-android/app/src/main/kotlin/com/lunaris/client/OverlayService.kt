@@ -34,6 +34,7 @@ class OverlayService : Service() {
         showBubble()
     }
 
+    @Suppress("DEPRECATION")
     private fun createNotification() {
         val channelId = "lunaris_overlay"
         if (Build.VERSION.SDK_INT >= 26) {
@@ -41,7 +42,7 @@ class OverlayService : Service() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId)
-            else @Suppress("DEPRECATION") Notification.Builder(this)
+            else Notification.Builder(this)
         val notification = builder.setContentTitle("Lunaris is active")
             .setContentText("Floating control is ready")
             .setSmallIcon(android.R.drawable.ic_menu_view)
@@ -49,10 +50,11 @@ class OverlayService : Service() {
         startForeground(41, notification)
     }
 
+    @Suppress("DEPRECATION")
     private fun params(width: Int, height: Int) = WindowManager.LayoutParams(
         width, height,
         if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+        else WindowManager.LayoutParams.TYPE_PHONE,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.TRANSLUCENT
     ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 180 }
@@ -70,19 +72,27 @@ class OverlayService : Service() {
         }
         val layout = params(58, 58)
         view.setOnTouchListener(object : View.OnTouchListener {
-            var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
+            var downX = 0f
+            var downY = 0f
+            var startX = 0
+            var startY = 0
+            var moved = false
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        downX = event.rawX; downY = event.rawY
-                        startX = layout.x; startY = layout.y; moved = false
+                        downX = event.rawX
+                        downY = event.rawY
+                        startX = layout.x
+                        startY = layout.y
+                        moved = false
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val dx = (event.rawX - downX).toInt()
                         val dy = (event.rawY - downY).toInt()
                         if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 8) moved = true
-                        layout.x = startX + dx; layout.y = startY + dy
+                        layout.x = startX + dx
+                        layout.y = startY + dy
                         windowManager.updateViewLayout(v, layout)
                         return true
                     }
@@ -118,40 +128,47 @@ class OverlayService : Service() {
             setTextColor(Color.WHITE)
             setPadding(0, 0, 0, 14)
         })
-        addToggle(box, "Compact panel")
-        addToggle(box, "Show status")
+        addToggle(box, "Compact panel", "compact_panel")
+        addToggle(box, "Show status", "show_status")
         box.addView(TextView(this).apply {
             text = "Companion overlay • no game modification"
             textSize = 11f
             setTextColor(Color.LTGRAY)
             setPadding(0, 10, 0, 14)
         })
-        box.addView(TextView(this).apply {
-            text = "CLOSE"
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(160, 24, 44))
-            setPadding(18, 14, 18, 14)
-            setOnClickListener { togglePanel() }
-        })
+        box.addView(actionRow("CLOSE", Color.rgb(160, 24, 44)) { togglePanel() })
+        box.addView(actionRow("STOP OVERLAY", Color.rgb(65, 65, 72)) { stopSelf() })
         panel = box
         windowManager.addView(box, params(280, WindowManager.LayoutParams.WRAP_CONTENT))
         expanded = true
     }
 
-    private fun addToggle(parent: LinearLayout, title: String) {
+    private fun actionRow(label: String, color: Int, action: () -> Unit) =
+        TextView(this).apply {
+            text = label
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setBackgroundColor(color)
+            setPadding(18, 14, 18, 14)
+            setOnClickListener { action() }
+        }
+
+    private fun addToggle(parent: LinearLayout, title: String, key: String) {
+        val prefs = getSharedPreferences("lunaris_settings", MODE_PRIVATE)
         val row = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.WHITE)
             setPadding(4, 12, 4, 12)
-            tag = true
-            text = "●   $title     ON"
+            tag = prefs.getBoolean(key, true)
+            text = if (tag as Boolean) "●   $title     ON" else "○   $title     OFF"
             setOnClickListener {
                 val enabled = (tag as? Boolean) != false
-                tag = !enabled
-                text = if (tag as Boolean) "●   $title     ON" else "○   $title     OFF"
+                val next = !enabled
+                tag = next
+                prefs.edit().putBoolean(key, next).apply()
+                text = if (next) "●   $title     ON" else "○   $title     OFF"
             }
         }
         parent.addView(row)
