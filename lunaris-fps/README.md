@@ -7,7 +7,7 @@ A separate Unity URP Android FPS prototype in the existing REDLINE repository. I
 - Multi-touch input adapter for movement, camera look, fire, aim, jump, crouch, reload, inspect and weapon switching.
 - CharacterController-based first-person movement with gravity, jump and crouch.
 - Camera-relative look with pitch clamping.
-- Hitscan weapon with magazine/reserve ammo, fire-rate limiting, reload coroutine and raycast damage.
+- Hitscan weapon with magazine/reserve ammo, fire-rate limiting, reload coroutine, aim-aware spread and optional headshot multiplier.\n- Held-fire input repeats through the weapon fire-rate limiter, supporting automatic weapons as well as semi-auto weapons.
 - Target health with damage/death events and optional timed respawn.
 - Animator trigger bridge for reload, inspect, fire, switching and aim.
 
@@ -17,7 +17,7 @@ A separate Unity URP Android FPS prototype in the existing REDLINE repository. I
 3. Create a scene object with `MobileFPSInput`; assign it to the player controller's Input field and assign the camera pivot.
 4. Create a Canvas in Screen Space - Overlay. Add left and right touch areas. Forward pointer down/drag/up events to `BeginMove/DragMove/EndMove` and `BeginLook/DragLook/EndLook` respectively. The touch area scripts in this folder provide those event adapters.
 5. Add UI buttons and connect pointer down/up to `FireDown/FireUp`, `AimDown/AimUp`; connect click events to `Jump`, `Crouch`, `Reload`, `Inspect` and `SwitchWeapon`.
-6. Add `WeaponHitscan` to the weapon object. Assign the camera, optional Animator bridge, muzzle flash and audio source. Connect the input events to `Fire` and `Reload`.
+6. Add `WeaponHitscan` to the weapon object. Assign the camera, optional Animator bridge, muzzle flash and audio source. Connect `MobileFPSInput.onFire` to `WeaponHitscan.Fire`, `onReload` to `WeaponHitscan.Reload`, and `onAimPressed/onAimReleased` to `WeaponHitscan.SetAiming(true/false)` using two small wrapper methods or a dedicated aim relay component. Set the target head collider tag to `Head` to enable the headshot multiplier. Hold the fire button and send pointer down/up to `FireDown/FireUp`; the weapon's RPM limiter controls the actual cadence.
 7. Add `TargetHealth` to a target with colliders and renderers. Ensure the weapon's hit mask includes the target layer.
 8. Add `LunarisMobileBootstrap` to a startup object. Set Android orientation to landscape in Player Settings.
 
