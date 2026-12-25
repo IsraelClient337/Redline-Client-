@@ -4,9 +4,9 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const BOT_SCRIPT = preload("res://scripts/bot.gd")
 const WEAPON_SCRIPT = preload("res://scripts/weapon.gd")
 const PROFILE_SCRIPT = preload("res://scripts/profile.gd")
-var player: Node
-var profile: Node
-var weapon: Node
+var player
+var profile
+var weapon
 var hud: CanvasLayer
 var kills := 0
 var ammo_label: Label
@@ -111,8 +111,8 @@ func _spawn_bot(pos: Vector3, team := "T") -> void:
     var bot := CharacterBody3D.new()
     bot.set_script(BOT_SCRIPT)
     bot.position = pos
-    bot.target = player
-    bot.team = team
+    bot.set("target", player)
+    bot.set("team", team)
     add_child(bot)
     var col := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
@@ -127,7 +127,7 @@ func _spawn_bot(pos: Vector3, team := "T") -> void:
     body.mesh = capsule_mesh
     body.material_override = _material(Color(0.28, 0.34, 0.40) if team == "CT" else Color(0.46, 0.25, 0.13))
     bot.add_child(body)
-    bot.died.connect(_on_bot_died)
+    bot.connect("died", Callable(self, "_on_bot_died"))
 
 func _build_bots() -> void:
     for i in range(5):
