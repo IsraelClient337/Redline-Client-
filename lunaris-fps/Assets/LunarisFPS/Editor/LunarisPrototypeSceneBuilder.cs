@@ -11,7 +11,7 @@ namespace LunarisFPS.Editor
         [MenuItem("Lunaris/Build Starter FPS Scene")]
         public static void Build()
         {
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject bootstrap = new GameObject("Lunaris Bootstrap");
             bootstrap.AddComponent<LunarisMobileBootstrap>();
             bootstrap.AddComponent<LunarisProfile>();
@@ -39,7 +39,7 @@ namespace LunarisFPS.Editor
             cameraObject.AddComponent<AudioListener>();
             MobileFPSInput input = player.AddComponent<MobileFPSInput>();
             LunarisPlayerController movement = player.AddComponent<LunarisPlayerController>();
-            movement.SendMessage("SetInputReference", input, SendMessageOptions.DontRequireReceiver);
+            movement.ConfigureInput(input, pivot);
             player.AddComponent<LunarisPlayerHealth>();
 
             for (int i = 0; i < 5; i++)
@@ -47,7 +47,7 @@ namespace LunarisFPS.Editor
                 GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 target.name = "Training Bot " + (i + 1);
                 target.transform.position = new Vector3((i - 2) * 3.2f, 1f, 4f + (i % 2) * 3f);
-                target.AddComponent<TargetHealth>();
+                target.AddComponent<TargetHealth>();\n                SimpleBotBrain bot = target.AddComponent<SimpleBotBrain>();\n                bot.SetTarget(cameraObject.transform);
             }
 
             GameObject light = new GameObject("Training Area Light");
