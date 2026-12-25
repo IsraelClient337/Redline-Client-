@@ -184,7 +184,7 @@ fn player_control(
 fn touch_control(
     time: Res<Time>,
     touches: Res<Touches>,
-    windows: Query<&Window, With<PrimaryWindow>>,
+    windows: Query<&Window>,
     mut state: ResMut<TouchState>,
     mut player: Query<&mut Transform, With<Player>>,
 ) {
