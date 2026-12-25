@@ -151,13 +151,16 @@ class OverlayService : Service() {
         root.addView(tabs)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(content)
-        root.addView(label("Companion overlay only • no game modification", 10f, Color.LTGRAY, false).apply {
-            setPadding(0, dp(10), 0, dp(10))
-        })
+        if (getSharedPreferences("lunaris_settings", MODE_PRIVATE).getBoolean("show_status", true)) {
+            root.addView(label("Companion overlay only • no game modification", 10f, Color.LTGRAY, false).apply {
+                setPadding(0, dp(10), 0, dp(10))
+            })
+        }
         root.addView(action("CLOSE MENU", accent()) { togglePanel() })
         root.addView(action("STOP OVERLAY", Color.rgb(58, 58, 66)) { stopSelf() })
         panel = root
-        windowManager.addView(root, overlayParams(dp(292), WindowManager.LayoutParams.WRAP_CONTENT))
+        val compact = getSharedPreferences("lunaris_settings", MODE_PRIVATE).getBoolean("compact_panel", false)
+        windowManager.addView(root, overlayParams(dp(if (compact) 252 else 292), WindowManager.LayoutParams.WRAP_CONTENT))
         expanded = true
         renderTab()
     }
