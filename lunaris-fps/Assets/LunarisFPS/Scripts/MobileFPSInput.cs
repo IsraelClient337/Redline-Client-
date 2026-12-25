@@ -123,21 +123,4 @@ namespace LunarisFPS
         }
     }
 
-    /// <summary>Attach to a UI joystick area and forward EventSystem callbacks.</summary>
-    public sealed class MobileMoveTouchArea : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
-    {
-        [SerializeField] private MobileFPSInput input;
-        public void OnPointerDown(PointerEventData eventData) => input?.BeginMove(eventData);
-        public void OnDrag(PointerEventData eventData) => input?.DragMove(eventData);
-        public void OnPointerUp(PointerEventData eventData) => input?.EndMove(eventData);
-    }
-
-    /// <summary>Attach to the right-side look panel.</summary>
-    public sealed class MobileLookTouchArea : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
-    {
-        [SerializeField] private MobileFPSInput input;
-        public void OnPointerDown(PointerEventData eventData) => input?.BeginLook(eventData);
-        public void OnDrag(PointerEventData eventData) => input?.DragLook(eventData);
-        public void OnPointerUp(PointerEventData eventData) => input?.EndLook(eventData);
-    }
 }
