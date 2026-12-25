@@ -154,7 +154,7 @@ namespace LunarisFPS.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             Button close = CreateShopButton("CLOSE", panel.transform,
-                new Vector2(-105f, -18f), new Vector2(-22f, -92f), new Vector2(82f, 56f));
+                new Vector2(540f, -18f), new Vector2(-22f, -92f), new Vector2(82f, 56f));
             close.onClick.AddListener(() => panel.SetActive(false));
 
             Button open = CreateShopButton("SKINS", canvasObject.transform,
