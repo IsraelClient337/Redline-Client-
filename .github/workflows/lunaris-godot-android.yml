@@ -19,16 +19,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Android export prerequisites
+        run: |
+          set -eux
+          godot --version
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          mkdir -p lunaris-godot/build
+          keytool -genkeypair -v -keystore lunaris-godot/build/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+
       - name: Check Godot version and import project
         run: |
-          godot --version
-          godot --headless --path lunaris-godot --editor --quit
+          set -o pipefail
+          godot --headless --path lunaris-godot --editor --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/godot-import.log; then
+            echo "GDScript validation failed"
+            exit 1
+          fi
 
       - name: Export Android APK
         run: |
           mkdir -p build
           godot --headless --path lunaris-godot --export-debug "Android" build/LunarisFPS.apk
           test -s build/LunarisFPS.apk
+          ls -lh build/LunarisFPS.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
