@@ -47,7 +47,7 @@ namespace LunarisFPS.Editor
                 GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 target.name = "Training Bot " + (i + 1);
                 target.transform.position = new Vector3((i - 2) * 3.2f, 1f, 4f + (i % 2) * 3f);
-                target.AddComponent<TargetHealth>();\n                SimpleBotBrain bot = target.AddComponent<SimpleBotBrain>();\n                bot.SetTarget(cameraObject.transform);
+                Object.DestroyImmediate(target.GetComponent<CapsuleCollider>());\n                target.AddComponent<CharacterController>();\n                target.AddComponent<TargetHealth>();\n                SimpleBotBrain bot = target.AddComponent<SimpleBotBrain>();\n                bot.SetTarget(cameraObject.transform);
             }
 
             GameObject light = new GameObject("Training Area Light");
