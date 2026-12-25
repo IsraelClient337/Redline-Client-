@@ -95,12 +95,13 @@ namespace LunarisFPS.Editor
             panelRect.sizeDelta = new Vector2(650f, 790f);
             panel.GetComponent<Image>().color = new Color(0.035f, 0.055f, 0.075f, 0.97f);
 
-            CreateShopText("SKIN COLLECTION", panel.transform, new Vector2(24f, -18f),
-                new Vector2(-100f, -92f), 34, TextAnchor.MiddleLeft);
-            Text gold = CreateShopText("1200 G", panel.transform, new Vector2(-190f, -18f),
-                new Vector2(-92f, -92f), 25, TextAnchor.MiddleRight);
+            CreateShopText("SKIN COLLECTION", panel.transform, new Vector2(0f, 1f),
+                new Vector2(24f, -18f), new Vector2(430f, 64f), 34, TextAnchor.MiddleLeft);
+            Text gold = CreateShopText("1200 G", panel.transform, new Vector2(1f, 1f),
+                new Vector2(-24f, -18f), new Vector2(150f, 64f), 25, TextAnchor.MiddleRight);
             Text status = CreateShopText("Choose a finish to unlock and equip it.",
-                panel.transform, new Vector2(22f, 8f), new Vector2(-22f, 66f), 19, TextAnchor.MiddleLeft);
+                panel.transform, new Vector2(0f, 0f), new Vector2(22f, 8f),
+                new Vector2(600f, 58f), 19, TextAnchor.MiddleLeft);
 
             GameObject scrollObject = new GameObject("Skin Scroll View",
                 typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
@@ -179,32 +180,22 @@ namespace LunarisFPS.Editor
             image.color = new Color(0.12f, 0.25f, 0.34f, 0.98f);
             Button button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
-            CreateShopText(label, buttonObject.transform, Vector2.zero, Vector2.zero, 22,
-                TextAnchor.MiddleCenter, true);
+            CreateShopText(label, buttonObject.transform, new Vector2(0.5f, 0.5f),
+                Vector2.zero, size, 22, TextAnchor.MiddleCenter);
             return button;
         }
 
         private static Text CreateShopText(string value, Transform parent,
-            Vector2 offsetMin, Vector2 offsetMax, int fontSize, TextAnchor alignment, bool stretch = false)
+            Vector2 anchor, Vector2 position, Vector2 size, int fontSize, TextAnchor alignment)
         {
             GameObject textObject = new GameObject(value + " Text",
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
             textObject.transform.SetParent(parent, false);
             RectTransform rect = textObject.GetComponent<RectTransform>();
-            if (stretch)
-            {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = new Vector2(4f, 2f);
-                rect.offsetMax = new Vector2(-4f, -2f);
-            }
-            else
-            {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = offsetMin;
-                rect.offsetMax = offsetMax;
-            }
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
             Text text = textObject.GetComponent<Text>();
             text.text = value;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -214,6 +205,7 @@ namespace LunarisFPS.Editor
             text.raycastTarget = false;
             return text;
         }
+
 
         private static void CreateMobileHud(MobileFPSInput input)
         {
