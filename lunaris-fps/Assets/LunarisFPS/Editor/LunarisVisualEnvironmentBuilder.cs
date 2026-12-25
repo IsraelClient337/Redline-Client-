@@ -16,7 +16,8 @@ namespace LunarisFPS.Editor
         private static Material crateLight;
         private static Material accent;
         private static Material glass;
-        private static Material line;\n        private static Material hazard;
+        private static Material line;
+        private static Material hazard;
 
         public static void Build()
         {
@@ -177,7 +178,7 @@ namespace LunarisFPS.Editor
             QualitySettings.antiAliasing = 2;
         }
 
-        private static Material MakeMaterial(string name, Color color, float metallic, float smoothness)
+        private static Material MakeMaterial(string name, Color color, float metallic, float smoothness, float tiling = 2f)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
@@ -186,6 +187,9 @@ namespace LunarisFPS.Editor
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            Texture2D surface = MakeSurfaceTexture(name, 128, name.GetHashCode());
+            material.mainTexture = surface;
+            material.mainTextureScale = new Vector2(tiling, tiling);
             return material;
         }
 
