@@ -21,6 +21,20 @@ A separate Unity URP Android FPS prototype in the existing REDLINE repository. I
 7. Add `TargetHealth` to a target with colliders and renderers. Ensure the weapon's hit mask includes the target layer.
 8. Add `LunarisMobileBootstrap` to a startup object. Set Android orientation to landscape in Player Settings.
 
+## Offline profile and cosmetics foundation
+- `LunarisProfile` stores Gold, kills, matches, owned cosmetics and equipped cosmetic IDs locally using PlayerPrefs.
+- `CosmeticsCatalog` currently defines 20 cosmetic entries across AK-47, M4, AWP, Deagle, USP, knife and gloves categories, with rarity tiers and Gold prices.
+- `WeaponSkinApplicator` applies an owned cosmetic tint through MaterialPropertyBlock without creating material instances.
+- `CosmeticsShopUI` populates a scrollable shop list from a supplied Button prefab and lets the player purchase/equip catalog items.
+- The current catalog is data and tint placeholders, not 20 finished 3D skin textures or weapon models. Real UV-mapped skin art, meshes, icons and inspect animations still need to be authored/imported. Profile data is local and can be edited by the device owner; it is not secure competitive online currency.
+
+### Cosmetics UI wiring
+1. Add `LunarisProfile` to a persistent scene object.
+2. Create a shop panel with a ScrollRect content transform, a Button prefab containing a child legacy UI Text, and Gold/status Text fields.
+3. Add `CosmeticsShopUI` and assign the profile, list root, button prefab, Gold label and status label.
+4. Add `WeaponSkinApplicator` to each weapon model, assign its Renderer array and weapon ID (for example `ak47`), then connect it to the shop UI's selected weapon field.
+5. The model's shader must expose the configured color property (default `_BaseColor`). This prototype tints the existing material; it does not replace texture maps.
+
 ## Animator
 The weapon Animator Controller needs trigger parameters named `Reload`, `Inspect`, `Fire`, `Switch`, `AimOn`, and `AimOff`. Actual weapon meshes, rigging and animation clips are not included.
 
