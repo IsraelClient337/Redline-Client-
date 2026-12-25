@@ -41,9 +41,10 @@ namespace LunarisFPS.Editor
             movement.ConfigureInput(input, pivot);
             player.AddComponent<LunarisPlayerHealth>();
 
-            LunarisWeaponViewModelBuilder.Build(cameraObject.transform, cameraObject.GetComponent<Camera>());
+            GameObject weaponRoot = LunarisWeaponViewModelBuilder.Build(cameraObject.transform, cameraObject.GetComponent<Camera>());
 
             CreateMobileHud(input);
+            CreateCosmeticsShop(weaponRoot, bootstrap.GetComponent<LunarisProfile>());
             bootstrap.AddComponent<LunarisSceneWiring>();
 
             for (int i = 0; i < 5; i++)
@@ -72,6 +73,146 @@ namespace LunarisFPS.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("Lunaris starter training scene created with greybox rifle, touch zones and mobile HUD. Replace prototype geometry and test input on device.");
+        }
+
+        private static void CreateCosmeticsShop(GameObject weaponRoot, LunarisProfile profile)
+        {
+            GameObject canvasObject = new GameObject("Lunaris Cosmetics Canvas",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 12;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject panel = new GameObject("Cosmetics Panel",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(canvasObject.transform, false);
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.sizeDelta = new Vector2(650f, 790f);
+            panel.GetComponent<Image>().color = new Color(0.035f, 0.055f, 0.075f, 0.97f);
+
+            CreateShopText("SKIN COLLECTION", panel.transform, new Vector2(24f, -18f),
+                new Vector2(-100f, -92f), 34, TextAnchor.MiddleLeft);
+            Text gold = CreateShopText("1200 G", panel.transform, new Vector2(-190f, -18f),
+                new Vector2(-92f, -92f), 25, TextAnchor.MiddleRight);
+            Text status = CreateShopText("Choose a finish to unlock and equip it.",
+                panel.transform, new Vector2(22f, 8f), new Vector2(-22f, 66f), 19, TextAnchor.MiddleLeft);
+
+            GameObject scrollObject = new GameObject("Skin Scroll View",
+                typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
+            scrollObject.transform.SetParent(panel.transform, false);
+            RectTransform scrollRectTransform = scrollObject.GetComponent<RectTransform>();
+            scrollRectTransform.anchorMin = new Vector2(0f, 0f);
+            scrollRectTransform.anchorMax = new Vector2(1f, 1f);
+            scrollRectTransform.offsetMin = new Vector2(22f, 92f);
+            scrollRectTransform.offsetMax = new Vector2(-22f, -112f);
+            scrollObject.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.22f);
+            scrollObject.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject contentObject = new GameObject("Skin List",
+                typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentObject.transform.SetParent(scrollObject.transform, false);
+            RectTransform contentRect = contentObject.GetComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.sizeDelta = Vector2.zero;
+            VerticalLayoutGroup layout = contentObject.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            ContentSizeFitter fitter = contentObject.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
+            scroll.viewport = scrollRectTransform;
+            scroll.content = contentRect;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            GameObject shopObject = new GameObject("Cosmetics Shop Logic");
+            shopObject.transform.SetParent(panel.transform, false);
+            CosmeticsShopUI shop = shopObject.AddComponent<CosmeticsShopUI>();
+            SerializedObject serialized = new SerializedObject(shop);
+            serialized.FindProperty("profile").objectReferenceValue = profile;
+            serialized.FindProperty("selectedWeapon").objectReferenceValue =
+                weaponRoot.GetComponent<WeaponSkinApplicator>();
+            serialized.FindProperty("selectedWeaponId").stringValue = "ak47";
+            serialized.FindProperty("listRoot").objectReferenceValue = contentRect;
+            serialized.FindProperty("itemButtonPrefab").objectReferenceValue = null;
+            serialized.FindProperty("goldLabel").objectReferenceValue = gold;
+            serialized.FindProperty("statusLabel").objectReferenceValue = status;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            Button close = CreateShopButton("CLOSE", panel.transform,
+                new Vector2(-105f, -18f), new Vector2(-22f, -92f), new Vector2(82f, 56f));
+            close.onClick.AddListener(() => panel.SetActive(false));
+
+            Button open = CreateShopButton("SKINS", canvasObject.transform,
+                new Vector2(22f, -18f), new Vector2(210f, -82f), new Vector2(170f, 58f));
+            open.onClick.AddListener(() => panel.SetActive(!panel.activeSelf));
+            panel.SetActive(false);
+        }
+
+        private static Button CreateShopButton(string label, Transform parent,
+            Vector2 offsetMin, Vector2 offsetMax, Vector2 size)
+        {
+            GameObject buttonObject = new GameObject(label + " Button",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(offsetMin.x, offsetMin.y);
+            rect.sizeDelta = size;
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = new Color(0.12f, 0.25f, 0.34f, 0.98f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            CreateShopText(label, buttonObject.transform, Vector2.zero, Vector2.zero, 22,
+                TextAnchor.MiddleCenter, true);
+            return button;
+        }
+
+        private static Text CreateShopText(string value, Transform parent,
+            Vector2 offsetMin, Vector2 offsetMax, int fontSize, TextAnchor alignment, bool stretch = false)
+        {
+            GameObject textObject = new GameObject(value + " Text",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            if (stretch)
+            {
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(4f, 2f);
+                rect.offsetMax = new Vector2(-4f, -2f);
+            }
+            else
+            {
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = offsetMin;
+                rect.offsetMax = offsetMax;
+            }
+            Text text = textObject.GetComponent<Text>();
+            text.text = value;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = alignment;
+            text.raycastTarget = false;
+            return text;
         }
 
         private static void CreateMobileHud(MobileFPSInput input)
