@@ -85,6 +85,7 @@ namespace LunarisFPS.Editor
             EditorSceneManager.SaveScene(scene, folder + "/Lunaris_Training.unity");
             AssetDatabase.SaveAssets();
             Debug.Log("Lunaris starter training scene created with greybox rifle, touch zones and mobile HUD. Replace prototype geometry and test input on device.");
+        }
 
         private static void CreateMobileHud(MobileFPSInput input)
         {
@@ -176,7 +177,6 @@ namespace LunarisFPS.Editor
             text.color = color;
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
-        }
         }
     }
 }
