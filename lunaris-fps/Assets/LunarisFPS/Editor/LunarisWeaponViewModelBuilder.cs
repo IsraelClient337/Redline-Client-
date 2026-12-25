@@ -142,15 +142,27 @@ namespace LunarisFPS.Editor
 
         private static Material Make(string name, Color color, float metallic, float smoothness)
         {
+            if (!AssetDatabase.IsValidFolder("Assets/LunarisFPS/Generated"))
+                AssetDatabase.CreateFolder("Assets/LunarisFPS", "Generated");
+            if (!AssetDatabase.IsValidFolder("Assets/LunarisFPS/Generated/Materials"))
+                AssetDatabase.CreateFolder("Assets/LunarisFPS/Generated", "Materials");
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            Material material = new Material(shader);
-            material.name = name;
+            string safe = name.Replace("|", "").Replace(" ", "_");
+            string path = "Assets/LunarisFPS/Generated/Materials/" + safe + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                material.name = name;
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(material);
             return material;
-        }
-    }
+        }    }
 }
 #endif
