@@ -16,14 +16,14 @@ namespace LunarisFPS
         [SerializeField] private bool invertLookY;
 
         [Header("Actions")]
-        public UnityEvent onFire;
-        public UnityEvent onAimPressed;
-        public UnityEvent onAimReleased;
-        public UnityEvent onJump;
-        public UnityEvent onCrouch;
-        public UnityEvent onReload;
-        public UnityEvent onInspect;
-        public UnityEvent onSwitchWeapon;
+        public UnityEvent onFire = new UnityEvent();
+        public UnityEvent onAimPressed = new UnityEvent();
+        public UnityEvent onAimReleased = new UnityEvent();
+        public UnityEvent onJump = new UnityEvent();
+        public UnityEvent onCrouch = new UnityEvent();
+        public UnityEvent onReload = new UnityEvent();
+        public UnityEvent onInspect = new UnityEvent();
+        public UnityEvent onSwitchWeapon = new UnityEvent();
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
