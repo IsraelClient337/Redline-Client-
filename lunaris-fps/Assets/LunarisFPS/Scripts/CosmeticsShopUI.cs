@@ -35,7 +35,7 @@ namespace LunarisFPS
 
             foreach (CosmeticItem item in CosmeticsCatalog.ForWeapon(selectedWeaponId))
             {
-                Button button = Instantiate(itemButtonPrefab, listRoot);
+                Button button = itemButtonPrefab != null ? Instantiate(itemButtonPrefab, listRoot) : CreateItemButton(listRoot);
                 Text label = button.GetComponentInChildren<Text>();
                 bool owned = profile != null && profile.Owns(item.id);
                 if (label != null)
@@ -68,6 +68,36 @@ namespace LunarisFPS
 
             BuildList();
             RefreshWallet();
+        }
+
+        private Button CreateItemButton(Transform parent)
+        {
+            GameObject buttonObject = new GameObject("Cosmetic Item Button",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            buttonObject.transform.SetParent(parent, false);
+            Image background = buttonObject.GetComponent<Image>();
+            background.color = new Color(0.12f, 0.16f, 0.20f, 0.98f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = background;
+            LayoutElement layout = buttonObject.GetComponent<LayoutElement>();
+            layout.preferredHeight = 58f;
+            layout.minHeight = 58f;
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            labelObject.transform.SetParent(buttonObject.transform, false);
+            RectTransform rect = labelObject.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(18f, 2f);
+            rect.offsetMax = new Vector2(-12f, -2f);
+            Text text = labelObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 20;
+            text.color = Color.white;
+            text.alignment = TextAnchor.MiddleLeft;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            return button;
         }
 
         private void RefreshWallet()
