@@ -28,7 +28,14 @@ namespace LunarisFPS
         public event Action ShotFired;
         public event Action ReloadStarted;
 
+        [SerializeField] private float hipFieldOfView = 70f;
+        [SerializeField] private float aimFieldOfView = 52f;
+        [SerializeField] private float aimTransitionSpeed = 12f;
+        [SerializeField, Range(0f, 8f)] private float hipSpreadDegrees = 1.25f;
+        [SerializeField, Range(0f, 4f)] private float aimSpreadDegrees = 0.18f;
+
         private float nextShotTime;
+        private bool isAiming;
 
         public void Configure(Camera cameraReference)
         {
@@ -39,6 +46,7 @@ namespace LunarisFPS
         {
             AmmoInMagazine = magazineSize;
             if (aimCamera == null) aimCamera = Camera.main;
+            if (aimCamera != null) hipFieldOfView = aimCamera.fieldOfView;
             NotifyAmmo();
         }
 
@@ -53,6 +61,20 @@ namespace LunarisFPS
             if (shotAudio != null) shotAudio.Play();
             ShotFired?.Invoke();
 
+            if (aimCamera != null)
+            {
+                float spread = isAiming ? aimSpreadDegrees : hipSpreadDegrees;
+                Vector2 random = UnityEngine.Random.insideUnitCircle * spread;
+                Vector3 direction = Quaternion.Euler(-random.y, random.x, 0f) * aimCamera.transform.forward;
+                if (Physics.Raycast(aimCamera.transform.position,
+                    direction, out RaycastHit hit, range, hitMask,
+                    QueryTriggerInteraction.Ignore))
+                {
+                    TargetHealth target = hit.collider.GetComponentInParent<TargetHealth>();
+                    if (target != null) target.ApplyDamage(damage);
+                }
+            }
+            /*
             if (aimCamera != null && Physics.Raycast(aimCamera.transform.position,
                 aimCamera.transform.forward, out RaycastHit hit, range, hitMask,
                 QueryTriggerInteraction.Ignore))
@@ -60,6 +82,7 @@ namespace LunarisFPS
                 TargetHealth target = hit.collider.GetComponentInParent<TargetHealth>();
                 if (target != null) target.ApplyDamage(damage);
             }
+            */
             NotifyAmmo();
         }
 
@@ -96,6 +119,14 @@ namespace LunarisFPS
         {
             reserveAmmo = Mathf.Max(0, reserveAmmo + amount);
             NotifyAmmo();
+        }
+
+        private void Update()
+        {
+            if (aimCamera == null) return;
+            float targetFov = isAiming ? aimFieldOfView : hipFieldOfView;
+            aimCamera.fieldOfView = Mathf.Lerp(aimCamera.fieldOfView, targetFov,
+                aimTransitionSpeed * Time.deltaTime);
         }
 
         private void NotifyAmmo() => AmmoChanged?.Invoke(AmmoInMagazine, reserveAmmo);
