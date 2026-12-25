@@ -28,7 +28,12 @@ namespace LunarisFPS
 
         private float nextShotTime;
 
-        public void Configure(Camera cameraReference)\n        {\n            aimCamera = cameraReference;\n        }\n\n        private void Awake()
+        public void Configure(Camera cameraReference)
+        {
+            aimCamera = cameraReference;
+        }
+
+        private void Awake()
         {
             AmmoInMagazine = magazineSize;
             if (aimCamera == null) aimCamera = Camera.main;
@@ -74,7 +79,16 @@ namespace LunarisFPS
             NotifyAmmo();
         }
 
-        public void SetAiming(bool aiming)\n        {\n            isAiming = aiming;\n            if (animations != null) animations.SetAiming(aiming);\n        }\n\n        public void AimDown() => SetAiming(true);\n        public void AimUp() => SetAiming(false);\n\n        public void AddReserveAmmo(int amount)
+        public void SetAiming(bool aiming)
+        {
+            isAiming = aiming;
+            if (animations != null) animations.SetAiming(aiming);
+        }
+
+        public void AimDown() => SetAiming(true);
+        public void AimUp() => SetAiming(false);
+
+        public void AddReserveAmmo(int amount)
         {
             reserveAmmo = Mathf.Max(0, reserveAmmo + amount);
             NotifyAmmo();
