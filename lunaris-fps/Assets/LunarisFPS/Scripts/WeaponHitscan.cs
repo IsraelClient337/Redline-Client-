@@ -74,7 +74,7 @@ namespace LunarisFPS
             NotifyAmmo();
         }
 
-        public void AddReserveAmmo(int amount)
+        public void SetAiming(bool aiming) => isAiming = aiming;\n\n        public void AddReserveAmmo(int amount)
         {
             reserveAmmo = Mathf.Max(0, reserveAmmo + amount);
             NotifyAmmo();
