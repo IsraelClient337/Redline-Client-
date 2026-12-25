@@ -1,0 +1,39 @@
+name: Build Lunaris Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lunaris-fps-prototype
+    paths:
+      - "lunaris-godot/**"
+      - ".github/workflows/lunaris-godot-android.yml"
+
+jobs:
+  build-android:
+    name: Godot Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Godot version and import project
+        run: |
+          godot --version
+          godot --headless --path lunaris-godot --editor --quit
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path lunaris-godot --export-debug "Android" build/LunarisFPS.apk
+          test -s build/LunarisFPS.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunaris-Godot-Android-APK
+          path: build/LunarisFPS.apk
+          if-no-files-found: error
+          retention-days: 14
