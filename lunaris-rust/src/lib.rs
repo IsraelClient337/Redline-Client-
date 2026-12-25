@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use bevy::input::mouse::MouseMotion;
 
 const PLAYER_SPEED: f32 = 5.0;
 const LOOK_SPEED: f32 = 0.003;
@@ -57,7 +58,7 @@ pub fn run_game() {
 }
 
 #[cfg_attr(target_os = "android", bevy_main)]
-fn android_entry() {
+fn main() {
     run_game();
 }
 
