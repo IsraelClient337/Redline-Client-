@@ -193,7 +193,7 @@ func _add_button(root: Control, label: String, offset: Vector2, size: Vector2, c
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < get_viewport_rect().size.x * 0.42 and joystick_touch == -1:
+            if event.position.x < get_viewport().get_visible_rect().size.x * 0.42 and joystick_touch == -1:
                 joystick_touch = event.index
                 joystick_origin = event.position
             elif look_touch == -1:
@@ -206,8 +206,8 @@ func _input(event: InputEvent) -> void:
                 look_touch = -1
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
-            var delta := (event.position - joystick_origin) / 90.0
-            player.set_move(Vector2(delta.x, delta.y))
+            var drag_delta: Vector2 = (event.position - joystick_origin) / 90.0
+            player.set_move(Vector2(drag_delta.x, drag_delta.y))
         elif event.index == look_touch:
             player.add_look(event.relative)
     elif event is InputEventMouseMotion and not OS.has_feature("mobile"):
