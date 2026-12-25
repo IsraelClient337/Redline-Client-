@@ -16,7 +16,7 @@ namespace LunarisFPS.Editor
         private static Material crateLight;
         private static Material accent;
         private static Material glass;
-        private static Material line;
+        private static Material line;\n        private static Material hazard;
 
         public static void Build()
         {
@@ -29,7 +29,8 @@ namespace LunarisFPS.Editor
             crateLight = MakeMaterial("Lunaris Crate Sand", new Color(0.48f, 0.40f, 0.27f), 0.03f, 0.16f);
             accent = MakeMaterial("Lunaris Safety Red", new Color(0.62f, 0.10f, 0.075f), 0.18f, 0.30f);
             glass = MakeMaterial("Lunaris Dark Glass", new Color(0.045f, 0.09f, 0.12f), 0.72f, 0.72f);
-            line = MakeMaterial("Lunaris Road Marking", new Color(0.72f, 0.66f, 0.49f), 0.0f, 0.2f);
+            line = MakeMaterial("Lunaris Road Marking", new Color(0.72f, 0.66f, 0.49f), 0.0f, 0.2f, 0.8f);
+            hazard = MakeMaterial("Lunaris Hazard Paint", new Color(0.86f, 0.58f, 0.08f), 0.05f, 0.28f, 1.5f);
 
             CreateBox("Asphalt Yard", new Vector3(0f, -0.55f, 0f), new Vector3(64f, 1f, 64f), asphalt);
             BuildPerimeter();
@@ -117,7 +118,11 @@ namespace LunarisFPS.Editor
 
             CreateCylinder("Fuel Drum", new Vector3(8f, 0.8f, -8f), new Vector3(0.9f, 1.6f, 0.9f), rust);
             CreateCylinder("Fuel Drum", new Vector3(10f, 0.8f, -8f), new Vector3(0.9f, 1.6f, 0.9f), metal);
-            CreateBox("Drum Warning Band", new Vector3(8f, 0.82f, -8f), new Vector3(0.94f, 0.22f, 0.94f), accent);
+            CreateBox("Drum Warning Band", new Vector3(8f, 0.82f, -8f), new Vector3(0.94f, 0.22f, 0.94f), hazard);
+            CreateBox("Hazard Floor Stripe A", new Vector3(-6f, -0.018f, -13f), new Vector3(5f, 0.025f, 0.16f), hazard);
+            CreateBox("Hazard Floor Stripe B", new Vector3(-6f, -0.018f, -14.1f), new Vector3(5f, 0.025f, 0.16f), hazard);
+            CreateBox("Warehouse Loading Bollard 1", new Vector3(-25f, 0.55f, 9f), new Vector3(0.28f, 1.1f, 0.28f), hazard);
+            CreateBox("Warehouse Loading Bollard 2", new Vector3(-9f, 0.55f, 9f), new Vector3(0.28f, 1.1f, 0.28f), hazard);
             CreateBox("Concrete Barrier", new Vector3(0f, 0.55f, -18f), new Vector3(12f, 1.1f, 1.1f), concrete);
         }
 
@@ -182,6 +187,33 @@ namespace LunarisFPS.Editor
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             return material;
+        }
+
+        private static Texture2D MakeSurfaceTexture(string label, int size, int seed)
+        {
+            Texture2D texture = new Texture2D(size, size, TextureFormat.RGB24, true, true);
+            texture.name = label + " | procedural surface";
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Bilinear;
+            Color[] pixels = new Color[size * size];
+            float offsetX = (seed & 1023) * 0.0137f;
+            float offsetY = ((seed >> 10) & 1023) * 0.0173f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    float v = y / (float)size;
+                    float broad = Mathf.PerlinNoise(offsetX + u * 5.5f, offsetY + v * 5.5f);
+                    float fine = Mathf.PerlinNoise(offsetX + u * 31f, offsetY + v * 31f);
+                    float grain = Mathf.PerlinNoise(offsetX + u * 91f, offsetY + v * 91f);
+                    float value = Mathf.Clamp(0.78f + broad * 0.15f + fine * 0.09f + grain * 0.055f, 0.72f, 1.08f);
+                    pixels[y * size + x] = new Color(value, value, value, 1f);
+                }
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, true);
+            return texture;
         }
 
         private static GameObject CreateBox(string name, Vector3 position, Vector3 scale, Material material)
