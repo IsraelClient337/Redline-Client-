@@ -1,0 +1,38 @@
+name: Build Lunaris FPS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lunaris-fps-prototype
+    paths:
+      - "lunaris-fps/**"
+      - ".github/workflows/lunaris-fps-android.yml"
+
+jobs:
+  build-android:
+    name: Unity Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: lunaris-fps
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          androidAppBundle: false
+          buildName: LunarisFPS
+          buildsPath: build
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lunaris-FPS-Android-APK
+          path: build/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
