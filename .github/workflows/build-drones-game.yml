@@ -1,0 +1,27 @@
+name: Build Drones Game APK
+
+on:
+  push:
+    branches: [ add-drones-game-apk ]
+    paths:
+      - 'DronesGame/**'
+      - '.github/workflows/build-drones-game.yml'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path DronesGame --editor --quit
+          godot --headless --path DronesGame --export-debug "Android" build/drones-game.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Drones-Game-Android-APK
+          path: build/drones-game.apk
+          if-no-files-found: error
