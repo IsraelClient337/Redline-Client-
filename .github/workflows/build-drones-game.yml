@@ -10,16 +10,39 @@ on:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK tools
+        uses: android-actions/setup-android@v3
+
+      - name: Configure Android SDK for Godot
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
       - name: Build Android APK
         run: |
           mkdir -p build
           godot --headless --path DronesGame --editor --quit
           godot --headless --path DronesGame --export-debug "Android" build/drones-game.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: Drones-Game-Android-APK
