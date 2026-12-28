@@ -64,7 +64,7 @@ public class OverlayService extends Service {
     private void buildPanel(int type){
         LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(dp(10),dp(8),dp(10),dp(8)); root.setBackgroundColor(0xF21A1E29);
         TextView head=label("VISUAL MOD PRO  •  перетащи"); head.setTextColor(0xFFFF5968); head.setTypeface(null,1); root.addView(head);
-        ScrollView scroll=new ScrollView(this); LinearLayout content=new LinearLayout(this); content.setOrientation(1); scroll.addView(content); root.addView(scroll);
+        ScrollView scroll=new ScrollView(this); LinearLayout content=new LinearLayout(this); content.setOrientation(1); scroll.addView(content); root.addView(scroll);\n        btn(root,"Компактный / расширенный режим",()->{compact=!compact;scroll.setVisibility(compact?View.GONE:View.VISIBLE);});
         btn(content,"Прицел: ВКЛ / ВЫКЛ",()->{crossOn=!crossOn;crosshair.setVisibility(crossOn?View.VISIBLE:View.GONE);});
         btn(content,"Форма прицела: "+(crossStyle+1)+" / 20",()->{crossStyle=(crossStyle+1)%20;crosshair.invalidate();});
         btn(content,"Цвет: следующий",()->{int[] c={Color.GREEN,Color.RED,Color.CYAN,Color.YELLOW,Color.MAGENTA,Color.WHITE,Color.BLUE};crossColor=c[(Arrays.asList(0).size()+colorIndex++)%c.length];rgb=false;crosshair.invalidate();});
@@ -84,8 +84,8 @@ public class OverlayService extends Service {
         content.addView(label("БЫСТРЫЕ НАСТРОЙКИ"));
         btn(content,"Компактный / расширенный режим",()->{compact=!compact;scroll.setVisibility(compact?View.GONE:View.VISIBLE);});
         btn(content,"Автоскрытие меню: "+(autoHide?"ВКЛ":"ВЫКЛ"),()->{autoHide=!autoHide;Toast.makeText(this,autoHide?"Меню скрывается кнопкой VM":"Автоскрытие выключено",Toast.LENGTH_SHORT).show();});
-        btn(content,"Сохранить пресет №"+(profile+1),()->{getSharedPreferences("visual",0).edit().putInt("size",crossSize).putInt("style",crossStyle).putInt("color",crossColor).putInt("alpha",crossAlpha).putInt("thick",crossThickness).putInt("gap",crossGap).apply();Toast.makeText(this,"Пресет сохранён",Toast.LENGTH_SHORT).show();});
-        btn(content,"Загрузить сохранённый пресет",()->{android.content.SharedPreferences p=getSharedPreferences("visual",0);crossSize=p.getInt("size",30);crossStyle=p.getInt("style",0);crossColor=p.getInt("color",Color.GREEN);crossAlpha=p.getInt("alpha",255);crossThickness=p.getInt("thick",2);crossGap=p.getInt("gap",5);crosshair.invalidate();});
+        btn(content,"Сохранить пресет №"+(profile+1),()->{getSharedPreferences("visual",0).edit().putInt("size"+profile,crossSize).putInt("style"+profile,crossStyle).putInt("color"+profile,crossColor).putInt("alpha"+profile,crossAlpha).putInt("thick"+profile,crossThickness).putInt("gap"+profile,crossGap).apply();Toast.makeText(this,"Пресет сохранён",Toast.LENGTH_SHORT).show();});
+        btn(content,"Загрузить сохранённый пресет",()->{android.content.SharedPreferences p=getSharedPreferences("visual",0);crossSize=p.getInt("size"+profile,30);crossStyle=p.getInt("style"+profile,0);crossColor=p.getInt("color"+profile,Color.GREEN);crossAlpha=p.getInt("alpha"+profile,255);crossThickness=p.getInt("thick"+profile,2);crossGap=p.getInt("gap"+profile,5);crosshair.invalidate();});
         btn(content,"Скрыть меню",()->panel.setVisibility(View.GONE));
         btn(content,"Закрыть оверлей",()->stopSelf());
         panel=root; panelParams=overlayParams(dp(270),-2,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
