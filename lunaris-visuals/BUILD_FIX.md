@@ -1,0 +1,1 @@
+Lunaris Android build now uses the runner's preinstalled Android command-line tools directly. The deprecated android-actions/setup-android default package request for `tools` has been removed. This file also ensures the corrected workflow is picked up by a branch push.
