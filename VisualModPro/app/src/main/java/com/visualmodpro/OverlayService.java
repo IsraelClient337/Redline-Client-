@@ -17,11 +17,11 @@ public class OverlayService extends Service {
     private int crossColor=Color.GREEN, crossSize=30, crossStyle=0, crossAlpha=255, crossThickness=2, crossGap=5, filterMode=0;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private long startedAt;
-    private int profile=0;
-    private final Runnable ticker=new Runnable(){ public void run(){ updateHud(); if(rgb && crosshair!=null) crosshair.invalidate(); handler.postDelayed(this,1000); }};
+    private int profile=0, potatoMode=0;
+    private final Runnable ticker=new Runnable(){ public void run(){ updateHud(); if(rgb && crosshair!=null) crosshair.invalidate(); handler.postDelayed(this,potatoMode==2?5000:1000); }};
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     @Override public void onCreate(){
-        super.onCreate(); wm=(WindowManager)getSystemService(WINDOW_SERVICE); startedAt=System.currentTimeMillis();
+        super.onCreate(); wm=(WindowManager)getSystemService(WINDOW_SERVICE); startedAt=System.currentTimeMillis(); potatoMode=getSharedPreferences("visual",0).getInt("potatoMode",0);
         int type=WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         crosshair=new CrosshairView(this);
         WindowManager.LayoutParams cp=new WindowManager.LayoutParams(-1,-1,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
@@ -74,6 +74,11 @@ public class OverlayService extends Service {
         seek(content,"Прозрачность прицела",255,crossAlpha,p->{crossAlpha=p;crosshair.invalidate();});
         seek(content,"Зазор прицела",30,crossGap,p->{crossGap=p;crosshair.invalidate();});
         btn(content,"Профили прицела (10): следующий",()->{profile=(profile+1)%10;crossStyle=profile*2;crossSize=24+profile*5;crosshair.invalidate();});
+        content.addView(label("FLAT / POTATO GRAPHICS"));
+        btn(content,"FLAT ULTRA — плоский режим",()->applyPotatoProfile(2));
+        btn(content,"POTATO LOW — лёгкий режим",()->applyPotatoProfile(1));
+        btn(content,"Обычный режим оверлея",()->applyPotatoProfile(0));
+        btn(content,"Что меняет FLAT ULTRA?",()->new AlertDialog.Builder(this).setTitle("FLAT ULTRA").setMessage("Этот режим упрощает только VisualModPro: убирает HUD и экранные эффекты, отключает RGB и снижает частоту обновления оверлея. Он НЕ удаляет текстуры и графику Standoff 2 — для плоских стен и пола нужна поддержка самой игры.").setPositiveButton("Понятно",null).show());
         content.addView(label("HUD И ИНДИКАТОРЫ"));
         btn(content,"HUD: "+(hudOn?"ВКЛ":"ВЫКЛ"),()->{hudOn=!hudOn;hud.setVisibility(hudOn?View.VISIBLE:View.GONE);});
         btn(content,"Экранный фильтр: "+(filterOn?"ВКЛ":"ВЫКЛ"),()->{filterOn=!filterOn;applyFilter();});
@@ -97,6 +102,29 @@ public class OverlayService extends Service {
         dot.setOnClickListener(v->{panel.setVisibility(panel.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);});
         dot.setOnTouchListener(new View.OnTouchListener(){float dx,dy;int bx,by;boolean moved;public boolean onTouch(View v,MotionEvent e){if(e.getAction()==0){dx=e.getRawX();dy=e.getRawY();bx=bubbleParams.x;by=bubbleParams.y;moved=false;return true;}if(e.getAction()==2){if(Math.abs(e.getRawX()-dx)>dp(5)||Math.abs(e.getRawY()-dy)>dp(5))moved=true;if(moved){bubbleParams.x=bx+(int)(dx-e.getRawX());bubbleParams.y=by+(int)(e.getRawY()-dy);wm.updateViewLayout(bubble,bubbleParams);}return true;}if(e.getAction()==1){if(!moved)v.performClick();return true;}return true;}});
         wm.addView(bubble,bubbleParams);
+    }
+    private void applyPotatoProfile(int mode){
+        potatoMode=mode;
+        rgb=false;
+        filterOn=false;
+        applyFilter();
+        crossOn=true;
+        crossAlpha=mode==2?235:(mode==1?220:255);
+        if(mode==2){
+            hudOn=false;
+            compact=true;
+            if(panel!=null) panel.setVisibility(View.GONE);
+        }else if(mode==1){
+            hudOn=true;
+            compact=false;
+        }else{
+            hudOn=true;
+            compact=false;
+        }
+        if(hud!=null) hud.setVisibility(hudOn?View.VISIBLE:View.GONE);
+        crosshair.invalidate();
+        getSharedPreferences("visual",0).edit().putInt("potatoMode",mode).apply();
+        Toast.makeText(this,mode==2?"FLAT ULTRA включён (только оверлей)":(mode==1?"POTATO LOW включён":"Обычный режим включён"),Toast.LENGTH_LONG).show();
     }
     private int colorIndex=0;
     @Override public void onDestroy(){handler.removeCallbacks(ticker);super.onDestroy();for(View v:new View[]{panel,bubble,crosshair,filterView,hud})try{if(v!=null)wm.removeView(v);}catch(Exception ignored){}}
