@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>APEX RUN — 3D Racing</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main id="app">
+    <canvas id="game-canvas" aria-label="Игровая сцена"></canvas>
+    <section id="menu" class="screen">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Apex Run home"><span class="brand-mark">A</span> APEX<span>RUN</span></a>
+        <div class="top-actions"><button id="settings-open" class="icon-button" aria-label="Настройки">⚙</button><div class="wallet"><span class="coin">◆</span><strong id="coins">0</strong><small>CR</small></div></div>
+      </header>
+      <div class="hero">
+        <div class="eyebrow"><span class="live-dot"></span> SEASON 01 / OPEN ROAD</div>
+        <h1>Найди свою<br><em>скорость.</em></h1>
+        <p>Пять трасс. Соперники без тормозов.<br>Только ты, асфальт и финиш.</p>
+        <div class="hero-actions">
+          <button id="start-race" class="button button-primary">НАЧАТЬ ГОНКУ <span>↗</span></button>
+          <button id="garage-open" class="button button-quiet">ГАРАЖ <span>→</span></button>
+        </div>
+        <div class="quick-stats"><div><strong id="best-time">--:--.---</strong><small>ЛУЧШЕЕ ВРЕМЯ</small></div><i></i><div><strong id="race-count">0</strong><small>ЗАЕЗДОВ</small></div></div>
+      </div>
+      <div class="bottom-strip">
+        <div class="track-preview"><span class="track-icon">◉</span><div><small>ТЕКУЩАЯ ТРАССА</small><strong id="selected-track-name">Ночной проспект</strong></div><button id="track-open" class="icon-button" aria-label="Выбрать трассу">↗</button></div>
+        <div class="car-preview"><span class="car-swatch" id="car-swatch"></span><div><small>В ГАРАЖЕ</small><strong id="selected-car-name">Streetline S</strong></div><button id="car-open" class="icon-button" aria-label="Выбрать машину">↗</button></div>
+        <div class="hint">WASD / ↑ ← ↓ → <span>УПРАВЛЕНИЕ</span></div>
+      </div>
+    </section>
+    <section id="garage" class="panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Гараж<span class="accent">.</span></h2></div><button class="close-button" data-close="garage" aria-label="Закрыть">×</button></div>
+      <div id="car-list" class="card-grid"></div>
+      <div class="panel-footer"><div id="car-detail">Выберите автомобиль</div><button id="buy-car" class="button button-primary">ВЫБРАТЬ</button></div>
+    </section>
+    <section id="tracks" class="panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">PICK YOUR ROUTE</div><h2>Трассы<span class="accent">.</span></h2></div><button class="close-button" data-close="tracks" aria-label="Закрыть">×</button></div>
+      <div id="track-list" class="card-grid track-grid"></div>
+      <div class="panel-footer"><div id="track-detail">Выберите трассу</div><button id="choose-track" class="button button-primary">ВЫБРАТЬ</button></div>
+    </section>
+    <section id="settings" class="panel small-panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">TUNE YOUR RIDE</div><h2>Настройки<span class="accent">.</span></h2></div><button class="close-button" data-close="settings" aria-label="Закрыть">×</button></div>
+      <label class="setting-row">Качество графики<select id="quality"><option value="high">Высокое</option><option value="low">Экономное</option></select></label>
+      <label class="setting-row">Сложность соперников<select id="difficulty"><option value="normal">Обычная</option><option value="easy">Лёгкая</option><option value="hard">Сложная</option></select></label>
+      <button id="fullscreen" class="button button-quiet">ПОЛНЫЙ ЭКРАН ↗</button>
+    </section>
+    <section id="race-hud" class="hidden">
+      <div class="hud-top"><div class="hud-brand">APEX<span>RUN</span></div><div class="hud-box"><small>КРУГ</small><strong id="lap">1 / 3</strong></div><div class="hud-box"><small>ПОЗИЦИЯ</small><strong id="position">1 / 4</strong></div><div class="hud-box timer-box"><small>ВРЕМЯ</small><strong id="timer">00:00.000</strong></div><button id="pause-race" class="pause-button">Ⅱ</button></div>
+      <div class="hud-bottom"><div class="speedometer"><strong id="speed">000</strong><span>KM/H</span></div><div class="race-progress"><div class="progress-label"><span id="race-status">LAP 1</span><span id="race-progress-text">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></div></div>
+      <div id="touch-controls" class="touch-controls">
+        <div class="steer-controls"><button data-control="left">‹</button><button data-control="right">›</button></div>
+        <div class="drive-controls"><button data-control="brake">BRAKE</button><button data-control="gas">GAS</button></div>
+      </div>
+    </section>
+    <section id="result" class="result-screen hidden">
+      <div class="eyebrow">RACE COMPLETE</div><h2 id="result-title">ФИНИШ<span class="accent">.</span></h2><p id="result-copy">Отличный заезд.</p><div class="result-stats"><div><small>ВРЕМЯ</small><strong id="result-time">00:00.000</strong></div><div><small>НАГРАДА</small><strong id="result-reward">+0 CR</strong></div></div><button id="return-menu" class="button button-primary">В ГЛАВНОЕ МЕНЮ ↗</button>
+    </section>
+    <div id="toast" class="toast hidden"></div>
+    <div id="loading" class="loading"><span class="loader"></span><strong>APEX RUN</strong><small>ЗАГРУЗКА ТРАССЫ</small></div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
